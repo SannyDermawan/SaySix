@@ -1,0 +1,217 @@
+import { RULES, formatAmount, formatCode, matchMark, txUrl, type SaySixError } from "@saysix/client";
+import type { PayView } from "../flows/usePayFlow.ts";
+import { useSecondsLeft } from "../lib/clock.ts";
+import { shortAddress } from "../lib/client.ts";
+import { Button } from "./Button.tsx";
+import { Countdown } from "./Countdown.tsx";
+import { Digits } from "./Digits.tsx";
+import { MatchMarkIcon } from "./MatchMarkIcon.tsx";
+import { TxSteps } from "./TxSteps.tsx";
+
+export interface PayScreenProps {
+  view: PayView;
+  error?: SaySixError | null;
+  /** How many digits are lit, for the reveal animation. */
+  lit?: number;
+  onStart?: () => void;
+  onApprove?: () => void;
+  onReject?: () => void;
+  onCancel?: () => void;
+  onReset?: () => void;
+  /** Preview mode: buttons look real but nothing is sent. */
+  preview?: boolean;
+}
+
+/** The phone. Pure view: give it a state and handlers. */
+export function PayScreen({
+  view,
+  error,
+  lit = 6,
+  onStart,
+  onApprove,
+  onReject,
+  onCancel,
+  onReset,
+  preview = false,
+}: PayScreenProps) {
+  const expiresAt = view.step === "open" ? view.expiresAt : null;
+  const approveBy = view.step === "charged" || view.step === "approving" ? view.charge.approveBy : null;
+  const ledgerNow = view.step === "open" || view.step === "charged" ? view.now : null;
+  const codeLeft = useSecondsLeft(expiresAt, preview ? null : ledgerNow);
+  const approveLeft = useSecondsLeft(approveBy, preview ? null : ledgerNow);
+  const tab = preview ? -1 : undefined;
+
+  return (
+    <div className="flex h-full flex-col px-5 pb-5 pt-4 text-text">
+      <div className="mb-6 flex items-center justify-between text-micro text-faint">
+        <span className="font-medium text-muted">SaySix</span>
+        <span>Testnet</span>
+      </div>
+
+      <div className="flex flex-1 flex-col" aria-live="polite">
+        {(view.step === "start" || view.step === "wallet") && (
+          <div className="flex flex-1 flex-col">
+            <p className="text-[22px] font-semibold leading-7 tracking-[-0.3px]">
+              Pay at the till by reading out six digits.
+            </p>
+            <p className="mt-2 text-small text-muted">
+              The code lasts {RULES.codeSeconds / 60} minutes. Nothing moves until you approve.
+            </p>
+            <div className="mt-auto">
+              <Button
+                size="lg"
+                className="w-full"
+                onClick={onStart}
+                disabled={view.step === "wallet"}
+                tabIndex={tab}
+              >
+                {view.step === "wallet" ? "Making a testnet wallet…" : "Show my code"}
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {view.step === "opening" && (
+          <div className="flex flex-1 flex-col items-center justify-center gap-5">
+            <Digits value="" lit={0} label="Code not ready yet" size="md" />
+            <TxSteps status={view.tx} />
+          </div>
+        )}
+
+        {view.step === "open" && (
+          <div className="flex flex-1 flex-col">
+            <p className="text-small text-muted">Read this out at the till</p>
+            <div className="mt-3">
+              <Digits
+                value={formatCode(view.code)}
+                lit={lit}
+                label={`Your code is ${formatCode(view.code).split("").join(" ")}`}
+              />
+            </div>
+            <div className="mt-5">
+              <Countdown secondsLeft={codeLeft} total={RULES.codeSeconds} label="Code expires in" />
+            </div>
+            {view.notice && <p className="mt-4 text-small text-muted">{view.notice}</p>}
+            <p className="mt-5 flex items-center gap-2 text-small text-faint">
+              <span className="relative flex size-2" aria-hidden="true">
+                <span className="absolute inline-flex size-full animate-ping rounded-full bg-accent/50" />
+                <span className="relative inline-flex size-2 rounded-full bg-accent" />
+              </span>
+              Waiting for the till
+            </p>
+            <div className="mt-auto">
+              <Button variant="ghost" className="w-full" onClick={onCancel} tabIndex={tab}>
+                Cancel code
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {(view.step === "charged" || view.step === "approving" || view.step === "rejecting") && (
+          <div className="flex flex-1 flex-col">
+            <p className="text-small text-muted">Charge on {formatCode(view.code)}</p>
+            <p className="mt-2 font-mono text-[40px] font-medium leading-[44px] tracking-[-1px] tabular">
+              {formatAmount(view.charge.amount)} <span className="text-[20px] text-muted">XLM</span>
+            </p>
+            <p className="mt-1 truncate text-body">{view.charge.label}</p>
+            <p className="text-micro text-faint">
+              from {shortAddress(view.charge.merchant)} · name not verified
+            </p>
+            <div className="mt-4 flex items-center gap-3">
+              <MatchMarkIcon mark={matchMark(view.charge.id)} />
+              <span className="text-small text-muted">Same mark on the till?</span>
+            </div>
+            <div className="mt-4">
+              {view.step === "approving" ? (
+                <TxSteps status={view.tx} />
+              ) : (
+                <Countdown secondsLeft={approveLeft} total={RULES.approveSeconds} label="Approve within" />
+              )}
+            </div>
+            <div className="mt-auto grid grid-cols-[1fr_1.4fr] gap-2">
+              <Button
+                variant="secondary"
+                size="lg"
+                onClick={onReject}
+                disabled={view.step !== "charged"}
+                tabIndex={tab}
+              >
+                {view.step === "rejecting" ? "Rejecting…" : "Reject"}
+              </Button>
+              <Button size="lg" onClick={onApprove} disabled={view.step !== "charged"} tabIndex={tab}>
+                {view.step === "approving" ? "Approving…" : "Approve"}
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {view.step === "paid" && (
+          <div className="flex flex-1 flex-col">
+            <div className="flex items-center gap-2 text-paid">
+              <svg
+                viewBox="0 0 24 24"
+                className="size-5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                aria-hidden="true"
+              >
+                <path d="m5 12.5 4.5 4.5L19 7.5" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              <span className="text-body font-medium">Paid</span>
+            </div>
+            <p className="mt-3 font-mono text-[40px] font-medium leading-[44px] tracking-[-1px] tabular">
+              {formatAmount(view.charge.amount)} <span className="text-[20px] text-muted">XLM</span>
+            </p>
+            <p className="mt-1 truncate text-body">{view.charge.label}</p>
+            <div className="mt-4">
+              <MatchMarkIcon mark={matchMark(view.charge.id)} size="sm" />
+            </div>
+            <div className="mt-auto flex flex-col gap-2">
+              {preview ? (
+                <span className="text-center text-small text-faint">
+                  Receipt links to the real transaction
+                </span>
+              ) : (
+                <a
+                  href={txUrl(view.hash)}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex h-11 items-center justify-center rounded-button border border-line-strong text-[15px] text-text hover:bg-white/[0.04]"
+                >
+                  View transaction ↗
+                </a>
+              )}
+              <Button variant="ghost" onClick={onReset} tabIndex={tab}>
+                Done
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {view.step === "ended" && (
+          <div className="flex flex-1 flex-col">
+            <p className="text-[22px] font-semibold leading-7 tracking-[-0.3px]">
+              {view.reason === "expired" ? "Code expired." : "Code cancelled."}
+            </p>
+            <p className="mt-2 text-small text-muted">Nothing was paid.</p>
+            <div className="mt-auto">
+              <Button size="lg" className="w-full" onClick={onReset} tabIndex={tab}>
+                New code
+              </Button>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {error && (
+        <p
+          role="alert"
+          className="mt-3 rounded-[10px] border border-error/25 bg-error/[0.06] px-3 py-2 text-small text-error"
+        >
+          {error.message}
+        </p>
+      )}
+    </div>
+  );
+}

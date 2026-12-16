@@ -1,0 +1,126 @@
+@import "tailwindcss";
+
+/* Fonts are bundled from npm packages, never loaded from a third party. */
+@import "@fontsource-variable/inter/wght.css";
+@import "@fontsource/geist-mono/400.css";
+@import "@fontsource/geist-mono/500.css";
+@import "@fontsource/geist-mono/600.css";
+
+/* Design tokens. Source of truth: DESIGN.md. */
+@theme {
+  --color-*: initial;
+  --color-bg: #000000;
+  --color-surface-1: #0a0a0b;
+  --color-surface-2: #101112;
+  --color-surface-3: #18191b;
+  --color-line: rgb(255 255 255 / 0.08);
+  --color-line-strong: rgb(255 255 255 / 0.14);
+  --color-text: #f7f8f8;
+  --color-muted: #8a8f98;
+  --color-faint: #6a6b6c;
+  --color-accent: #ffd21f;
+  --color-on-accent: #0a0a0b;
+  --color-paid: #3dd68c;
+  --color-error: #ff6b6b;
+  --color-white: #ffffff;
+  --color-black: #000000;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", monospace;
+
+  --text-h1: 64px;
+  --text-h1--line-height: 64px;
+  --text-h1--letter-spacing: -1.3px;
+  --text-h1--font-weight: 600;
+  --text-h1-sm: 44px;
+  --text-h1-sm--line-height: 46px;
+  --text-h1-sm--letter-spacing: -0.9px;
+  --text-h1-sm--font-weight: 600;
+  --text-h2: 32px;
+  --text-h2--line-height: 40px;
+  --text-h2--letter-spacing: -0.5px;
+  --text-h2--font-weight: 590;
+  --text-body: 16px;
+  --text-body--line-height: 24px;
+  --text-small: 13px;
+  --text-small--line-height: 20px;
+  --text-micro: 12px;
+  --text-micro--line-height: 16px;
+
+  --radius-button: 10px;
+  --radius-key: 12px;
+  --radius-panel: 24px;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-link: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --duration-hover: 150ms;
+  --duration-press: 100ms;
+  --duration-swap: 220ms;
+  --duration-enter: 600ms;
+
+  --container-content: 1280px;
+}
+
+@layer base {
+  html {
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 24px;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: "cv11", "ss01";
+    scroll-padding-top: 80px;
+  }
+  body {
+    min-height: 100dvh;
+  }
+  ::selection {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  button {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* A physical key: soft top light, darker bottom edge. */
+@utility key {
+  background: radial-gradient(120% 120% at 50% 0%, #161718 0%, #0d0d0e 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.12),
+    inset 0 -1px 0 rgb(0 0 0 / 0.4),
+    0 1px 2px rgb(0 0 0 / 0.6);
+  border: 1px solid rgb(255 255 255 / 0.06);
+  border-radius: var(--radius-key);
+  transition:
+    transform var(--duration-press) var(--ease-out),
+    box-shadow var(--duration-press) var(--ease-out),
+    background-color var(--duration-hover) var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
