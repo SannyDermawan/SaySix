@@ -67,7 +67,7 @@ export function TillScreen({
 
       {(view.step === "form" || view.step === "wallet" || view.step === "charging") && (
         <div
-          className={`grid flex-1 gap-4 ${compact ? "grid-cols-[1fr_168px]" : "md:grid-cols-[1fr_240px]"}`}
+          className={`grid flex-1 gap-4 ${compact ? "grid-cols-[1fr_150px]" : "md:grid-cols-[1fr_240px]"}`}
         >
           <div className="flex min-w-0 flex-col">
             <div className="grid grid-cols-[0.8fr_1.4fr] gap-2">

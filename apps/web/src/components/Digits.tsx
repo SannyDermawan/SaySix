@@ -25,10 +25,10 @@ export function Digits({
   const cell =
     size === "lg"
       ? "aspect-[3/4] min-w-0 max-w-[60px] flex-1 text-[min(15cqw,44px)]"
-      : "h-[46px] w-[32px] text-[28px]";
+      : "h-[40px] w-[24px] shrink-0 text-[22px]";
   return (
     <div
-      className={`flex items-center ${size === "lg" ? "gap-1" : "gap-1.5"} ${size === "lg" ? "@container w-full" : ""}`}
+      className={`flex items-center ${"gap-1"} ${size === "lg" ? "@container w-full" : ""}`}
       role="group"
       aria-label={label}
     >
