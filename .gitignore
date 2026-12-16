@@ -1,0 +1,27 @@
+# Build output
+target/
+node_modules/
+dist/
+.vite/
+*.tsbuildinfo
+coverage/
+playwright-report/
+test-results/
+contracts/**/test_snapshots/
+
+# Local env and keys (never commit)
+.env
+.env.*
+!.env.example
+.stellar/
+*.key
+
+# Internal design research: recordings and notes stay out of the public repo
+docs/design/references/
+referensi-ui/
+out/
+record-references.mjs
+*.pdf
+PROMPT*.md
+
+.DS_Store
