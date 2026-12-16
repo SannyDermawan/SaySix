@@ -1,0 +1,37 @@
+{
+  "name": "saysix",
+  "private": true,
+  "description": "Pay on Stellar by reading out six digits.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "demo": "tsx scripts/demo.ts",
+    "dev": "npm run dev -w @saysix/web",
+    "build": "npm run build -w @saysix/web",
+    "test": "npm run test -w @saysix/client && npm run test -w @saysix/web",
+    "test:contract": "cargo test -p saysix",
+    "test:e2e": "npm run test:e2e -w @saysix/web",
+    "typecheck": "tsc -p packages/client && tsc -p scripts && tsc -p apps/web",
+    "deploy:testnet": "tsx scripts/deploy.ts",
+    "verify:ttl": "tsx scripts/verify-ttl.ts",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.0",
+    "@types/node": "^22.15.0",
+    "eslint": "^10.17.0",
+    "prettier": "^3.10.3",
+    "tsx": "^4.23.16",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.76.0"
+  }
+}

@@ -1,0 +1,139 @@
+/**
+ * npm run deploy:testnet
+ *
+ * Builds the contract with stellar-cli, then uploads, deploys and extends the
+ * TTL of the instance and code with the JS SDK, and writes
+ * deployments/testnet.json. Testnet only.
+ *
+ * The deployer is a testnet-only key kept outside the repo at
+ * ~/.config/saysix/testnet-deployer (created and funded by Friendbot on first
+ * run). It is never printed. The contract has no admin, so the key controls
+ * nothing after deploy; anyone can extend the TTL later.
+ */
+import { execFileSync } from "node:child_process";
+import { createHash, randomBytes } from "node:crypto";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import {
+  Address,
+  BASE_FEE,
+  Contract,
+  Keypair,
+  Operation,
+  SorobanDataBuilder,
+  TransactionBuilder,
+  rpc,
+  scValToNative,
+  xdr,
+  type Transaction,
+} from "@stellar/stellar-sdk";
+import { TESTNET, addr, fundWithFriendbot } from "@saysix/client";
+
+const root = path.resolve(import.meta.dirname, "..");
+const wasmPath = path.join(root, "target/wasm32v1-none/release/saysix.wasm");
+const deploymentPath = path.join(root, "deployments/testnet.json");
+const keyPath = path.join(os.homedir(), ".config/saysix/testnet-deployer");
+const server = new rpc.Server(TESTNET.rpcUrl);
+
+async function deployer(): Promise<Keypair> {
+  if (fs.existsSync(keyPath)) return Keypair.fromSecret(fs.readFileSync(keyPath, "utf8").trim());
+  const kp = Keypair.random();
+  await fundWithFriendbot(kp.publicKey());
+  fs.mkdirSync(path.dirname(keyPath), { recursive: true, mode: 0o700 });
+  fs.writeFileSync(keyPath, kp.secret(), { mode: 0o600 });
+  console.log(`Created testnet deployer ${kp.publicKey()} (key kept outside the repo)`);
+  return kp;
+}
+
+async function submit(kp: Keypair, build: (tx: TransactionBuilder) => TransactionBuilder) {
+  const account = await server.getAccount(kp.publicKey());
+  const tx = build(
+    new TransactionBuilder(account, { fee: BASE_FEE, networkPassphrase: TESTNET.networkPassphrase }),
+  )
+    .setTimeout(120)
+    .build();
+  const sim = await server.simulateTransaction(tx);
+  if (rpc.Api.isSimulationError(sim)) throw new Error(`Simulation failed: ${sim.error}`);
+  const prepared = rpc.assembleTransaction(tx, sim).build() as Transaction;
+  prepared.sign(kp);
+  const sent = await server.sendTransaction(prepared);
+  if (sent.status === "ERROR") throw new Error(`Send failed: ${sent.hash}`);
+  for (let i = 0; i < 60; i++) {
+    const got = await server.getTransaction(sent.hash);
+    if (got.status === rpc.Api.GetTransactionStatus.SUCCESS) return { hash: sent.hash, result: got };
+    if (got.status === rpc.Api.GetTransactionStatus.FAILED) throw new Error(`Failed: ${sent.hash}`);
+    await new Promise((r) => setTimeout(r, 1000));
+  }
+  throw new Error(`Timed out: ${sent.hash}`);
+}
+
+async function maxEntryTtl(): Promise<number> {
+  const key = xdr.LedgerKey.configSetting(
+    new xdr.LedgerKeyConfigSetting({
+      configSettingId: xdr.ConfigSettingId.configSettingStateArchival,
+    }),
+  );
+  const { entries } = await server.getLedgerEntries(key);
+  const val = entries[0]?.val as unknown as {
+    configSetting: { stateArchivalSettings: { maxEntryTtl: number } };
+  };
+  return val.configSetting.stateArchivalSettings.maxEntryTtl;
+}
+
+async function main() {
+  console.log("Building contract");
+  execFileSync("stellar", ["contract", "build", "--package", "saysix"], { cwd: root, stdio: "inherit" });
+  const wasm = fs.readFileSync(wasmPath);
+  const wasmHash = createHash("sha256").update(wasm).digest();
+
+  const kp = await deployer();
+
+  console.log("Uploading wasm");
+  const upload = await submit(kp, (b) => b.addOperation(Operation.uploadContractWasm({ wasm })));
+  console.log(`  ${upload.hash}`);
+
+  console.log("Deploying with token", TESTNET.tokenId);
+  const created = await submit(kp, (b) =>
+    b.addOperation(
+      Operation.createCustomContract({
+        address: new Address(kp.publicKey()),
+        wasmHash,
+        salt: randomBytes(32),
+        constructorArgs: [addr(TESTNET.tokenId)],
+      }),
+    ),
+  );
+  const contractId = scValToNative(created.result.returnValue!) as string;
+  console.log(`  ${contractId} in ${created.hash}`);
+
+  const extendTo = (await maxEntryTtl()) - 1;
+  console.log(`Extending instance and code TTL to ${extendTo} ledgers`);
+  const codeKey = xdr.LedgerKey.contractCode(new xdr.LedgerKeyContractCode({ hash: wasmHash }));
+  const instanceKey = new Contract(contractId).getFootprint();
+  const extended = await submit(kp, (b) =>
+    b
+      .setSorobanData(new SorobanDataBuilder().setReadOnly([instanceKey, codeKey]).build())
+      .addOperation(Operation.extendFootprintTtl({ extendTo })),
+  );
+  console.log(`  ${extended.hash}`);
+
+  const deployment = {
+    network: "testnet",
+    contractId,
+    wasmHash: wasmHash.toString("hex"),
+    token: TESTNET.tokenId,
+    uploadTx: upload.hash,
+    deployTx: created.hash,
+    extendTx: extended.hash,
+    deployedAt: new Date().toISOString(),
+    demoTxs: [] as { label: string; hash: string }[],
+  };
+  fs.writeFileSync(deploymentPath, JSON.stringify(deployment, null, 2) + "\n");
+  console.log("Wrote deployments/testnet.json. Check the TTL with: npm run verify:ttl");
+}
+
+main().catch((e: unknown) => {
+  console.error(e instanceof Error ? e.message : e);
+  process.exit(1);
+});

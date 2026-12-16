@@ -1,0 +1,8 @@
+target/
+dist/
+node_modules/
+package-lock.json
+Cargo.lock
+deployments/
+playwright-report/
+test-results/
