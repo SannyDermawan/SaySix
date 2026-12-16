@@ -21,12 +21,17 @@ export function Digits({
 }) {
   const reduced = useReducedMotion();
   const cells = value.padEnd(6, " ").slice(0, 6).split("");
+  // "lg" fills its container's width (cells scale with it); "md" is a fixed size for the till.
   const cell =
     size === "lg"
-      ? "h-[68px] w-[44px] text-[44px] sm:h-[76px] sm:w-[50px] sm:text-[56px]"
+      ? "aspect-[3/4] min-w-0 max-w-[60px] flex-1 text-[min(15cqw,44px)]"
       : "h-[46px] w-[32px] text-[28px]";
   return (
-    <div className="flex items-center gap-1.5" role="group" aria-label={label}>
+    <div
+      className={`flex items-center ${size === "lg" ? "gap-1" : "gap-1.5"} ${size === "lg" ? "@container w-full" : ""}`}
+      role="group"
+      aria-label={label}
+    >
       {cells.map((ch, i) => {
         const filled = i < lit && ch !== " ";
         const next = active && i === Math.min(lit, 5) && !filled;

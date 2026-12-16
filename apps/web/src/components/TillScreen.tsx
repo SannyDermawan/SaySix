@@ -25,6 +25,8 @@ export interface TillScreenProps {
   listen?: boolean;
   compact?: boolean;
   preview?: boolean;
+  /** Preview only: seconds to show on the countdown. */
+  previewSeconds?: number;
 }
 
 /** The till. Pure view: give it a state and handlers. */
@@ -43,10 +45,12 @@ export function TillScreen({
   listen = false,
   compact = false,
   preview = false,
+  previewSeconds,
 }: TillScreenProps) {
   const ids = useId();
   const approveBy = view.step === "waiting" ? view.charge.approveBy : null;
-  const secondsLeft = useSecondsLeft(approveBy, view.step === "waiting" && !preview ? view.now : null);
+  const liveSecondsLeft = useSecondsLeft(approveBy, view.step === "waiting" && !preview ? view.now : null);
+  const secondsLeft = preview ? (previewSeconds ?? RULES.approveSeconds) : liveSecondsLeft;
   const editable = view.step === "form" && !preview;
   const tab = preview ? -1 : undefined;
 
@@ -66,9 +70,9 @@ export function TillScreen({
           className={`grid flex-1 gap-4 ${compact ? "grid-cols-[1fr_168px]" : "md:grid-cols-[1fr_240px]"}`}
         >
           <div className="flex min-w-0 flex-col">
-            <div className="grid grid-cols-[1fr_1.3fr] gap-2">
+            <div className="grid grid-cols-[0.8fr_1.4fr] gap-2">
               <label className="flex flex-col gap-1" htmlFor={`${ids}-amount`}>
-                <span className="text-micro text-muted">Amount (XLM)</span>
+                <span className="text-micro text-muted">{compact ? "XLM" : "Amount (XLM)"}</span>
                 <input
                   id={`${ids}-amount`}
                   inputMode="decimal"

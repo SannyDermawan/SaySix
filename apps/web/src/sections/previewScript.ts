@@ -1,4 +1,4 @@
-import { matchMark, type Charge } from "@saysix/client";
+import { RULES, matchMark, type Charge } from "@saysix/client";
 import type { PayView } from "../flows/usePayFlow.ts";
 import type { TillView } from "../flows/useTillFlow.ts";
 
@@ -35,12 +35,23 @@ export interface PreviewFrame {
   tillCode: string;
   /** Which device the eye should be on, for a subtle highlight. */
   focus: "pay" | "till" | "both";
+  /** Seconds shown on the visible countdown, ticking with the loop. */
+  seconds: number;
 }
 
 /** Total loop length in ms. */
 export const PREVIEW_LENGTH = 14_000;
 
 export function previewFrame(t: number): PreviewFrame {
+  // Code countdown starts when the code opens (2.0 s); the approve countdown when the charge lands (7.0 s).
+  const seconds =
+    t < 7000
+      ? RULES.codeSeconds - Math.max(0, Math.floor((t - 2000) / 1000))
+      : RULES.approveSeconds - Math.floor((t - 7000) / 1000);
+  return { ...frameAt(t), seconds };
+}
+
+function frameAt(t: number): Omit<PreviewFrame, "seconds"> {
   const code = "428913";
   const open: PayView = { step: "open", code: CODE, expiresAt: NOW + 120, now: NOW };
   const form: TillView = { step: "form" };

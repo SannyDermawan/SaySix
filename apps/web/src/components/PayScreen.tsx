@@ -20,6 +20,8 @@ export interface PayScreenProps {
   onReset?: () => void;
   /** Preview mode: buttons look real but nothing is sent. */
   preview?: boolean;
+  /** Preview only: seconds to show on whichever countdown is visible. */
+  previewSeconds?: number;
 }
 
 /** The phone. Pure view: give it a state and handlers. */
@@ -33,16 +35,19 @@ export function PayScreen({
   onCancel,
   onReset,
   preview = false,
+  previewSeconds,
 }: PayScreenProps) {
   const expiresAt = view.step === "open" ? view.expiresAt : null;
   const approveBy = view.step === "charged" || view.step === "approving" ? view.charge.approveBy : null;
   const ledgerNow = view.step === "open" || view.step === "charged" ? view.now : null;
-  const codeLeft = useSecondsLeft(expiresAt, preview ? null : ledgerNow);
-  const approveLeft = useSecondsLeft(approveBy, preview ? null : ledgerNow);
+  const liveCodeLeft = useSecondsLeft(expiresAt, preview ? null : ledgerNow);
+  const liveApproveLeft = useSecondsLeft(approveBy, preview ? null : ledgerNow);
+  const codeLeft = preview ? (previewSeconds ?? RULES.codeSeconds) : liveCodeLeft;
+  const approveLeft = preview ? (previewSeconds ?? RULES.approveSeconds) : liveApproveLeft;
   const tab = preview ? -1 : undefined;
 
   return (
-    <div className="flex h-full flex-col px-5 pb-5 pt-4 text-text">
+    <div className="flex h-full flex-1 flex-col px-5 pb-5 pt-4 text-text">
       <div className="mb-6 flex items-center justify-between text-micro text-faint">
         <span className="font-medium text-muted">SaySix</span>
         <span>Testnet</span>
@@ -57,7 +62,21 @@ export function PayScreen({
             <p className="mt-2 text-small text-muted">
               The code lasts {RULES.codeSeconds / 60} minutes. Nothing moves until you approve.
             </p>
-            <div className="mt-auto">
+            {!preview && (
+              <ol className="mt-6 space-y-2 text-small text-muted">
+                {[
+                  "Show your code and read it out at the till.",
+                  "Check the shop, the amount and the mark that matches the till.",
+                  "Approve, and the XLM moves on Stellar.",
+                ].map((step, i) => (
+                  <li key={step} className="flex gap-3">
+                    <span className="font-mono text-faint tabular">{i + 1}</span>
+                    {step}
+                  </li>
+                ))}
+              </ol>
+            )}
+            <div className="mt-auto pt-6">
               <Button
                 size="lg"
                 className="w-full"

@@ -35,7 +35,7 @@ export function Hero() {
   }, [mode]);
 
   return (
-    <section className="relative mx-auto grid max-w-content items-center gap-12 px-5 pb-24 pt-16 sm:px-8 lg:min-h-[calc(100dvh-64px)] lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-8 lg:pb-16 lg:pt-6">
+    <section className="relative mx-auto grid max-w-content items-center gap-12 px-5 pb-24 pt-16 sm:px-8 lg:min-h-[calc(100dvh-64px)] lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-8 lg:pb-16 lg:pt-6">
       <div className="max-w-[540px]">
         <h1 className="text-h1-sm text-balance sm:text-h1">Pay with six digits.</h1>
         <p className="mt-5 text-[18px] leading-7 text-muted text-pretty">
@@ -104,14 +104,14 @@ function DeviceStage({
   return (
     <div className="flex flex-col gap-4">
       {/* Phone first on small screens, the till stacks under it; side by side from sm up. */}
-      <div className="flex flex-col items-center gap-6 sm:flex-row sm:items-end sm:justify-center sm:gap-7">
+      <div className="flex flex-col items-center gap-6 sm:flex-row sm:items-end sm:justify-center sm:gap-6">
         <Tilt className="order-2 w-full max-w-[420px] shrink-0 sm:order-none sm:w-auto sm:max-w-none">
-          <TillFrame className="w-full sm:w-[min(46vw,468px)]">
+          <TillFrame className="w-full sm:w-[min(52vw,400px)]">
             <div className="h-[330px]">{till}</div>
           </TillFrame>
         </Tilt>
-        <Tilt className="order-1 shrink-0 sm:order-none">
-          <PhoneFrame className="h-[560px] w-[min(82vw,280px)]">{phone}</PhoneFrame>
+        <Tilt className="relative z-10 order-1 shrink-0 sm:order-none">
+          <PhoneFrame className="h-[560px] w-[min(82vw,264px)]">{phone}</PhoneFrame>
         </Tilt>
       </div>
       <div className="flex justify-center">{badge}</div>
@@ -145,7 +145,7 @@ function PreviewDevices({ onTouch, starting }: { onTouch: () => void; starting: 
     >
       <div inert>
         <DeviceStage
-          phone={<PayScreen view={f.pay} lit={f.payLit} preview />}
+          phone={<PayScreen view={f.pay} lit={f.payLit} preview previewSeconds={f.seconds} />}
           till={
             <TillScreen
               view={f.till}
@@ -155,12 +155,13 @@ function PreviewDevices({ onTouch, starting }: { onTouch: () => void; starting: 
               canCharge={f.tillCode.length === 6}
               compact
               preview
+              previewSeconds={f.seconds}
             />
           }
           badge={<span />}
         />
       </div>
-      <div className="mt-[-24px] flex justify-center">
+      <div className="mt-6 flex justify-center">
         <ModeBadge live={false} />
       </div>
     </div>
