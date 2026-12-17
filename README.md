@@ -1,39 +1,110 @@
-# SaySix
+<div align="center">
 
-**Pay with six digits.** The buyer's phone shows a six-digit code, the shop types it into the till with the amount,
-the buyer approves on their phone, and the XLM moves on Stellar. No QR code, no address, and nothing moves until the
-buyer says yes.
+<h1>SaySix</h1>
+
+<p><strong>Pay with six digits.</strong></p>
+
+<p>The buyer's phone shows a six-digit code. The shop types it into the till with the amount. The buyer approves on
+their phone, and the XLM moves on Stellar. No QR code, no address, and nothing moves until the buyer says yes.</p>
+
+<p>
+<a href="https://saysix.vercel.app"><strong>Live app</strong></a>&nbsp;|&nbsp;
+<a href="https://youtu.be/_LjbHpRVllU"><strong>Demo video</strong></a>&nbsp;|&nbsp;
+<a href="https://stellar.expert/explorer/testnet/contract/CBPDTLSPEMNOLX4776OQCC2D4YFBVX3XVNH3KQCC6XQ55T7MCMIZLLH6"><strong>Contract on stellar.expert</strong></a>&nbsp;|&nbsp;
+<a href="#on-chain-proof"><strong>On-chain proof</strong></a>&nbsp;|&nbsp;
+<a href="contracts/saysix/src/lib.rs"><strong>Contract source</strong></a>&nbsp;|&nbsp;
+<a href="#testing-guide-for-judges"><strong>Try it in two minutes</strong></a>
+</p>
+
+<p>
+<img alt="Stellar testnet" src="https://img.shields.io/badge/Stellar-testnet-1F2937?style=for-the-badge&logo=stellar&logoColor=white">
+<img alt="Soroban, soroban-sdk 30" src="https://img.shields.io/badge/Soroban-soroban--sdk_30-0E7490?style=for-the-badge&logo=rust&logoColor=white">
+<img alt="Contract tests 26 of 26" src="https://img.shields.io/badge/contract_tests-26%2F26-15803D?style=for-the-badge">
+<img alt="Unit tests 25 of 25" src="https://img.shields.io/badge/unit_tests-25%2F25-15803D?style=for-the-badge">
+<img alt="Browser tests 13 of 13" src="https://img.shields.io/badge/browser_tests-13%2F13-15803D?style=for-the-badge">
+<img alt="npm run demo 12 of 12" src="https://img.shields.io/badge/npm_run_demo-12%2F12-15803D?style=for-the-badge">
+<br>
+<img alt="TypeScript 5.9" src="https://img.shields.io/badge/TypeScript-5.9-3178C6?style=for-the-badge&logo=typescript&logoColor=white">
+<img alt="React 19" src="https://img.shields.io/badge/React-19-149ECA?style=for-the-badge&logo=react&logoColor=white">
+<img alt="Vite 8" src="https://img.shields.io/badge/Vite-8-646CFF?style=for-the-badge&logo=vite&logoColor=white">
+<img alt="stellar-sdk 17.4" src="https://img.shields.io/badge/stellar--sdk-17.4-1F2937?style=for-the-badge">
+<a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-6B7280?style=for-the-badge"></a>
+</p>
+
+</div>
 
 ![The SaySix landing page: the headline "Pay with six digits." beside a window that plays a payment from code to till to approval, above the log of the real testnet run](docs/media/saysix-hero.gif)
 
-- **Contract on testnet:** [`CBPDTLSPEMNOLX4776OQCC2D4YFBVX3XVNH3KQCC6XQ55T7MCMIZLLH6`](https://stellar.expert/explorer/testnet/contract/CBPDTLSPEMNOLX4776OQCC2D4YFBVX3XVNH3KQCC6XQ55T7MCMIZLLH6)
-- **A real payment made by `npm run demo`:**
-  [open a code](https://stellar.expert/explorer/testnet/tx/0db3a7395aa050e6f39c5ff48b1580e2c8eb9518a00a4e718f65eb781449678f) ·
-  [charge 5 XLM](https://stellar.expert/explorer/testnet/tx/5fcc2da5d19673eda362779df41348186790007f9a1f71b939d189ef465d1def) ·
-  [approve, XLM moves](https://stellar.expert/explorer/testnet/tx/4f5a8e5437591c243720496e7a253ca7365f9117d35e8681c3e99badb4128a92)
-- **Live site:** <https://saysix.vercel.app> · phone: [/pay](https://saysix.vercel.app/pay) · shop: [/till](https://saysix.vercel.app/till)
+| Live on Stellar testnet                                                                                                                                                                                        | Tested                                                                                              | Nothing moves without a yes                                                                                           |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| The contract is [deployed on testnet](https://stellar.expert/explorer/testnet/contract/CBPDTLSPEMNOLX4776OQCC2D4YFBVX3XVNH3KQCC6XQ55T7MCMIZLLH6), and the site at <https://saysix.vercel.app> pays through it. | 26 contract tests, 25 unit tests, 13 browser tests and a 12-check script against the live contract. | The code is public on purpose. XLM only moves when the payer signs `approve` for the exact charge their phone showed. |
 
-## For judges
+## Deployment
 
-You need Node 22.12 or later and an internet connection. No Rust, wallet, `.env` or real money.
+| Field        | Value                                                                                                                                                                       |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Live app     | <https://saysix.vercel.app> · phone: [/pay](https://saysix.vercel.app/pay) · shop: [/till](https://saysix.vercel.app/till)                                                  |
+| Demo video   | <https://youtu.be/_LjbHpRVllU> (2 min 31 s)                                                                                                                                 |
+| Contract     | [`CBPDTLSPEMNOLX4776OQCC2D4YFBVX3XVNH3KQCC6XQ55T7MCMIZLLH6`](https://stellar.expert/explorer/testnet/contract/CBPDTLSPEMNOLX4776OQCC2D4YFBVX3XVNH3KQCC6XQ55T7MCMIZLLH6)     |
+| Network      | Stellar testnet, protocol 30                                                                                                                                                |
+| Token        | Native XLM through its Stellar Asset Contract, [`CDLZFC3S…CYSC`](https://stellar.expert/explorer/testnet/contract/CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC) |
+| Wasm hash    | `7dad88788f8e8d59f98f2cc58924d9c87bf8e6e3d1a1c542595a176f63da953e`                                                                                                          |
+| Deploy tx    | [`80282dc8…43a4`](https://stellar.expert/explorer/testnet/tx/80282dc889a4c0cafcccf3a094c45e2f418ccebc17a470f8b476ff8fc1b243a4), 16 December 2026, 16:08 UTC                 |
+| Contract SDK | Rust, soroban-sdk 30                                                                                                                                                        |
+| Admin        | None. No admin, no upgrade function, and the contract never holds money                                                                                                     |
+| Record file  | [`deployments/testnet.json`](deployments/testnet.json)                                                                                                                      |
 
-1. `git clone https://github.com/SannyDermawan/SaySix && cd SaySix && npm install`
-2. `npm run demo` makes two Friendbot accounts, pays 5 XLM from one to the other with a six-digit code, then tries
-   five ways to cheat and shows the contract refusing each. It prints PASS or FAIL per check and an explorer link per
-   transaction. It takes about two minutes, most of it waiting for a charge to expire; `npm run demo -- --quick`
-   skips that wait.
-3. `npm run dev` and open <http://localhost:5173>. Press **Try it live** in the hero to run a real testnet payment
-   between the phone and the till on one screen, or open `/pay` on a phone and `/till` on a laptop to pay between two
-   devices. Further down, **Try to cheat** runs three cheats against the live contract from the page, and **Proof**
-   lists every testnet transaction behind the demo.
+## Demo video
 
-## Who it is for
+<a href="https://youtu.be/_LjbHpRVllU"><img src="docs/media/video-thumbnail.jpg" alt="Demo video thumbnail: six digit tiles and the line 'This payment took six digits.'" width="100%"></a>
 
-Small shops and market stalls that want to take a Stellar payment at a counter, and buyers who don't want to scan a
-QR code or read out a long address. Six-digit codes that the payer approves in an app are already an everyday habit
-elsewhere: BLIK in Poland reported about 2.9 billion transactions in 2025
+After a short animated opening, the video shows a real 5 XLM payment on testnet from the phone page to the till page,
+that payment on stellar.expert, three cheats the contract refuses, and `npm run demo` in a terminal. The parts where we
+waited for a timer are shortened and marked on screen. The payment in the video is
+[`5c084fe0…83e4`](https://stellar.expert/explorer/testnet/tx/5c084fe0e9ad3808735ed119fb61643fb39bcc69ad91367bd0c07d37d9fe83e4).
+
+## The problem
+
+Paying a shop in crypto today usually means one of two things. Either the shop shows a QR code and the buyer scans it,
+which needs a camera, a code on display and a phone that is out and unlocked. Or someone copies a 56-character
+address, which nobody does at a counter. Neither works well at a market stall, over the phone, or at a till with no
+screen facing the buyer.
+
+Six-digit codes that the payer approves in an app are already an everyday habit elsewhere: BLIK in Poland reported
+about 2.9 billion transactions in 2025
 ([BLIK press release, 17 February 2026](https://www.blik.com/en/nearly-3-bn-blik-transactions-in-2025-and-over-2-m-new-users)).
 That is BLIK's figure, not ours, and SaySix has no link to BLIK.
+
+## The solution
+
+SaySix brings that habit to Stellar with one Soroban contract and no server.
+
+| Problem                                       | How SaySix handles it                                                                                          |
+| --------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| A QR code needs a camera and a screen         | The buyer reads out six digits and the till types them in                                                      |
+| A Stellar address is 56 characters            | A code that lasts 120 seconds stands in for the address                                                        |
+| A public code could be abused                 | The code alone moves nothing. Only the payer's signature on `approve` does                                     |
+| The shop could swap the charge after you look | `approve` must carry the exact `charge_id` the phone showed, or the contract refuses with `ChargeMismatch`     |
+| The same charge could be paid twice           | The second `approve` is refused with `AlreadyPaid`                                                             |
+| A charge could be approved much later         | After 60 seconds of ledger time, `approve` is refused with `ApprovalExpired`                                   |
+| Money could get stuck in a contract           | The contract moves XLM straight from payer to shop and never holds any. The tests check its balance stays zero |
+
+## Screenshots
+
+| Landing page                                                                        | Live demo on testnet                                                                                                              |
+| ----------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| <img src="docs/media/screens/landing.jpg" alt="The landing page hero" width="100%"> | <img src="docs/media/screens/live-demo.jpg" alt="The live demo: a phone and a till paying on testnet on one screen" width="100%"> |
+| "Pay with six digits." and the payment flow at a glance                             | Two test wallets, the real contract, one payment                                                                                  |
+
+| Try to cheat                                                                                                              | Proof                                                                                                             |
+| ------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| <img src="docs/media/screens/try-to-cheat.jpg" alt="Three cheat buttons that run against the live contract" width="100%"> | <img src="docs/media/screens/proof.jpg" alt="The list of every testnet transaction behind the demo" width="100%"> |
+| Each button sets up a real code and asks the live contract to accept a cheat                                              | Every testnet transaction behind the demo, each linked to the explorer                                            |
+
+| Till (shop, laptop)                                                                                                 | Pay (buyer, phone)                                                                                            |
+| ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| <img src="docs/media/screens/till.jpg" alt="The till page with the amount, shop name and code keypad" width="100%"> | <img src="docs/media/screens/pay-phone.jpg" alt="The pay page on a phone, before showing a code" width="55%"> |
+| Type the amount, the shop name and the buyer's six digits                                                           | Show a code, check the charge, approve                                                                        |
 
 ## How it works
 
@@ -46,23 +117,121 @@ That is BLIK's figure, not ours, and SaySix has no link to BLIK.
    sides are looking at the same charge.
 4. **The phone approves.** `approve(payer, code, charge_id)` must be signed by the payer and must carry the exact
    `charge_id` the phone showed, within 60 seconds of the charge. Only then does the contract call the XLM token to
-   move the amount from the payer to the merchant. The phone can also `reject` or `cancel`.
+   move the amount from the payer to the merchant. The phone can also `reject` the charge or `cancel` the code.
 
-The code is public by design. What keeps the buyer safe is that nothing moves without their signature on the charge
-they saw. The contract never holds money and has no admin and no upgrade function. All time limits are checked
-against ledger time.
+```mermaid
+sequenceDiagram
+    participant Phone as Buyer's phone (/pay)
+    participant C as SaySix contract
+    participant Till as Shop's till (/till)
+    participant XLM as XLM token contract
+    Phone->>C: open(payer, code)
+    Note over Phone,Till: The buyer reads out the six digits
+    Till->>C: charge(merchant, code, amount, label, reference)
+    C-->>Till: charge_id
+    Phone->>C: session(code)
+    C-->>Phone: shop name, amount, charge_id
+    Note over Phone,Till: Both screens show the same match mark
+    Phone->>C: approve(payer, code, charge_id)
+    C->>XLM: transfer(payer, merchant, amount)
+    Till->>C: session(code)
+    C-->>Till: Paid
+```
 
-## What is in the repository
+The phone and the till never talk to each other. Each one only talks to the contract, and the contract decides. All
+time limits are checked against ledger time.
 
-| Path                       | What it is                                                                    |
-| -------------------------- | ----------------------------------------------------------------------------- |
-| `contracts/saysix`         | The Soroban contract (Rust, soroban-sdk 30) and its tests                     |
-| `packages/client`          | One TypeScript client used by the demo script and every page                  |
-| `apps/web`                 | The static site: landing page, `/pay` (phone) and `/till` (shop)              |
-| `scripts/demo.ts`          | `npm run demo`                                                                |
-| `scripts/deploy.ts`        | `npm run deploy:testnet`, for maintainers (needs Rust and stellar-cli 30.0.1) |
-| `scripts/verify-ttl.ts`    | `npm run verify:ttl`, checks the contract will stay live on testnet           |
-| `deployments/testnet.json` | Contract ID, wasm hash and the transactions above                             |
+## Contract interface
+
+| Function                                                         | Who signs | What it does                                                                    |
+| ---------------------------------------------------------------- | --------- | ------------------------------------------------------------------------------- |
+| `open(payer, code) -> u64`                                       | Payer     | Reserves the code for 120 seconds and returns when it stops taking charges      |
+| `charge(merchant, code, amount, label, reference) -> BytesN<32>` | Merchant  | Attaches one charge to an open code and returns its `charge_id`                 |
+| `approve(payer, code, charge_id)`                                | Payer     | Within 60 seconds of the charge, moves the amount from payer to merchant        |
+| `reject(payer, code)`                                            | Payer     | Throws the waiting charge away. The code stays open until it expires            |
+| `cancel(payer, code)`                                            | Payer     | Closes the code. Nothing can be charged or paid on it afterwards                |
+| `session(code)`                                                  | Nobody    | Reads a code's state (Open, Charged, Paid, Cancelled or Expired) at ledger time |
+| `token()`                                                        | Nobody    | The token contract set at deploy time (native XLM on testnet)                   |
+
+Every change emits an event under the `saysix` topic: `opened`, `charged`, `rejected`, `cancelled` and `paid`. Errors
+are typed, from `CodeOutOfRange` to `InsufficientBalance`, so the app can say exactly why a step was refused.
+
+## On-chain proof
+
+Every row is a real transaction on Stellar testnet. Anyone can open it.
+
+| Action                                        | Proof                                                                                                                                          |
+| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Upload the contract code                      | [`cfa2105f…bb71`](https://stellar.expert/explorer/testnet/tx/cfa2105f4e8cfce8405fade6bfb94eaf5b55ec9914ef676d3e915e30b7d9bb71)                 |
+| Deploy the contract                           | [`80282dc8…43a4`](https://stellar.expert/explorer/testnet/tx/80282dc889a4c0cafcccf3a094c45e2f418ccebc17a470f8b476ff8fc1b243a4)                 |
+| Keep it live on testnet for about 180 days    | [`23bcb7e6…c419`](https://stellar.expert/explorer/testnet/tx/23bcb7e645652dc40516df58541d34a924d70f34ef2bd0abcdcd02cb1d92c419)                 |
+| `npm run demo`: the phone opens a code        | [`0db3a739…678f`](https://stellar.expert/explorer/testnet/tx/0db3a7395aa050e6f39c5ff48b1580e2c8eb9518a00a4e718f65eb781449678f)                 |
+| `npm run demo`: the till charges 5 XLM        | [`5fcc2da5…1def`](https://stellar.expert/explorer/testnet/tx/5fcc2da5d19673eda362779df41348186790007f9a1f71b939d189ef465d1def)                 |
+| `npm run demo`: the phone approves, XLM moves | [`4f5a8e54…8a92`](https://stellar.expert/explorer/testnet/tx/4f5a8e5437591c243720496e7a253ca7365f9117d35e8681c3e99badb4128a92)                 |
+| Demo video: 5 XLM paid from `/pay` to `/till` | [`5c084fe0…83e4`](https://stellar.expert/explorer/testnet/tx/5c084fe0e9ad3808735ed119fb61643fb39bcc69ad91367bd0c07d37d9fe83e4), ledger 6293742 |
+
+The deploy and demo hashes are also in [`deployments/testnet.json`](deployments/testnet.json), and the landing page's
+**Proof** section lists them with links.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    subgraph Site["Static site on Vercel, no backend"]
+        Pay["/pay<br>buyer's phone"]
+        Till["/till<br>shop's laptop"]
+        Landing["Landing page<br>live demo, cheats, proof"]
+    end
+    Client["packages/client<br>one TypeScript client"]
+    Demo["scripts/demo.ts<br>npm run demo"]
+    RPC["Stellar testnet RPC"]
+    Contract["SaySix contract<br>Soroban, Rust"]
+    Token["XLM token contract"]
+    Pay --> Client
+    Till --> Client
+    Landing --> Client
+    Demo --> Client
+    Client --> RPC --> Contract --> Token
+```
+
+There is no server, database, API key or login. The pages and the demo script use the same client, which builds,
+simulates, signs and sends each call over Stellar RPC.
+
+## Safety and trust
+
+- The payer signs every step on their code (`open`, `approve`, `reject`, `cancel`) and the merchant signs `charge`,
+  checked with `require_auth` in the contract.
+- `charge_id` binds an approval to one exact charge: contract, code, payer, merchant, amount, label, reference and
+  ledger. Change any of them and the approval is refused.
+- One charge per code at a time, and a paid charge cannot be paid again.
+- No admin, no upgrade function, no fee, and the contract never holds a balance.
+- The code is public by design. Someone who overhears it can send a charge, but cannot make it move money.
+
+## Testing guide for judges
+
+You need Node 22.12 or later and an internet connection. No Rust, wallet, `.env` or real money.
+
+1. `git clone https://github.com/SannyDermawan/SaySix && cd SaySix && npm install`
+2. `npm run demo` makes two Friendbot accounts, pays 5 XLM from one to the other with a six-digit code, then tries
+   five ways to cheat and shows the contract refusing each. It prints PASS or FAIL per check and an explorer link per
+   transaction. It takes about two minutes, most of it waiting for a charge to expire; `npm run demo -- --quick`
+   skips that wait.
+3. `npm run dev` and open <http://localhost:5173>, or use <https://saysix.vercel.app>. Press **Try it live** in the
+   hero to run a real testnet payment between the phone and the till on one screen, or open `/pay` on a phone and
+   `/till` on a laptop to pay between two devices. Further down, **Try to cheat** runs three cheats against the live
+   contract from the page, and **Proof** lists every testnet transaction behind the demo.
+
+The five cheats in `npm run demo`, each checked against the live contract:
+
+| Cheat                                 | The contract answers |
+| ------------------------------------- | -------------------- |
+| Pay the same charge twice             | `AlreadyPaid`        |
+| Approve a charge with a different ID  | `ChargeMismatch`     |
+| Someone other than the payer approves | `NotPayer`           |
+| Take a code that is still live        | `CodeInUse`          |
+| Approve after 60 seconds              | `ApprovalExpired`    |
+
+The script then checks that no cheat moved any XLM beyond network fees.
 
 ## Tests
 
@@ -82,6 +251,32 @@ The contract tests cover expiry at exactly 120 and 60 seconds, a swapped `charge
 than the payer approving, reusing codes, and the property that balances only change on a successful approve, by
 exactly the amount, with the contract's own balance always zero.
 
+## Running locally
+
+```bash
+npm install
+npm run dev            # the site at http://localhost:5173, against the testnet contract
+npm run demo           # the full flow and five cheats in a terminal
+npm test               # unit tests
+npm run test:e2e       # browser tests (after: npx playwright install chromium)
+npm run test:contract  # contract tests (needs Rust)
+```
+
+`npm run deploy:testnet` deploys a fresh contract. It is for maintainers and needs Rust and stellar-cli 30.0.1.
+
+## Repository structure
+
+| Path                       | What it is                                                                    |
+| -------------------------- | ----------------------------------------------------------------------------- |
+| `contracts/saysix`         | The Soroban contract (Rust, soroban-sdk 30) and its tests                     |
+| `packages/client`          | One TypeScript client used by the demo script and every page                  |
+| `apps/web`                 | The static site: landing page, `/pay` (phone) and `/till` (shop)              |
+| `scripts/demo.ts`          | `npm run demo`                                                                |
+| `scripts/deploy.ts`        | `npm run deploy:testnet`, for maintainers (needs Rust and stellar-cli 30.0.1) |
+| `scripts/verify-ttl.ts`    | `npm run verify:ttl`, checks the contract will stay live on testnet           |
+| `deployments/testnet.json` | Contract ID, wasm hash and the transactions above                             |
+| `docs/`                    | Research notes, plus the screenshots and media in this README                 |
+
 ## Limitations
 
 - Testnet only, with test XLM that has no value. Not audited.
@@ -95,10 +290,31 @@ exactly the amount, with the contract's own balance always zero.
 - The contract was deployed with the JavaScript SDK rather than stellar-cli because the build machine's network proxy
   blocks the CLI; see [docs/RESEARCH.md](docs/RESEARCH.md).
 
+## Roadmap
+
+Done during the hackathon:
+
+- The contract with open, charge, approve, reject and cancel, deployed on testnet with no admin.
+- One TypeScript client shared by the site and the demo script.
+- The landing page with a live payment, three live cheats and a proof list, plus `/pay` and `/till` for two devices.
+- `npm run demo`, contract, unit and browser tests, and the demo video.
+
+Next:
+
+- Show a verified shop name, so the phone can tell a real shop from a typed label.
+- Let a payer limit who can charge their code, to stop prank charges.
+- Sponsor network fees, so a buyer needs no XLM beyond the amount they pay.
+- Stable wallet app support once Stellar Wallets Kit leaves beta.
+- An independent audit before anything runs on mainnet.
+
 ## More
 
 - [AGENTS.md](AGENTS.md): setup, commands and conventions for anyone (or any coding agent) working on the code.
 - [DESIGN.md](DESIGN.md): tokens, type, motion and every screen state.
 - [docs/RESEARCH.md](docs/RESEARCH.md): hackathon rules, versions and what was checked.
 
-MIT licensed.
+## License
+
+MIT. See [LICENSE](LICENSE).
+
+<div align="center"><sub>Built for Stellar Hacks: Full Orbit, on Stellar testnet.</sub></div>
