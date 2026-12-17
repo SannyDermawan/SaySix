@@ -1,5 +1,6 @@
 import { Header } from "../sections/Header.tsx";
 import { Hero } from "../sections/Hero.tsx";
+import { LiveDemo } from "../sections/LiveDemo.tsx";
 import { HowItWorks } from "../sections/HowItWorks.tsx";
 import { TryToCheat } from "../sections/TryToCheat.tsx";
 import { WhereItFits } from "../sections/WhereItFits.tsx";
@@ -13,6 +14,7 @@ export function Landing() {
       <Header />
       <main>
         <Hero />
+        <LiveDemo />
         <HowItWorks />
         <TryToCheat />
         <WhereItFits />

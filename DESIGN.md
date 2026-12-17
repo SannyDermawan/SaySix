@@ -16,12 +16,14 @@ first, then Raycast and Resend). Nothing is copied from them: no logos, text, il
    cursor. `prefers-reduced-motion` turns movement into plain fades.
 4. **Mobile is designed, not shrunk.** `/pay` is built for a phone first. On the landing page the phone pane comes
    first and the till pane stacks under it.
-5. **Show the real product, not a picture of it.** The hero is the working app in one frame: the phone and the
-   till, nothing else. No glows behind elements, no gradient text, no device mockups, no grids of identical cards.
-6. **One thing at a time.** The headline is the first thing anyone sees (112 px on desktop, checked by blurring a
-   screenshot), the product frame the second, and everything else is quieter. The first screen holds a headline,
-   one line, two buttons and the product. Everything
-   else (the contract's calls, the cheat attempts, the proof) waits further down the page.
+5. **Explain it in one look, then let them use it.** The hero tells the whole payment left to right, the way
+   panggil.net tells its story: the customer's phone, the six digits, the till at the counter, each with its
+   balance. It is labelled as an example with made-up data. The real product sits one section lower under "Try it
+   live", where it runs on testnet. No gradient text and no grids of identical cards.
+6. **One thing at a time.** The headline reads first and the six digits second (84 px headline and 92 px digits
+   on desktop, checked by blurring a screenshot); the phone and the till come third. The first screen holds a
+   headline, one line, two buttons and that scene. Everything else (the contract's calls, the cheat attempts, the
+   proof) waits further down the page.
 
 ## Tokens
 
@@ -57,7 +59,7 @@ server. Digits always use tabular figures.
 
 | Token     | Size / line height | Weight | Tracking | Use                                                         |
 | --------- | ------------------ | ------ | -------- | ----------------------------------------------------------- |
-| `display` | 68 / 1.04          | 600    | -0.04em  | Hero and closing headline (44 px on mobile)                 |
+| `display` | 68 / 1.04          | 600    | -0.04em  | Closing headline (the hero headline is 84 px, 46 on phones) |
 | `h2`      | 40 / 1.1           | 600    | -0.035em | Section headings, two tones: claim in white, reason in grey |
 | `body`    | 16 / 24            | 400    | 0        | Body text                                                   |
 | `small`   | 13 / 20            | 400    | 0        | Labels, secondary lines                                     |
@@ -82,7 +84,7 @@ server. Digits always use tabular figures.
 | `slow`     | 600 ms                           | The receipt sliding out                     |
 
 Hover is a colour or background change only (no movement), in line with the reference sites' nav and button hovers
-(100 to 160 ms). The hero text and window rise 12 to 24 px and fade in once on load (700 to 900 ms,
+(100 to 160 ms). The hero text and scene rise 12 to 24 px and fade in once on load (700 to 900 ms,
 `cubic-bezier(0.25, 0.46, 0.45, 0.94)`); with reduced motion they are simply there.
 
 ## Components
@@ -105,10 +107,14 @@ Hover is a colour or background change only (no movement), in line with the refe
   (spring 480 / 36). /pay and /till use the same bar in its scrolled look.
 - **Wallet bar.** Says plainly that the wallet is a testnet wallet made in this browser, with the address, balance,
   a reset and a way to use a wallet app instead.
-- **Window.** The app frame used for the hero, /pay and /till: 14 px radius, hairline border, a 48 px title bar.
-- **Mode line.** One quiet line under the hero frame says which data you are looking at: the preview's made-up
-  data, or real testnet transactions from two wallets made in this browser, with the contract link and a way back
-  to the preview. Never both. The "Try it live" button turns into a "Live on testnet" label with a green dot.
+- **Window.** The app frame used for "Try it live", /pay and /till: 14 px radius, hairline border, a 48 px title bar.
+- **Mode line.** One quiet line under the "Try it live" frame says which data you are looking at: the preview's
+  made-up data, or real testnet transactions from two wallets made in this browser, with the contract link and a
+  way back to the preview. Never both. The "Start on testnet" button turns into a "Live on testnet" label with a
+  green dot.
+- **Device drawings.** A phone (rounded bezel, notch) and a card terminal (pale LCD, 4 × 3 keypad with red cancel
+  and green confirm keys) drawn in CSS, used only in the hero scene. Both are hidden from screen readers; the status
+  line below the digits says the same thing in words.
 - **Footer.** Brand mark, one line on what SaySix is and a "Live on Stellar testnet" chip on the left; three link
   columns (Product, Use it, Developers) on the right; a hairline, then the licence and "testnet only, not
   audited" in small faint text.
@@ -117,23 +123,30 @@ Hover is a colour or background change only (no movement), in line with the refe
 
 ### Landing `/`
 
-1. **Hero.** On a backdrop of a fine 64 px grid that fades out from the top centre, under a soft pool of white light
-   with a trace of the brand yellow. A centred 112 px headline (84 px on tablets, 56 px on phones), the tagline and two buttons ("Try it live", "Use two devices"). Under them one
-   920 px frame with two panes, phone and till, fully visible at 1440 × 900. The hero till keeps only the amount,
-   the code and the keypad; the shop name field lives on /till. A 14 second preview loops until the visitor
-   clicks inside it or presses "Try it live". Then two Friendbot accounts are made and the same panes run a real
-   payment on testnet, with the transaction link on both receipts. Under 768 px the panes stack, phone first.
-2. **How it works.** Four steps in one bordered row, each with a small piece of the real UI above a one-line
+1. **Hero.** The backdrop is a field of faint mono digits, a few of them in yellow, that fades out behind the
+   headline and towards the bottom. A centred headline, "Pay with six digits." with "six digits." in the brand
+   yellow, the tagline and two buttons ("Try it live", "How it works"). Under them one scene, left to right: the
+   customer's phone with a speech bubble saying the code out loud and a balance that drops by 5 XLM, a dashed
+   line, six large digit tiles that fill in as the till types them, a dashed line, and a card terminal with a
+   balance that rises by 5 XLM. A status pill under the tiles names the step ("The till types the code and 5 XLM",
+   "Waiting for a yes on the phone", "Paid on Stellar"). The scene loops every 11 seconds and holds still under
+   reduced motion. A caption says it is an example with made-up data and links to the real one below. The whole
+   scene fits 1440 × 900; on phones the tiles sit under the buttons and the two devices sit side by side under them.
+2. **Try it live.** The working app in one frame with two panes, phone and till. A 14 second preview loops until
+   the visitor clicks inside it or presses "Start on testnet" (the hero's "Try it live" scrolls here and starts it
+   too). Then two Friendbot accounts are made and the same panes run a real payment on testnet, with the
+   transaction link on both receipts. Under 768 px the panes stack, phone first.
+3. **How it works.** Four steps in one bordered row, each with a small piece of the real UI above a one-line
    caption. Two columns on tablets, one on phones. (The sticky scroll panel was cut, as the prompt's cut order
    allows.)
-3. **Try to cheat.** A list of three attempts (swap the charge, pay twice, pay too late), each with a Run button,
+4. **Try to cheat.** A list of three attempts (swap the charge, pay twice, pay too late), each with a Run button,
    checked against the live contract and showing the contract's real error and the setup transactions.
-4. **Where it fits.** Three text columns split by hairlines. The BLIK figure is labelled as BLIK's own number with
+5. **Where it fits.** Three text columns split by hairlines. The BLIK figure is labelled as BLIK's own number with
    its source.
-5. **Proof.** A table of real transactions (upload, deploy, TTL extension, and the demo's open, charge and
+6. **Proof.** A table of real transactions (upload, deploy, TTL extension, and the demo's open, charge and
    approve), the `npm run demo` command with a copy button, and what SaySix is not.
-6. **Closing.** A two-tone headline with the till and phone buttons.
-7. **Footer.** As described under Components.
+7. **Closing.** A two-tone headline with the till and phone buttons.
+8. **Footer.** As described under Components.
 
 ### Phone `/pay`
 
@@ -162,5 +175,5 @@ Hover is a colour or background change only (no movement), in line with the refe
 
 ### When the network is down
 
-Every screen still explains itself without RPC. The hero preview runs offline. Live actions show a plain error with
+Every screen still explains itself without RPC. The hero scene and the "Try it live" preview run offline. Live actions show a plain error with
 the reason and a retry; nothing claims success.

@@ -143,18 +143,7 @@
   }
 }
 
-/* Hero backdrop: a fine grid that fades out from the top centre, under a soft
-   pool of light with a trace of the brand yellow. No glow behind any element. */
-@utility hero-backdrop {
-  background-image:
-    radial-gradient(ellipse 55% 45% at 50% 0%, rgb(255 255 255 / 0.07), transparent 70%),
-    radial-gradient(ellipse 30% 22% at 50% 0%, rgb(255 210 31 / 0.06), transparent 70%);
-}
-@utility hero-grid {
-  background-image:
-    linear-gradient(to right, rgb(255 255 255 / 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(255 255 255 / 0.05) 1px, transparent 1px);
-  background-size: 64px 64px;
-  background-position: center top;
-  mask-image: radial-gradient(ellipse 60% 55% at 50% 0%, black 35%, transparent 100%);
+/* Hero digit field: clear in the middle, visible towards the edges. */
+@utility digit-field {
+  mask-image: radial-gradient(ellipse 52% 60% at 50% 40%, transparent 45%, #000 90%);
 }
