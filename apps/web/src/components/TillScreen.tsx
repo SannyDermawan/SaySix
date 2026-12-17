@@ -72,10 +72,10 @@ export function TillScreen({
 
       {(view.step === "form" || view.step === "wallet" || view.step === "charging") && (
         <div
-          className={`grid flex-1 gap-4 ${compact ? "grid-cols-[1fr_140px]" : "md:grid-cols-[1fr_240px]"}`}
+          className={`grid flex-1 gap-4 ${compact ? "grid-cols-[minmax(0,1fr)_minmax(140px,220px)]" : "md:grid-cols-[1fr_240px]"}`}
         >
           <div className="flex min-w-0 flex-col">
-            <div className={compact ? "max-w-[200px]" : "grid grid-cols-[0.55fr_1.45fr] gap-2"}>
+            <div className={compact ? "max-w-[260px]" : "grid grid-cols-[0.55fr_1.45fr] gap-2"}>
               <label className="flex flex-col gap-1" htmlFor={`${ids}-amount`}>
                 <span className="text-micro text-muted">Amount (XLM)</span>
                 <input

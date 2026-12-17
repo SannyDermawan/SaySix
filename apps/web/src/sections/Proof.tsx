@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { TESTNET, txUrl } from "@saysix/client";
 import deployment from "../../../../deployments/testnet.json" with { type: "json" };
+import { Reveal } from "../components/Reveal.tsx";
 import { SectionHead } from "../components/SectionHead.tsx";
 
 const GITHUB = "https://github.com/SannyDermawan/SaySix";
@@ -26,13 +27,21 @@ export function Proof() {
     })),
   ];
   return (
-    <section id="proof" className="page py-20 lg:py-28">
-      <SectionHead title="Check it yourself." lead="Every transaction is public on testnet." />
+    <section id="proof" className="page scroll-mt-24 py-16 lg:py-24">
+      <SectionHead
+        label="proof / public ledger"
+        title="Don't take our word."
+        accent="Check it."
+        lead="Every call below happened on Stellar testnet and anyone can open it. The contract's code is in the repo, next to the tests."
+      />
 
-      <div className="mt-14 grid gap-6 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:items-start">
-        <div className="overflow-hidden rounded-[14px] border border-line bg-surface-1">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-5 py-3.5">
-            <p className="text-small font-medium">Transactions</p>
+      <Reveal
+        delay={0.05}
+        className="mt-12 grid gap-4 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:items-stretch"
+      >
+        <div className="card overflow-hidden">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.06] px-5 py-3.5">
+            <p className="micro-label">transactions</p>
             <a
               href={`https://stellar.expert/explorer/testnet/contract/${TESTNET.contractId}`}
               target="_blank"
@@ -44,23 +53,23 @@ export function Proof() {
           </div>
           <table className="w-full text-left text-small">
             <thead>
-              <tr className="text-micro text-faint">
+              <tr className="font-mono text-[11px] text-faint">
                 <th className="px-5 py-2.5 font-normal">Call</th>
                 <th className="hidden px-5 py-2.5 font-normal sm:table-cell">What happened</th>
                 <th className="px-5 py-2.5 text-right font-normal">Transaction</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-line-soft border-t border-line-soft">
+            <tbody className="divide-y divide-white/[0.05] border-t border-white/[0.05]">
               {rows.map((r) => (
                 <tr key={r.hash} className="transition-colors hover:bg-white/[0.02]">
-                  <td className="px-5 py-3 font-mono text-micro text-text">{r.call}</td>
-                  <td className="hidden px-5 py-3 text-muted sm:table-cell">{r.what}</td>
-                  <td className="px-5 py-3 text-right">
+                  <td className="px-5 py-3.5 font-mono text-[12px] text-white">{r.call}</td>
+                  <td className="hidden px-5 py-3.5 text-white/50 sm:table-cell">{r.what}</td>
+                  <td className="px-5 py-3.5 text-right">
                     <a
                       href={txUrl(r.hash)}
                       target="_blank"
                       rel="noreferrer"
-                      className="font-mono text-micro text-muted underline decoration-line-strong underline-offset-2 hover:text-text"
+                      className="font-mono text-[12px] text-accent-solid/80 hover:text-accent-solid"
                     >
                       {r.hash.slice(0, 8)}…{r.hash.slice(-6)} ↗
                     </a>
@@ -71,20 +80,21 @@ export function Proof() {
           </table>
         </div>
 
-        <div className="flex flex-col gap-6">
-          <div className="rounded-[14px] border border-line bg-surface-1 p-5">
-            <p className="text-small font-medium">Run the whole flow from a terminal</p>
-            <p className="mt-1 text-small text-muted">
+        <div className="flex flex-col gap-4">
+          <div className="card p-6">
+            <p className="micro-label">run it yourself</p>
+            <p className="mt-4 text-[16px] font-medium tracking-[-0.01em]">The whole flow, from a terminal</p>
+            <p className="mt-1.5 text-[14.5px] leading-[23px] text-white/50">
               No .env, no Rust and no wallet. It makes two Friendbot accounts and pays on testnet.
             </p>
             <CopyLine text={COMMAND} />
           </div>
-          <div className="px-1">
-            <p className="text-small font-medium">What it is not</p>
-            <ul className="mt-3 space-y-2 text-small text-muted">
+          <div className="card flex-1 p-6">
+            <p className="micro-label">what it is not</p>
+            <ul className="mt-4 space-y-2.5 text-[14px] leading-[22px] text-white/50">
               {NOT.map((n) => (
                 <li key={n} className="flex gap-3">
-                  <span className="mt-[9px] h-px w-2.5 shrink-0 bg-faint" aria-hidden="true" />
+                  <span className="mt-[10px] h-px w-2.5 shrink-0 bg-white/25" aria-hidden="true" />
                   {n}
                 </li>
               ))}
@@ -93,13 +103,13 @@ export function Proof() {
               href={GITHUB}
               target="_blank"
               rel="noreferrer"
-              className="mt-4 inline-flex text-small text-text underline decoration-line-strong underline-offset-2"
+              className="mt-5 inline-flex font-mono text-[12px] text-white/70 hover:text-white"
             >
               Source on GitHub ↗
             </a>
           </div>
         </div>
-      </div>
+      </Reveal>
     </section>
   );
 }
@@ -107,7 +117,7 @@ export function Proof() {
 function CopyLine({ text }: { text: string }) {
   const [copied, setCopied] = useState(false);
   return (
-    <div className="mt-4 flex items-center justify-between gap-3 rounded-[9px] border border-line bg-black/40 py-1.5 pl-3.5 pr-1.5">
+    <div className="mt-5 flex items-center justify-between gap-3 rounded-[10px] border border-white/[0.07] bg-black/40 py-1.5 pl-3.5 pr-1.5">
       <code className="min-w-0 truncate font-mono text-[13px] text-text">
         <span className="select-none text-faint">$ </span>
         {text}

@@ -14,6 +14,7 @@
   "dependencies": {
     "@fontsource-variable/geist": "^5.3.1",
     "@fontsource/geist-mono": "^5.3.1",
+    "@fontsource/instrument-serif": "^5.3.1",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
     "@saysix/client": "*",

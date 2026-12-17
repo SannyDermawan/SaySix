@@ -1,3 +1,4 @@
+import { Ribbons } from "../components/Ribbons.tsx";
 import { Header } from "../sections/Header.tsx";
 import { Hero } from "../sections/Hero.tsx";
 import { LiveDemo } from "../sections/LiveDemo.tsx";
@@ -11,6 +12,7 @@ import { Footer } from "../sections/Footer.tsx";
 export function Landing() {
   return (
     <>
+      <Ribbons page className="pointer-events-none fixed inset-0 -z-10 h-full w-full" />
       <Header />
       <main>
         <Hero />

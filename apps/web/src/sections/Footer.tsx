@@ -61,12 +61,12 @@ function FooterLink({ item }: { item: Item }) {
 
 export function Footer() {
   return (
-    <footer className="border-t border-line-soft">
+    <footer className="border-t border-white/[0.06] bg-bg/60 backdrop-blur-[2px]">
       <div className="page pb-10 pt-16 lg:pt-20">
         <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-20">
           <div className="max-w-[320px]">
             <Link to="/" className="inline-flex items-center gap-2.5" aria-label="SaySix home">
-              <span className="grid size-6 place-items-center rounded-[6px] bg-brand-gradient text-[13px] font-semibold text-on-accent">
+              <span className="grid size-6 place-items-center rounded-[6px] bg-brand-gradient text-[13px] font-semibold text-white">
                 6
               </span>
               <span className="text-[16px] font-semibold tracking-[-0.02em]">SaySix</span>
@@ -78,16 +78,16 @@ export function Footer() {
               href={CONTRACT}
               target="_blank"
               rel="noreferrer"
-              className="mt-6 inline-flex items-center gap-2 rounded-full border border-line px-3 py-1.5 text-micro text-muted transition-colors hover:text-text"
+              className="chip mt-6 transition-colors hover:text-white"
             >
               <span className="size-1.5 rounded-full bg-paid" aria-hidden="true" />
-              Live on Stellar testnet
+              live on stellar testnet
             </a>
           </div>
           <nav aria-label="Footer" className="grid grid-cols-2 gap-x-12 gap-y-10 sm:grid-cols-3 sm:gap-x-16">
             {COLUMNS.map((col) => (
               <div key={col.title}>
-                <p className="text-[13px] font-medium text-text">{col.title}</p>
+                <p className="micro-label">{col.title.toLowerCase()}</p>
                 <ul className="mt-4 space-y-3">
                   {col.items.map((item) => (
                     <li key={item.label}>
@@ -99,7 +99,7 @@ export function Footer() {
             ))}
           </nav>
         </div>
-        <div className="mt-16 flex flex-col gap-3 border-t border-line-soft pt-6 text-micro text-faint sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-16 flex flex-col gap-3 border-t border-white/[0.06] pt-6 font-mono text-[11.5px] text-faint sm:flex-row sm:items-center sm:justify-between">
           <p>© 2026 SaySix. MIT license.</p>
           <p>Built for Stellar Hacks: Full Orbit. Testnet only, not audited.</p>
         </div>

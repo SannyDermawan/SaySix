@@ -1,8 +1,7 @@
 type Variant = "primary" | "secondary" | "ghost" | "danger";
 
 const STYLES: Record<Variant, string> = {
-  primary:
-    "bg-primary text-on-primary hover:bg-white active:bg-[#d4d4d6] disabled:bg-white/[0.08] disabled:text-faint",
+  primary: "btn-solid",
   secondary:
     "bg-white/[0.05] text-text border border-line hover:bg-[#191a1b] active:bg-surface-2 disabled:text-faint",
   ghost: "text-muted hover:text-text hover:bg-white/[0.06] disabled:text-faint",

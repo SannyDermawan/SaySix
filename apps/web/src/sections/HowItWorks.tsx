@@ -1,113 +1,172 @@
-import { matchMark } from "@saysix/client";
-import { Digits } from "../components/Digits.tsx";
-import { MatchMarkIcon } from "../components/MatchMarkIcon.tsx";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { motion, useInView, useMotionValue, useSpring } from "motion/react";
+import { Reveal } from "../components/Reveal.tsx";
 import { SectionHead } from "../components/SectionHead.tsx";
+import { useReducedMotion } from "../lib/clock.ts";
+import { Phone, STAGES, Terminal, stageOf, useScene, type Scene } from "./heroScene.tsx";
 
-const MARK = matchMark("7c3e91a40b5d2f86e1c7a93b4d0f2e6a8b1c5d7e9f203a4b6c8d0e2f4a6b8c0d");
+const DeviceScene = lazy(() => import("./DeviceScene.tsx"));
 
 const STEPS = [
   {
-    title: "Open.",
-    body: "Your phone picks six random digits and claims them on the contract for two minutes. Only your phone can use them.",
-    visual: (
-      <div className="w-[220px]">
-        <p className="mb-3 text-micro text-faint">Read this out at the till</p>
-        <Digits value="428913" lit={6} label="Code 4 2 8 9 1 3" />
-      </div>
-    ),
+    title: "Your phone opens a code",
+    body: "Six random digits, claimed on the contract for two minutes. Only your phone can use them.",
   },
   {
-    title: "Charge.",
-    body: "You read the digits out. The till types them with an amount and its name, and the contract ties the charge to your code.",
-    visual: (
-      <div className="w-[220px]">
-        <p className="text-[40px] font-semibold leading-none tracking-[-0.04em] tabular">
-          5.00<span className="ml-1.5 text-[17px] font-medium tracking-normal text-muted">XLM</span>
-        </p>
-        <p className="mt-2 text-small text-muted">SaySix Coffee</p>
-        <div className="mt-4 flex h-9 items-center justify-center rounded-[8px] bg-primary text-[13px] font-medium text-on-primary">
-          Charge 428 913
-        </div>
-      </div>
-    ),
+    title: "The till types it in",
+    body: "With an amount and its name. The contract ties that charge to your code.",
   },
   {
-    title: "Match.",
-    body: "Both screens show the same mark, a shape and two digits made from the charge. A different charge gives a different mark.",
-    visual: (
-      <div className="flex items-center gap-3">
-        <div className="flex flex-col items-center gap-2">
-          <MatchMarkIcon mark={MARK} />
-          <span className="text-micro text-faint">Phone</span>
-        </div>
-        <span className="pb-6 text-faint" aria-hidden="true">
-          =
-        </span>
-        <div className="flex flex-col items-center gap-2">
-          <MatchMarkIcon mark={MARK} />
-          <span className="text-micro text-faint">Till</span>
-        </div>
-      </div>
-    ),
+    title: "You check, then say yes",
+    body: "Both screens show the same match mark. You have 60 seconds to approve, or you reject.",
   },
   {
-    title: "Approve.",
-    body: "You tap Approve within 60 seconds. The contract checks it is the exact charge you saw, then moves the money to the till.",
-    visual: (
-      <div className="w-[220px]">
-        <div className="grid grid-cols-[1fr_1.4fr] gap-2">
-          <div className="flex h-9 items-center justify-center rounded-[8px] border border-line bg-white/[0.04] text-[13px]">
-            Reject
-          </div>
-          <div className="flex h-9 items-center justify-center rounded-[8px] bg-primary text-[13px] font-medium text-on-primary">
-            Approve
-          </div>
-        </div>
-        <p className="mt-4 flex items-center gap-2 text-small text-paid">
-          <svg
-            viewBox="0 0 24 24"
-            className="size-4"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            aria-hidden="true"
-          >
-            <path d="m5 12.5 4.5 4.5L19 7.5" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-          Paid, after the ledger confirms
-        </p>
-      </div>
-    ),
+    title: "The money moves",
+    body: "The contract checks it is the exact charge you saw. Paid shows only after the ledger confirms.",
   },
 ];
 
+/** The 3D devices need WebGL, room and motion; everyone else gets the flat drawing. */
+function useThreeD(reduced: boolean) {
+  const [ok, setOk] = useState(false);
+  useEffect(() => {
+    if (reduced) return setOk(false);
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const gl = (() => {
+      try {
+        return !!document.createElement("canvas").getContext("webgl2");
+      } catch {
+        return false;
+      }
+    })();
+    const on = () => setOk(mq.matches && gl);
+    on();
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, [reduced]);
+  return ok;
+}
+
 export function HowItWorks() {
+  const reduced = useReducedMotion();
+  const stage = useRef<HTMLDivElement>(null);
+  const near = useInView(stage, { margin: "200px 0px" });
+  const [hover, setHover] = useState(false);
+  const { scene, step, setStep, next } = useScene(hover || !near);
+  const threeD = useThreeD(reduced);
+  const current = stageOf(step);
+
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+  const px = useSpring(x, { stiffness: 120, damping: 20, mass: 0.6 });
+  const py = useSpring(y, { stiffness: 120, damping: 20, mass: 0.6 });
+
   return (
-    <section id="how" className="page py-20 lg:py-28">
+    <section id="how" className="page scroll-mt-24 py-16 lg:py-24">
       <SectionHead
-        title="Four steps, one contract."
-        lead="The phone and the till never talk to each other."
+        label="how it works / 4 steps"
+        title="Two screens, one contract,"
+        accent="no link"
+        after=" between them."
+        lead="The phone and the till never talk to each other. Each one talks to the contract on Stellar, and the contract decides."
       />
-      <ol className="mt-14 grid overflow-hidden rounded-[14px] border border-line sm:grid-cols-2 lg:grid-cols-4">
-        {STEPS.map((s, i) => (
-          <li
-            key={s.title}
-            className={`relative flex flex-col border-line ${i > 0 ? "border-t" : ""} sm:border-t-0 ${
-              i % 2 === 1 ? "sm:border-l" : ""
-            } ${i > 1 ? "sm:border-t lg:border-t-0" : ""} ${i > 0 ? "lg:border-l" : ""}`}
+      <Reveal delay={0.05} className="mt-12">
+        <div className="card grid overflow-hidden lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+          <div
+            ref={stage}
+            aria-hidden="true"
+            className="relative h-[380px] overflow-hidden border-b border-white/[0.06] sm:h-[480px] lg:h-[580px] lg:border-b-0 lg:border-r"
+            onPointerEnter={(e) => e.pointerType === "mouse" && setHover(true)}
+            onPointerLeave={() => {
+              setHover(false);
+              x.set(0);
+              y.set(0);
+            }}
+            onPointerMove={(e) => {
+              if (e.pointerType !== "mouse") return;
+              const r = e.currentTarget.getBoundingClientRect();
+              x.set((e.clientX - r.left) / r.width - 0.5);
+              y.set((e.clientY - r.top) / r.height - 0.5);
+            }}
           >
-            <div className="flex h-[220px] items-center justify-center bg-black/20 px-6" aria-hidden="true">
-              {s.visual}
-            </div>
-            <div className="flex flex-1 gap-3 border-t border-line-soft p-6">
-              <span className="pt-px font-mono text-micro text-faint">0{i + 1}</span>
-              <p className="text-[15px] leading-6 text-muted text-pretty">
-                <span className="font-medium text-text">{s.title}</span> {s.body}
-              </p>
-            </div>
-          </li>
-        ))}
-      </ol>
+            <div className="absolute inset-0 bg-[radial-gradient(60%_55%_at_50%_58%,rgb(95_212_244/0.10),transparent_70%)]" />
+            {threeD && near ? (
+              <Suspense fallback={<FlatDevices scene={scene} onClick={next} />}>
+                <div className="absolute inset-0">
+                  <DeviceScene scene={scene} px={px} py={py} onAdvance={next} />
+                </div>
+              </Suspense>
+            ) : (
+              <FlatDevices scene={scene} onClick={next} />
+            )}
+            <p className="absolute left-5 top-4 font-mono text-[11px] text-faint">
+              example with made-up data / click to step
+            </p>
+          </div>
+          <ol className="flex flex-col p-3 sm:p-4">
+            {STEPS.map((s, i) => {
+              const on = i === current;
+              return (
+                <li key={s.title} className="relative">
+                  <button
+                    type="button"
+                    onClick={() => setStep(STAGES[i]!.step)}
+                    aria-pressed={on}
+                    className={`group relative flex w-full gap-4 rounded-[14px] p-4 text-left transition-colors duration-300 sm:p-5 ${
+                      on ? "bg-white/[0.04]" : "hover:bg-white/[0.02]"
+                    }`}
+                  >
+                    {on && !reduced && (
+                      <motion.span
+                        layoutId="how-rail"
+                        className="absolute inset-y-4 left-0 w-[2px] rounded-full bg-accent-solid"
+                        transition={{ type: "spring", stiffness: 380, damping: 34 }}
+                      />
+                    )}
+                    <span
+                      className={`pt-0.5 font-mono text-[11.5px] transition-colors ${on ? "text-accent-solid" : "text-faint"}`}
+                    >
+                      0{i + 1}
+                    </span>
+                    <span>
+                      <span
+                        className={`block text-[16px] font-medium tracking-[-0.01em] transition-colors ${
+                          on ? "text-white" : "text-white/60"
+                        }`}
+                      >
+                        {s.title}
+                      </span>
+                      <span
+                        className={`mt-1.5 block text-[14.5px] leading-[23px] transition-colors ${
+                          on ? "text-white/60" : "text-white/35"
+                        }`}
+                      >
+                        {s.body}
+                      </span>
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+      </Reveal>
     </section>
+  );
+}
+
+/** The phone in front of the card terminal, drawn flat (phones and reduced motion). */
+function FlatDevices({ scene, onClick }: { scene: Scene; onClick: () => void }) {
+  return (
+    <div className="absolute inset-0 flex cursor-pointer items-start justify-center" onClick={onClick}>
+      <div className="relative mt-10 h-[560px] w-[520px] origin-top scale-[0.58] sm:scale-[0.74] lg:mt-2 lg:scale-[0.86]">
+        <div className="absolute right-0 top-0 rotate-[5deg]">
+          <Terminal scene={scene} />
+        </div>
+        <div className="absolute left-2 top-14 -rotate-[4deg]">
+          <Phone scene={scene} />
+        </div>
+      </div>
+    </div>
   );
 }

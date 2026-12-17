@@ -239,16 +239,13 @@ export function Stepper({
             onClick={() => onPick(i)}
             aria-pressed={current}
             className={`relative h-8 overflow-hidden rounded-full px-3.5 text-[13px] transition-colors duration-200 sm:px-4 ${
-              current ? "text-text" : i < stage ? "text-muted hover:text-text" : "text-faint hover:text-muted"
+              current
+                ? "bg-white/[0.08] text-text"
+                : i < stage
+                  ? "text-muted hover:text-text"
+                  : "text-faint hover:text-muted"
             }`}
           >
-            {current && (
-              <motion.span
-                layoutId="hero-stage"
-                transition={SPRING}
-                className="absolute inset-0 rounded-full bg-white/[0.08]"
-              />
-            )}
             {current && !paused && (
               <span
                 key={`${step}-${stage}`}

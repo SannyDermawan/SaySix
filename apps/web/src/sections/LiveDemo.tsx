@@ -55,21 +55,26 @@ export function LiveDemo() {
 
   const live = mode === "live";
   return (
-    <section id="try" className="page scroll-mt-24 py-20 lg:py-28">
-      <SectionHead title="Try it live." lead="Two test wallets, the real contract, one payment.">
-        <div className="flex shrink-0 flex-wrap items-center gap-2.5">
+    <section id="try" className="page scroll-mt-24 py-16 lg:py-24">
+      <SectionHead
+        label="live demo / stellar testnet"
+        title="Buy a coffee,"
+        accent="for real."
+        lead="Two test wallets, the real contract, one payment. Touch the preview and it turns live."
+      >
+        <div className="mt-6 flex shrink-0 flex-wrap items-center gap-2.5">
           <button
             type="button"
             onClick={goLive}
             disabled={mode !== "preview" || !isDeployed}
-            className="inline-flex h-10 items-center gap-2 rounded-full bg-primary px-5 text-[14px] font-medium text-on-primary transition-colors duration-[160ms] ease-link hover:bg-white disabled:bg-white/[0.08] disabled:text-muted"
+            className="btn-accent inline-flex h-10 items-center gap-2 rounded-full px-5 text-[14px] font-medium disabled:cursor-default"
           >
             {live && <span className="size-1.5 rounded-full bg-paid" aria-hidden="true" />}
             {mode === "starting" ? "Making 2 test wallets…" : live ? "Live on testnet" : "Start on testnet"}
           </button>
           <Link
             to="/till"
-            className="inline-flex h-10 items-center rounded-full border border-line bg-white/[0.04] px-5 text-[14px] font-medium text-text transition-colors duration-[160ms] ease-link hover:bg-white/[0.08]"
+            className="btn-ghost inline-flex h-10 items-center rounded-full px-5 text-[14px] font-medium"
           >
             Use two devices
           </Link>
@@ -81,14 +86,14 @@ export function LiveDemo() {
         </p>
       )}
       <motion.div {...enter(0.1, 16)} className="mt-10">
-        <div className="relative overflow-hidden rounded-[16px] border border-white/[0.09] bg-surface-1 before:pointer-events-none before:absolute before:inset-x-12 before:top-0 before:z-10 before:h-px before:bg-[linear-gradient(90deg,transparent,rgb(255_255_255/0.22),transparent)] shadow-[0_0_0_1px_rgb(0_0_0/0.5),0_32px_64px_-32px_rgb(0_0_0/0.9)]">
+        <div className="glass relative overflow-hidden rounded-[24px]">
           {live && wallets.current ? (
             <LivePanes wallets={wallets.current} />
           ) : (
             <PreviewPanes onTouch={goLive} starting={mode === "starting"} />
           )}
         </div>
-        <p className="mt-4 text-micro text-faint" aria-live="polite">
+        <p className="mt-4 font-mono text-[11.5px] text-faint" aria-live="polite">
           {mode === "starting" ? (
             "Making two test wallets with Friendbot…"
           ) : live ? (
@@ -120,33 +125,48 @@ export function LiveDemo() {
   );
 }
 
-/** Two panes: the customer's phone and the till at the counter. */
+/** The customer's phone and the till, joined only by the contract. */
 function Panes({ phone, till }: { phone: React.ReactNode; till: React.ReactNode }) {
   return (
-    <div className="grid divide-y divide-line md:h-[420px] md:grid-cols-[320px_minmax(0,1fr)] md:divide-x md:divide-y-0">
-      <Pane label="Phone" className="min-h-[400px] md:min-h-0">
-        {phone}
-      </Pane>
-      <Pane label="Till" className="min-h-[360px] md:min-h-0">
-        {till}
-      </Pane>
+    <div className="grid gap-6 p-4 sm:p-6 md:grid-cols-[300px_minmax(0,1fr)] lg:grid-cols-[320px_132px_minmax(0,1fr)] lg:gap-0 lg:p-8">
+      <div className="mx-auto w-full max-w-[340px] rounded-[40px] bg-[#1a1b1d] p-[9px] shadow-[0_30px_60px_-30px_rgb(0_0_0/0.9),inset_0_0_0_1.5px_#3a3b3f]">
+        <div className="relative flex h-[480px] flex-col overflow-hidden rounded-[32px] bg-[#0b0b0c] pt-9">
+          <span
+            className="absolute left-1/2 top-2.5 h-[22px] w-[76px] -translate-x-1/2 rounded-full bg-black"
+            aria-hidden="true"
+          />
+          <p className="sr-only">Phone</p>
+          {phone}
+        </div>
+      </div>
+      <Wire />
+      <div className="flex min-w-0 flex-col overflow-hidden rounded-[22px] border border-white/[0.09] bg-surface-2 shadow-[0_30px_60px_-30px_rgb(0_0_0/0.9)] md:h-[498px] lg:self-center">
+        <div className="flex h-11 shrink-0 items-center justify-between border-b border-line px-4">
+          <span className="flex items-center gap-2 text-micro font-medium text-muted">
+            <span className="size-1.5 rounded-full bg-accent" aria-hidden="true" />
+            Till
+          </span>
+          <span className="font-mono text-micro text-faint">SaySix Coffee</span>
+        </div>
+        <div className="flex min-h-[360px] flex-1 flex-col">{till}</div>
+      </div>
     </div>
   );
 }
 
-function Pane({
-  label,
-  className = "",
-  children,
-}: {
-  label: string;
-  className?: string;
-  children: React.ReactNode;
-}) {
+/** The only link between the two: the Soroban contract on testnet. */
+function Wire() {
   return (
-    <div className={`flex min-w-0 flex-col ${className}`}>
-      <p className="px-5 pt-4 text-micro font-medium text-faint">{label}</p>
-      <div className="flex min-h-0 flex-1 flex-col">{children}</div>
+    <div className="hidden flex-col items-center justify-center gap-3 px-3 lg:flex" aria-hidden="true">
+      <div className="h-px w-full bg-[repeating-linear-gradient(90deg,var(--color-accent)_0_4px,transparent_4px_9px)] opacity-60" />
+      <div className="rounded-[10px] border border-accent/30 bg-accent/[0.08] px-2.5 py-2 text-center">
+        <p className="text-[11px] font-medium leading-4 text-accent">Contract</p>
+        <p className="text-[10px] leading-4 text-muted">on testnet</p>
+      </div>
+      <div className="h-px w-full bg-[repeating-linear-gradient(90deg,var(--color-accent)_0_4px,transparent_4px_9px)] opacity-60" />
+      <p className="max-w-[110px] text-center text-[10px] leading-[14px] text-faint">
+        No direct link between the two
+      </p>
     </div>
   );
 }

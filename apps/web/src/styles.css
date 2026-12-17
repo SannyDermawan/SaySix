@@ -5,6 +5,7 @@
 @import "@fontsource/geist-mono/400.css";
 @import "@fontsource/geist-mono/500.css";
 @import "@fontsource/geist-mono/600.css";
+@import "@fontsource/instrument-serif/400-italic.css";
 
 /* Design tokens. Source of truth: DESIGN.md. */
 @theme {
@@ -22,6 +23,9 @@
   --color-accent: #38bdf8;
   --color-accent-from: #2dd4bf;
   --color-accent-to: #3b82f6;
+  /* The one solid call to action and the plate: a light teal-blue with dark text. */
+  --color-accent-solid: #5fd4f4;
+  --color-on-accent-solid: #031016;
   --color-primary: #e5e5e6;
   --color-on-primary: #08090a;
   --color-on-accent: #ffffff;
@@ -34,6 +38,8 @@
 
   --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", monospace;
+  /* The one accent word in a headline, set in a serif italic. */
+  --font-serif: "Instrument Serif", ui-serif, Georgia, serif;
 
   /* The hero headline: Geist 600, tight, as on agenteco.web.id. */
   --text-display: 68px;
@@ -113,8 +119,10 @@
   @media (width >= 40rem) {
     padding-inline: 32px;
   }
+  /* Wide: 20px like the nav at its edges, and 88px from the edge at 1440 like the logo. */
   @media (width >= 64rem) {
-    padding-inline: 8px;
+    max-width: 1304px;
+    padding-inline: 20px;
   }
 }
 
@@ -156,76 +164,6 @@
 @utility bg-brand-gradient {
   background-image: linear-gradient(135deg, var(--color-accent-from), var(--color-accent-to));
 }
-@utility hero-grid {
-  background-image:
-    linear-gradient(to right, rgb(255 255 255 / 0.065) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(255 255 255 / 0.065) 1px, transparent 1px);
-  background-size: 56px 56px;
-  background-position: center top;
-  mask-image: radial-gradient(ellipse 75% 80% at 62% 40%, #000 25%, transparent 78%);
-}
-@utility hero-aurora {
-  background-image:
-    radial-gradient(
-      ellipse 34% 42% at 70% 52%,
-      color-mix(in oklab, var(--color-accent-to) 42%, transparent),
-      transparent 70%
-    ),
-    radial-gradient(
-      ellipse 30% 36% at 58% 30%,
-      color-mix(in oklab, var(--color-accent-from) 30%, transparent),
-      transparent 70%
-    ),
-    radial-gradient(
-      ellipse 40% 26% at 84% 6%,
-      color-mix(in oklab, var(--color-accent-to) 30%, transparent),
-      transparent 70%
-    ),
-    radial-gradient(
-      ellipse 26% 30% at 18% 38%,
-      color-mix(in oklab, var(--color-accent-from) 10%, transparent),
-      transparent 70%
-    );
-  filter: blur(24px) saturate(1.15);
-  animation: aurora-drift 22s ease-in-out infinite alternate;
-  @media (width < 1024px) {
-    background-image:
-      radial-gradient(
-        ellipse 70% 30% at 50% 70%,
-        color-mix(in oklab, var(--color-accent-to) 40%, transparent),
-        transparent 70%
-      ),
-      radial-gradient(
-        ellipse 60% 24% at 30% 58%,
-        color-mix(in oklab, var(--color-accent-from) 26%, transparent),
-        transparent 70%
-      ),
-      radial-gradient(
-        ellipse 70% 20% at 60% 8%,
-        color-mix(in oklab, var(--color-accent-to) 22%, transparent),
-        transparent 70%
-      );
-  }
-}
-@utility hero-floor {
-  background-image: radial-gradient(
-    ellipse 30% 22% at 70% 78%,
-    color-mix(in oklab, var(--color-accent) 30%, transparent),
-    transparent 70%
-  );
-  @media (width < 1024px) {
-    background-image: none;
-  }
-}
-@keyframes aurora-drift {
-  from {
-    transform: translate3d(-2%, 1%, 0) scale(1);
-  }
-  to {
-    transform: translate3d(2%, -2%, 0) scale(1.06);
-  }
-}
-
 /* Hero motion. All of it is transform or opacity, and the reduced-motion
    rule above stops every animation. */
 @utility stage-fill {
@@ -272,4 +210,93 @@
   50% {
     opacity: 0;
   }
+}
+
+/* The one solid call to action: a light pill with dark text, as in the hero. */
+@utility btn-solid {
+  background-color: #ededed;
+  color: #000;
+  transition:
+    background-color 160ms var(--ease-link),
+    transform 160ms var(--ease-link);
+  &:hover:not(:disabled) {
+    background-color: #fff;
+  }
+  &:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+  &:disabled {
+    background-color: rgb(255 255 255 / 0.08);
+    color: var(--color-faint);
+  }
+}
+
+/* The light call to action, as on the reference: solid, flat, dark text. */
+@utility btn-accent {
+  background-color: var(--color-accent-solid);
+  color: var(--color-on-accent-solid);
+  transition:
+    background-color 160ms var(--ease-link),
+    transform 160ms var(--ease-link);
+  &:hover:not(:disabled) {
+    background-color: #8be2f8;
+  }
+  &:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+  &:disabled {
+    background-color: rgb(255 255 255 / 0.08);
+    color: var(--color-faint);
+  }
+}
+/* The quiet pill beside it. */
+@utility btn-ghost {
+  background-color: rgb(255 255 255 / 0.05);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+  color: var(--color-text);
+  transition: background-color 160ms var(--ease-link);
+  &:hover {
+    background-color: rgb(255 255 255 / 0.09);
+  }
+}
+/* A small mono label in a hairline box, with a dot. */
+@utility chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 26px;
+  padding-inline: 10px;
+  border-radius: 7px;
+  border: 1px solid rgb(255 255 255 / 0.1);
+  background: rgb(255 255 255 / 0.025);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.01em;
+  color: rgb(255 255 255 / 0.72);
+}
+/* A dark card: a faint top light and a hairline. */
+@utility card {
+  border-radius: 18px;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.035), rgb(255 255 255 / 0.012) 40%), #0c0d0e;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.065),
+    inset 0 1px 0 rgb(255 255 255 / 0.05);
+}
+/* The glass window the hero flow runs in. */
+@utility glass {
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.06), rgb(255 255 255 / 0.015) 30%), rgb(14 16 18 / 0.62);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.09),
+    inset 0 1px 0 rgb(255 255 255 / 0.12),
+    0 40px 80px -30px rgb(0 0 0 / 0.8);
+  backdrop-filter: blur(18px) saturate(1.2);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+}
+/* A label inside a card: lowercase mono, faint. */
+@utility micro-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--color-faint);
 }

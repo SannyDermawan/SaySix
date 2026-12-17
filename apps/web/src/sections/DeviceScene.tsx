@@ -14,6 +14,15 @@ import { PhoneScreen, TerminalScreen, TERMINAL_KEYS, pressedKey, type Scene } fr
  * Loaded lazily, and only on wide screens without reduced motion.
  */
 
+/**
+ * The scene is modelled in metres-ish units and drawn 100 times larger. drei's
+ * Html reads world units as CSS pixels for the camera distance, and a camera
+ * only five units away puts the screens almost on the CSS perspective plane,
+ * where a fraction of a pixel in layout moves them by a hundred. At 520 units
+ * away the screens stay on the glass.
+ */
+const WORLD = 100;
+
 // drei's Html with `transform` draws 1 CSS px as 1/40 of a world unit.
 const PX = 1 / 40;
 
@@ -34,24 +43,26 @@ export default function DeviceScene({ scene, px, py, onAdvance }: Props) {
       <Portal.Provider value={portal}>
         <Canvas
           dpr={[1, 2]}
-          camera={{ position: [0, 0.15, 5.2], fov: 26 }}
+          camera={{ position: [0, 0.15 * WORLD, 5.2 * WORLD], fov: 26, near: 0.1 * WORLD, far: 20 * WORLD }}
           gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.05 }}
           onClick={onAdvance}
           style={{ cursor: "pointer" }}
         >
-          <Rig px={px} py={py}>
-            <Terminal scene={scene} />
-            <Phone scene={scene} />
-          </Rig>
-          <ContactShadows
-            frames={1}
-            position={[0, -1.12, 0]}
-            scale={6}
-            blur={2.6}
-            opacity={0.75}
-            far={2.2}
-            resolution={512}
-          />
+          <group scale={WORLD}>
+            <Rig px={px} py={py}>
+              <Terminal scene={scene} />
+              <Phone scene={scene} />
+            </Rig>
+            <ContactShadows
+              frames={1}
+              position={[0, -1.12, 0]}
+              scale={6}
+              blur={2.6}
+              opacity={0.75}
+              far={2.2}
+              resolution={512}
+            />
+          </group>
           <ambientLight intensity={0.15} />
           <directionalLight position={[2.5, 4, 3]} intensity={1.4} />
           <Environment resolution={256}>
