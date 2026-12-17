@@ -17,8 +17,10 @@ first, then Raycast and Resend). Nothing is copied from them: no logos, text, il
 4. **Mobile is designed, not shrunk.** `/pay` is built for a phone first. On the landing page the phone pane comes
    first and the till pane stacks under it.
 5. **Show the real product, not a picture of it.** The hero is the working app in one frame: the phone and the
-   till, nothing else. No glows, no gradients, no device mockups, no grids of identical cards.
-6. **One thing at a time.** The first screen holds a headline, one line, two buttons and the product. Everything
+   till, nothing else. No glows behind elements, no gradient text, no device mockups, no grids of identical cards.
+6. **One thing at a time.** The headline is the first thing anyone sees (112 px on desktop, checked by blurring a
+   screenshot), the product frame the second, and everything else is quieter. The first screen holds a headline,
+   one line, two buttons and the product. Everything
    else (the contract's calls, the cheat attempts, the proof) waits further down the page.
 
 ## Tokens
@@ -115,7 +117,8 @@ Hover is a colour or background change only (no movement), in line with the refe
 
 ### Landing `/`
 
-1. **Hero.** A centred headline, the tagline and two buttons ("Try it live", "Use two devices"). Under them one
+1. **Hero.** On a backdrop of a fine 64 px grid that fades out from the top centre, under a soft pool of white light
+   with a trace of the brand yellow. A centred 112 px headline (84 px on tablets, 56 px on phones), the tagline and two buttons ("Try it live", "Use two devices"). Under them one
    920 px frame with two panes, phone and till, fully visible at 1440 × 900. The hero till keeps only the amount,
    the code and the keypad; the shop name field lives on /till. A 14 second preview loops until the visitor
    clicks inside it or presses "Try it live". Then two Friendbot accounts are made and the same panes run a real

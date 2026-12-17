@@ -47,28 +47,32 @@ export function Hero() {
 
   const live = mode === "live";
   return (
-    <section className="relative">
-      <div className="page pb-20 pt-32 lg:pb-28 lg:pt-[152px]">
-        <motion.div {...enter(0)} className="mx-auto flex max-w-[760px] flex-col items-center text-center">
-          <h1 className="text-[44px] font-semibold leading-[1.04] tracking-[-0.04em] text-balance sm:text-display">
+    <section className="relative isolate overflow-hidden">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[900px]">
+        <div className="hero-grid absolute inset-0" />
+        <div className="hero-backdrop absolute inset-0" />
+      </div>
+      <div className="page pb-20 pt-36 lg:pb-28 lg:pt-[184px]">
+        <motion.div {...enter(0)} className="mx-auto flex max-w-[1040px] flex-col items-center text-center">
+          <h1 className="text-[56px] font-semibold leading-[0.98] tracking-[-0.045em] text-balance sm:text-[84px] lg:text-[112px]">
             Pay with six digits.
           </h1>
-          <p className="mt-5 max-w-[520px] text-[17px] leading-7 tracking-[-0.01em] text-muted text-balance sm:text-[19px] sm:leading-[30px]">
+          <p className="mt-7 max-w-[520px] text-[17px] leading-7 tracking-[-0.01em] text-muted text-balance sm:text-[19px] sm:leading-[30px]">
             No QR. No address. Nothing moves until you say yes.
           </p>
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-2.5">
+          <div className="mt-10 flex flex-wrap items-center justify-center gap-2.5">
             <button
               type="button"
               onClick={goLive}
               disabled={mode !== "preview" || !isDeployed}
-              className="inline-flex h-10 items-center gap-2 rounded-full bg-primary px-5 text-[14px] font-medium text-on-primary transition-colors duration-[160ms] ease-link hover:bg-white disabled:bg-white/[0.08] disabled:text-muted"
+              className="inline-flex h-11 items-center gap-2 rounded-full bg-primary px-6 text-[15px] font-medium text-on-primary transition-colors duration-[160ms] ease-link hover:bg-white disabled:bg-white/[0.08] disabled:text-muted"
             >
               {live && <span className="size-1.5 rounded-full bg-paid" aria-hidden="true" />}
               {mode === "starting" ? "Making 2 test wallets…" : live ? "Live on testnet" : "Try it live"}
             </button>
             <Link
               to="/till"
-              className="inline-flex h-10 items-center rounded-full border border-line bg-white/[0.04] px-5 text-[14px] font-medium text-text transition-colors duration-[160ms] ease-link hover:bg-white/[0.08]"
+              className="inline-flex h-11 items-center rounded-full border border-line bg-white/[0.04] px-6 text-[15px] font-medium text-text transition-colors duration-[160ms] ease-link hover:bg-white/[0.08]"
             >
               Use two devices
             </Link>
@@ -80,8 +84,8 @@ export function Hero() {
           )}
         </motion.div>
 
-        <motion.div {...enter(0.15, 24)} className="mx-auto mt-14 max-w-[920px] lg:mt-16">
-          <div className="overflow-hidden rounded-[16px] border border-white/[0.09] bg-surface-1 shadow-[0_0_0_1px_rgb(0_0_0/0.5),0_32px_64px_-32px_rgb(0_0_0/0.9)]">
+        <motion.div {...enter(0.15, 24)} className="mx-auto mt-20 max-w-[920px] lg:mt-24">
+          <div className="relative overflow-hidden rounded-[16px] border border-white/[0.09] bg-surface-1 before:pointer-events-none before:absolute before:inset-x-12 before:top-0 before:z-10 before:h-px before:bg-[linear-gradient(90deg,transparent,rgb(255_255_255/0.22),transparent)] shadow-[0_0_0_1px_rgb(0_0_0/0.5),0_32px_64px_-32px_rgb(0_0_0/0.9)]">
             {live && wallets.current ? (
               <LivePanes wallets={wallets.current} />
             ) : (
