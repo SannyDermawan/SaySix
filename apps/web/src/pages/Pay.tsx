@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
-import { Link } from "react-router-dom";
 
+import { AppNav, NavPill } from "../components/AppNav.tsx";
 import { PayScreen } from "../components/PayScreen.tsx";
 import { WalletBar } from "../components/WalletBar.tsx";
 import { usePayFlow } from "../flows/usePayFlow.ts";
@@ -18,15 +18,10 @@ export function PayPage() {
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-[440px] flex-col px-3 pb-[max(12px,env(safe-area-inset-bottom))] pt-3">
-      <header className="flex h-11 items-center justify-between px-2">
-        <Link to="/" className="text-small font-semibold">
-          SaySix
-        </Link>
-        <Link to="/till" className="text-small text-muted hover:text-text">
-          Till
-        </Link>
-      </header>
-      <div className="mt-2 flex min-h-[520px] flex-1 flex-col rounded-panel border border-line bg-surface-1">
+      <AppNav>
+        <NavPill to="/till">Open the till</NavPill>
+      </AppNav>
+      <div className="mt-3 flex min-h-[520px] flex-1 flex-col rounded-panel border border-line bg-surface-1">
         {isDeployed ? (
           <PayScreen
             view={flow.view}

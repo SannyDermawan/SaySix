@@ -1,15 +1,15 @@
 import { useRef } from "react";
 import { useReducedMotion } from "../lib/clock.ts";
 
-/** A phone drawn in CSS. Children fill the screen. */
+/** A phone drawn in CSS: a slim dark bezel and a soft top light. Children fill the screen. */
 export function PhoneFrame({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   return (
     <div
-      className={`relative rounded-[44px] border border-white/[0.09] bg-[linear-gradient(160deg,#1a1b1d,#08090a_55%)] p-[9px] shadow-[0_40px_80px_-24px_rgb(0_0_0/0.9),inset_0_1px_0_rgb(255_255_255/0.08)] ${className}`}
+      className={`relative rounded-[42px] border border-white/[0.1] bg-[#0c0c0d] p-[7px] shadow-[0_30px_80px_-20px_rgb(0_0_0/0.9),inset_0_1px_0_rgb(255_255_255/0.08)] ${className}`}
     >
-      <div className="relative h-full overflow-hidden rounded-[36px] bg-black">
+      <div className="relative h-full overflow-hidden rounded-[35px] border border-white/[0.04] bg-surface-1">
         <div
-          className="pointer-events-none absolute left-1/2 top-2 z-10 h-[22px] w-[84px] -translate-x-1/2 rounded-full bg-[#050505]"
+          className="pointer-events-none absolute left-1/2 top-2.5 z-10 h-[20px] w-[78px] -translate-x-1/2 rounded-full bg-black"
           aria-hidden="true"
         />
         <div className="h-full pt-7">{children}</div>
@@ -18,18 +18,15 @@ export function PhoneFrame({ children, className = "" }: { children: React.React
   );
 }
 
-/** A counter tablet on a short stand, drawn in CSS. */
+/** A counter tablet drawn in CSS, same materials as the phone. */
 export function TillFrame({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   return (
-    <div className={`relative ${className}`}>
-      <div className="relative rounded-[26px] border border-white/[0.09] bg-[linear-gradient(160deg,#1a1b1d,#08090a_60%)] p-[10px] shadow-[0_40px_80px_-24px_rgb(0_0_0/0.9),inset_0_1px_0_rgb(255_255_255/0.08)]">
-        <div className="h-full overflow-hidden rounded-[18px] bg-surface-1">{children}</div>
+    <div
+      className={`relative rounded-[22px] border border-white/[0.1] bg-[#0c0c0d] p-[7px] shadow-[0_30px_80px_-20px_rgb(0_0_0/0.9),inset_0_1px_0_rgb(255_255_255/0.08)] ${className}`}
+    >
+      <div className="h-full overflow-hidden rounded-[15px] border border-white/[0.04] bg-surface-1">
+        {children}
       </div>
-      <div className="mx-auto h-5 w-24 bg-[linear-gradient(180deg,#141516,#0b0c0d)]" aria-hidden="true" />
-      <div
-        className="mx-auto h-2 w-44 rounded-full bg-[#111213] shadow-[0_8px_20px_rgb(0_0_0/0.8)]"
-        aria-hidden="true"
-      />
     </div>
   );
 }

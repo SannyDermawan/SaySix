@@ -32,8 +32,10 @@ first, then Raycast and Resend). Nothing is copied from them: no logos, text, il
 | `text`        | `#F7F8F8`                | Main text                                  |
 | `muted`       | `#8A8F98`                | Secondary text                             |
 | `faint`       | `#6A6B6C`                | Captions, disabled                         |
-| `accent`      | `#FFD21F`                | The six digits, focus ring, primary button |
+| `accent`      | `#FFD21F`                | Logo, match mark, live dot; used sparingly |
 | `on-accent`   | `#0A0A0B`                | Text on the accent                         |
+| `primary`     | `#E5E5E6`                | Primary buttons and nav pill, hover white  |
+| `on-primary`  | `#08090A`                | Text on primary                            |
 | `paid`        | `#3DD68C`                | Confirmed on chain only                    |
 | `error`       | `#FF6B6B`                | Errors and refusals                        |
 
@@ -41,13 +43,13 @@ Not allowed: cream, beige or off-white backgrounds, and purple gradients.
 
 ### Type
 
-Inter Variable for text and Geist Mono for digits, amounts, addresses and hashes. Both are bundled locally through
+Inter Variable for text and amounts, Geist Mono for the six digits, keys, addresses and hashes. Both are bundled locally through
 Fontsource; no font is loaded from a third-party server. Digits always use tabular figures.
 
 | Token   | Size / line height | Weight | Tracking | Use                     |
 | ------- | ------------------ | ------ | -------- | ----------------------- |
-| `h1`    | 64 / 64            | 600    | -1.3px   | Hero headline, desktop  |
-| `h1-sm` | 44 / 46            | 600    | -0.9px   | Hero headline, mobile   |
+| `h1`    | 56 / 60            | 590    | -1.6px   | Hero headline, desktop  |
+| `h1-sm` | 40 / 44            | 590    | -1px     | Hero headline, mobile   |
 | `h2`    | 32 / 40            | 590    | -0.5px   | Section headings        |
 | `body`  | 16 / 24            | 400    | 0        | Body text               |
 | `small` | 13 / 20            | 400    | 0        | Labels, secondary lines |
@@ -57,7 +59,8 @@ Fontsource; no font is loaded from a third-party server. Digits always use tabul
 
 - 4 px base grid. Section padding 96 px on mobile, 160 px on desktop.
 - Content width 1280 px with 20 px (mobile) or 32 px (desktop) gutters.
-- Radius: buttons 10 px, keypad keys 12 px, panels and device screens 24 px, the phone body 44 px, the till body 26 px.
+- Radius: app buttons 8 px, marketing buttons and the nav fully round, keypad keys 10 px, panels 16 px, the phone
+  body 42 px, the till body 22 px.
 
 ### Motion
 
@@ -75,10 +78,10 @@ with reduced motion.
 
 ## Components
 
-- **Digits.** Six cells with a gap after the third. Empty cells show a dim underscore. A cell lights up with a 220 ms
+- **Digits.** Six cells with a gap after the third, white figures on a 4% white fill. Empty cells show a dim dash. A cell lights up with a 220 ms
   rise and fade. The same component shows the code on the phone and the typed code on the till.
-- **Keypad.** 3 × 4 keys (1 to 9, clear, 0, backspace). Keys look like physical buttons: a soft radial highlight,
-  an inset top edge, and a 100 ms press that moves the key 1 px down. Works with the keyboard (0 to 9, Backspace,
+- **Keypad.** 3 × 4 keys (1 to 9, clear, 0, backspace). Flat keys: 3% white fill, a hairline border and a faint
+  top light; hover lifts the fill to 6%, a press scales to 97%. Works with the keyboard (0 to 9, Backspace,
   Escape).
 - **Match mark.** A shape (one of eight) and a two-digit number, both taken from the charge ID. Both screens draw it
   from the same ID, so a match means both sides are looking at the same charge. It appears on both screens at once.
@@ -86,7 +89,11 @@ with reduced motion.
   not change the answer.
 - **Transaction steps.** Preparing, waiting for signature, sent, confirmed. Each step shows the transaction link as
   soon as there is a hash.
-- **Buttons.** Primary (yellow), secondary (outlined), ghost and danger. One primary per screen.
+- **Buttons.** Primary (light grey, white on hover), secondary (5% white with a hairline), ghost and danger. One
+  primary per screen. Marketing buttons are pills; buttons inside the phone and till are 8 px rounded.
+- **Nav.** A floating pill bar adapted from the owner's AgentEco site. Transparent over the hero; after 10 px of
+  scroll it shrinks into a glass bar (15% white border, blur) and a light pill slides to the section in view
+  (spring 480 / 36). /pay and /till use the same bar in its scrolled look.
 - **Wallet bar.** Says plainly that the wallet is a testnet wallet made in this browser, with the address, balance,
   a reset and a way to use a wallet app instead.
 - **Mode badge.** "Preview · made-up data, nothing is sent" or "Live on testnet · two test wallets made in this

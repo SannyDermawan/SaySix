@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import { formatAmount, parseTillParams } from "@saysix/client";
+import { AppNav, NavPill } from "../components/AppNav.tsx";
 import { TillScreen } from "../components/TillScreen.tsx";
 import { WalletBar } from "../components/WalletBar.tsx";
 import { useTillFlow } from "../flows/useTillFlow.ts";
@@ -28,17 +29,15 @@ export function TillPage() {
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-[920px] flex-col px-4 pb-6 pt-3 sm:px-8">
-      <header className="flex h-12 items-center justify-between">
-        <Link to="/" className="text-small font-semibold">
-          SaySix
-        </Link>
-        <span className="text-small text-muted">
+      <AppNav>
+        <span className="hidden truncate text-muted sm:inline">
           Customer's phone:{" "}
-          <Link to="/pay" className="font-mono text-text underline decoration-line-strong underline-offset-2">
+          <span className="font-mono text-text">
             {typeof window !== "undefined" ? window.location.host : ""}/pay
-          </Link>
+          </span>
         </span>
-      </header>
+        <NavPill to="/pay">Open the phone</NavPill>
+      </AppNav>
       {prefill.rejected.length > 0 && (
         <p role="status" className="mt-2 text-small text-muted">
           Ignored a link value that was not valid: {prefill.rejected.join(", ")}.

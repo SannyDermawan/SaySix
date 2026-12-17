@@ -56,7 +56,7 @@ export function PayScreen({
       <div className="flex flex-1 flex-col" aria-live="polite">
         {(view.step === "start" || view.step === "wallet") && (
           <div className="flex flex-1 flex-col">
-            <p className="text-[22px] font-semibold leading-7 tracking-[-0.3px]">
+            <p className="text-[22px] font-semibold leading-7 tracking-[-0.3px] text-balance">
               Pay at the till by reading out six digits.
             </p>
             <p className="mt-2 text-small text-muted">
@@ -135,9 +135,9 @@ export function PayScreen({
         {(view.step === "charged" || view.step === "approving" || view.step === "rejecting") && (
           <div className="flex flex-1 flex-col">
             <p className="text-small text-muted">Charge on {formatCode(view.code)}</p>
-            <p className="mt-2 font-mono text-[40px] font-medium leading-[44px] tracking-[-1px] tabular">
+            <p className="mt-2 text-[40px] font-semibold leading-[44px] tracking-[-1.2px] tabular">
               {formatAmount(view.charge.amount)}
-              <span className="ml-2 text-[20px] tracking-normal text-muted">XLM</span>
+              <span className="ml-1.5 text-[18px] font-medium tracking-normal text-muted">XLM</span>
             </p>
             <p className="mt-1 truncate text-body">{view.charge.label}</p>
             <p className="text-micro text-faint">
@@ -186,9 +186,9 @@ export function PayScreen({
               </svg>
               <span className="text-body font-medium">Paid</span>
             </div>
-            <p className="mt-3 font-mono text-[40px] font-medium leading-[44px] tracking-[-1px] tabular">
+            <p className="mt-3 text-[40px] font-semibold leading-[44px] tracking-[-1.2px] tabular">
               {formatAmount(view.charge.amount)}
-              <span className="ml-2 text-[20px] tracking-normal text-muted">XLM</span>
+              <span className="ml-1.5 text-[18px] font-medium tracking-normal text-muted">XLM</span>
             </p>
             <p className="mt-1 truncate text-body">{view.charge.label}</p>
             <div className="mt-4">
@@ -218,7 +218,7 @@ export function PayScreen({
 
         {view.step === "ended" && (
           <div className="flex flex-1 flex-col">
-            <p className="text-[22px] font-semibold leading-7 tracking-[-0.3px]">
+            <p className="text-[22px] font-semibold leading-7 tracking-[-0.3px] text-balance">
               {view.reason === "expired" ? "Code expired." : "Code cancelled."}
             </p>
             <p className="mt-2 text-small text-muted">Nothing was paid.</p>

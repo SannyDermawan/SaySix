@@ -39,12 +39,12 @@ export function Digits({
           <div key={i} className="contents">
             {i === 3 && <span className="w-1.5" aria-hidden="true" />}
             <div
-              className={`relative grid place-items-center overflow-hidden rounded-[10px] border font-mono font-medium tabular transition-colors duration-[220ms] ${cell} ${
+              className={`relative grid place-items-center overflow-hidden rounded-[8px] border font-mono font-medium tabular transition-colors duration-[220ms] ${cell} ${
                 filled
-                  ? "border-accent/35 bg-accent/[0.07] text-accent"
+                  ? "border-line-strong bg-white/[0.04] text-text"
                   : next
-                    ? "border-accent/60 bg-surface-2 text-faint"
-                    : "border-line bg-surface-1 text-faint"
+                    ? "border-white/40 bg-white/[0.02] text-faint"
+                    : "border-line bg-transparent text-faint"
               }`}
             >
               {filled ? (

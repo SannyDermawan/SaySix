@@ -15,7 +15,7 @@ const PLACES = [
 
 export function WhereItFits() {
   return (
-    <section className="mx-auto max-w-content px-5 py-24 sm:px-8 lg:py-40">
+    <section id="fits" className="mx-auto max-w-content px-5 py-24 sm:px-8 lg:py-40">
       <h2 className="text-h2">Where it fits</h2>
       <p className="mt-3 max-w-[560px] text-muted">
         Places where a QR code is awkward and an address is too long to say. Ideas, not customers.

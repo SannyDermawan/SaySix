@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { toSaySixError, type SaySixError } from "@saysix/client";
+import { TESTNET, toSaySixError, type SaySixError } from "@saysix/client";
 import { PayScreen } from "../components/PayScreen.tsx";
 import { TillScreen } from "../components/TillScreen.tsx";
 import { PhoneFrame, Tilt, TillFrame } from "../components/Devices.tsx";
@@ -35,59 +35,84 @@ export function Hero() {
   }, [mode]);
 
   return (
-    <section className="relative mx-auto grid max-w-content items-center gap-12 px-5 pb-24 pt-16 sm:px-8 lg:min-h-[calc(100dvh-64px)] lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-8 lg:pb-16 lg:pt-6">
-      <div className="max-w-[540px]">
-        <h1 className="text-h1-sm text-balance sm:text-h1">Pay with six digits.</h1>
-        <p className="mt-5 text-[18px] leading-7 text-muted text-pretty">
-          No QR. No address. Nothing moves until you say yes.
-        </p>
-        <p className="mt-5 max-w-[460px] text-body text-muted text-pretty">
-          Your phone shows a code. You read it out. The till charges it, and your phone asks you to approve.
-          The money moves on Stellar only when you tap yes.
-        </p>
-        <div className="mt-8 flex flex-wrap items-center gap-3">
-          {mode === "live" ? (
-            <span className="text-small text-muted">
-              Try it: show a code on the phone, type it on the till.
-            </span>
-          ) : (
-            <Button size="lg" onClick={goLive} disabled={mode === "starting" || !isDeployed}>
-              {mode === "starting" ? "Making 2 testnet wallets…" : "Try it live"}
-            </Button>
-          )}
-          <Link
-            to="/till"
-            className="inline-flex h-12 items-center rounded-button px-4 text-body text-muted transition-colors duration-[150ms] hover:bg-white/[0.06] hover:text-text"
+    <section className="relative overflow-hidden">
+      {/* A faint light behind the devices; no image, nothing animated. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(48%_42%_at_72%_46%,rgb(255_255_255/0.07),transparent_70%)]"
+      />
+      <div className="relative mx-auto grid max-w-content items-center gap-14 px-5 pb-24 pt-32 sm:px-8 lg:min-h-[100dvh] lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-10 lg:pb-12 lg:pt-28">
+        <div className="max-w-[520px]">
+          <a
+            href={`https://stellar.expert/explorer/testnet/contract/${TESTNET.contractId}`}
+            target="_blank"
+            rel="noreferrer"
+            className="group inline-flex items-center gap-2 rounded-full border border-line bg-white/[0.03] py-1 pl-1 pr-3 text-[13px] text-muted transition-colors duration-[160ms] ease-link hover:border-line-strong hover:text-text"
           >
-            Open the till on another device
-          </Link>
-        </div>
-        {startError && (
-          <p role="alert" className="mt-4 text-small text-error">
-            {startError.message} The preview keeps playing.
+            <span className="rounded-full bg-white/[0.08] px-2 py-0.5 text-[12px] font-medium text-text">
+              Soroban
+            </span>
+            Live on Stellar testnet
+            <span aria-hidden="true" className="transition-transform group-hover:translate-x-0.5">
+              →
+            </span>
+          </a>
+          <h1 className="mt-6 text-h1-sm text-balance sm:text-h1">Pay with six digits.</h1>
+          <p className="mt-4 text-[20px] leading-7 tracking-[-0.2px] text-muted text-pretty">
+            No QR. No address. Nothing moves until you say yes.
           </p>
-        )}
-        {!isDeployed && (
-          <p className="mt-4 text-small text-faint">Live mode turns on once the contract is deployed.</p>
+          <p className="mt-6 max-w-[440px] text-[15px] leading-6 text-muted text-pretty">
+            Your phone shows a code. You read it out. The till charges it, and your phone asks you to approve.
+            The money moves on Stellar only when you tap yes.
+          </p>
+          <div className="mt-9 flex flex-wrap items-center gap-3">
+            {mode === "live" ? (
+              <span className="text-small text-muted">
+                Show a code on the phone, then type it on the till.
+              </span>
+            ) : (
+              <Button size="lg" pill onClick={goLive} disabled={mode === "starting" || !isDeployed}>
+                {mode === "starting" ? "Making 2 testnet wallets…" : "Try it live"}
+              </Button>
+            )}
+            <Link
+              to="/till"
+              className="inline-flex h-11 items-center rounded-full border border-line bg-white/[0.05] px-5 text-[15px] font-medium text-text transition-colors duration-[160ms] ease-link hover:bg-[#191a1b]"
+            >
+              Use two devices
+            </Link>
+          </div>
+          {startError && (
+            <p role="alert" className="mt-4 text-small text-error">
+              {startError.message} The preview keeps playing.
+            </p>
+          )}
+          {!isDeployed && (
+            <p className="mt-4 text-small text-faint">Live mode turns on once the contract is deployed.</p>
+          )}
+        </div>
+
+        {mode === "live" && wallets.current ? (
+          <LiveDevices wallets={wallets.current} />
+        ) : (
+          <PreviewDevices onTouch={goLive} starting={mode === "starting"} />
         )}
       </div>
-
-      {mode === "live" && wallets.current ? (
-        <LiveDevices wallets={wallets.current} />
-      ) : (
-        <PreviewDevices onTouch={goLive} starting={mode === "starting"} />
-      )}
     </section>
   );
 }
 
 function ModeBadge({ live }: { live: boolean }) {
   return (
-    <div className="flex items-center gap-2 text-micro" aria-live="polite">
+    <div
+      className="inline-flex items-center gap-2 rounded-full border border-line bg-black/40 px-3 py-1 text-micro backdrop-blur"
+      aria-live="polite"
+    >
       <span className={`size-1.5 rounded-full ${live ? "bg-paid" : "bg-muted"}`} aria-hidden="true" />
       <span className={live ? "text-text" : "text-muted"}>{live ? "Live on testnet" : "Preview"}</span>
-      {!live && <span className="text-faint">· made-up data, nothing is sent</span>}
-      {live && <span className="text-faint">· two test wallets made in this browser</span>}
+      <span className="text-faint">
+        {live ? "· two test wallets made in this browser" : "· made-up data, nothing is sent"}
+      </span>
     </div>
   );
 }

@@ -67,10 +67,10 @@ export function TillScreen({
 
       {(view.step === "form" || view.step === "wallet" || view.step === "charging") && (
         <div
-          className={`grid flex-1 gap-4 ${compact ? "grid-cols-[1fr_150px]" : "md:grid-cols-[1fr_240px]"}`}
+          className={`grid flex-1 gap-4 ${compact ? "grid-cols-[1fr_140px]" : "md:grid-cols-[1fr_240px]"}`}
         >
           <div className="flex min-w-0 flex-col">
-            <div className="grid grid-cols-[0.8fr_1.4fr] gap-2">
+            <div className="grid grid-cols-[0.55fr_1.45fr] gap-2">
               <label className="flex flex-col gap-1" htmlFor={`${ids}-amount`}>
                 <span className="text-micro text-muted">{compact ? "XLM" : "Amount (XLM)"}</span>
                 <input
@@ -81,7 +81,7 @@ export function TillScreen({
                   readOnly={!editable}
                   tabIndex={tab}
                   onChange={(e) => onAmount?.(e.target.value)}
-                  className="h-10 w-full min-w-0 rounded-[10px] border border-line-strong bg-surface-1 px-3 font-mono text-[16px] tabular text-text outline-none focus:border-accent/70"
+                  className="h-10 w-full min-w-0 rounded-[8px] border border-line bg-white/[0.03] px-2.5 font-mono text-[16px] tabular text-text outline-none focus:border-white/40"
                 />
               </label>
               <label className="flex flex-col gap-1" htmlFor={`${ids}-label`}>
@@ -94,7 +94,7 @@ export function TillScreen({
                   readOnly={!editable}
                   tabIndex={tab}
                   onChange={(e) => onLabel?.(e.target.value)}
-                  className="h-10 w-full min-w-0 rounded-[10px] border border-line-strong bg-surface-1 px-3 text-[16px] text-text outline-none focus:border-accent/70"
+                  className="h-10 w-full min-w-0 rounded-[8px] border border-line bg-white/[0.03] px-2.5 text-[16px] text-text outline-none focus:border-white/40"
                 />
               </label>
             </div>
@@ -138,9 +138,9 @@ export function TillScreen({
       {view.step === "waiting" && (
         <div className="flex flex-1 flex-col" aria-live="polite">
           <p className="text-small text-muted">Waiting for approval on {formatCode(view.charge.code)}</p>
-          <p className="mt-2 font-mono text-[36px] font-medium leading-10 tracking-[-1px] tabular">
+          <p className="mt-2 text-[36px] font-semibold leading-10 tracking-[-1px] tabular">
             {formatAmount(view.charge.amount)}
-            <span className="ml-2 text-[18px] tracking-normal text-muted">XLM</span>
+            <span className="ml-1.5 text-[16px] font-medium tracking-normal text-muted">XLM</span>
           </p>
           <p className="truncate text-body text-muted">{view.charge.label}</p>
           <div className="mt-4 flex items-center gap-3">
@@ -168,9 +168,9 @@ export function TillScreen({
             </svg>
             <span className="text-body font-medium">Paid on chain</span>
           </div>
-          <p className="mt-2 font-mono text-[36px] font-medium leading-10 tracking-[-1px] tabular">
+          <p className="mt-2 text-[36px] font-semibold leading-10 tracking-[-1px] tabular">
             {formatAmount(view.charge.amount)}
-            <span className="ml-2 text-[18px] tracking-normal text-muted">XLM</span>
+            <span className="ml-1.5 text-[16px] font-medium tracking-normal text-muted">XLM</span>
           </p>
           <p className="truncate text-body text-muted">{view.charge.label}</p>
           <div className="mt-auto flex flex-wrap items-center gap-2">

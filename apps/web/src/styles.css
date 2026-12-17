@@ -19,6 +19,8 @@
   --color-muted: #8a8f98;
   --color-faint: #6a6b6c;
   --color-accent: #ffd21f;
+  --color-primary: #e5e5e6;
+  --color-on-primary: #08090a;
   --color-on-accent: #0a0a0b;
   --color-paid: #3dd68c;
   --color-error: #ff6b6b;
@@ -30,14 +32,14 @@
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", monospace;
 
-  --text-h1: 64px;
-  --text-h1--line-height: 64px;
-  --text-h1--letter-spacing: -1.3px;
-  --text-h1--font-weight: 600;
-  --text-h1-sm: 44px;
-  --text-h1-sm--line-height: 46px;
-  --text-h1-sm--letter-spacing: -0.9px;
-  --text-h1-sm--font-weight: 600;
+  --text-h1: 56px;
+  --text-h1--line-height: 60px;
+  --text-h1--letter-spacing: -1.6px;
+  --text-h1--font-weight: 590;
+  --text-h1-sm: 40px;
+  --text-h1-sm--line-height: 44px;
+  --text-h1-sm--letter-spacing: -1px;
+  --text-h1-sm--font-weight: 590;
   --text-h2: 32px;
   --text-h2--line-height: 40px;
   --text-h2--letter-spacing: -0.5px;
@@ -49,9 +51,9 @@
   --text-micro: 12px;
   --text-micro--line-height: 16px;
 
-  --radius-button: 10px;
-  --radius-key: 12px;
-  --radius-panel: 24px;
+  --radius-button: 8px;
+  --radius-key: 10px;
+  --radius-panel: 16px;
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-link: cubic-bezier(0.25, 0.46, 0.45, 0.94);
@@ -84,7 +86,7 @@
     color: var(--color-on-accent);
   }
   :focus-visible {
-    outline: 2px solid var(--color-accent);
+    outline: 2px solid rgb(255 255 255 / 0.7);
     outline-offset: 2px;
   }
   button {
@@ -99,19 +101,16 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* A physical key: soft top light, darker bottom edge. */
+/* A key: flat, a hairline border and a faint top light. */
 @utility key {
-  background: radial-gradient(120% 120% at 50% 0%, #161718 0%, #0d0d0e 100%);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.12),
-    inset 0 -1px 0 rgb(0 0 0 / 0.4),
-    0 1px 2px rgb(0 0 0 / 0.6);
-  border: 1px solid rgb(255 255 255 / 0.06);
+  background: rgb(255 255 255 / 0.03);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05);
+  border: 1px solid rgb(255 255 255 / 0.07);
   border-radius: var(--radius-key);
   transition:
     transform var(--duration-press) var(--ease-out),
-    box-shadow var(--duration-press) var(--ease-out),
-    background-color var(--duration-hover) var(--ease-out);
+    background-color var(--duration-hover) var(--ease-link),
+    border-color var(--duration-hover) var(--ease-link);
 }
 
 @media (prefers-reduced-motion: reduce) {

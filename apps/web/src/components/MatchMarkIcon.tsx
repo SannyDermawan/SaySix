@@ -23,7 +23,7 @@ export function MatchMarkIcon({ mark, size = "md" }: { mark: MatchMark; size?: "
   const text = size === "lg" ? "text-[28px]" : size === "sm" ? "text-[15px]" : "text-[18px]";
   return (
     <span
-      className={`inline-flex items-center rounded-full border border-accent/40 bg-accent/10 text-accent ${box}`}
+      className={`inline-flex items-center rounded-full border border-accent/30 bg-accent/[0.08] text-accent ${box}`}
       role="img"
       aria-label={`Match mark: ${mark.shape} ${mark.number}`}
     >
