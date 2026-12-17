@@ -66,12 +66,16 @@ against ledger time.
 
 ## Tests
 
-| Command                 | What it checks                                                  | Last result    |
-| ----------------------- | --------------------------------------------------------------- | -------------- |
-| `npm run test:contract` | 25 contract tests and a randomized property test (needs Rust)   | 26 of 26 pass  |
-| `npm test`              | Client and web unit tests                                       | 25 of 25 pass  |
-| `npm run demo`          | The full flow and five cheats against the live testnet contract | 12 of 12 pass  |
-| `npm run verify:ttl`    | Instance and code TTL on testnet                                | about 180 days |
+| Command                          | What it checks                                                                   | Last result    |
+| -------------------------------- | -------------------------------------------------------------------------------- | -------------- |
+| `npm run test:contract`          | 25 contract tests and a randomized property test (needs Rust)                    | 26 of 26 pass  |
+| `npm test`                       | Client and web unit tests                                                        | 25 of 25 pass  |
+| `npm run demo`                   | The full flow and five cheats against the live testnet contract                  | 12 of 12 pass  |
+| `npm run verify:ttl`             | Instance and code TTL on testnet                                                 | about 180 days |
+| `npm run test:e2e`               | The landing page, `/pay` and `/till` in a browser, desktop and phone, no network | 12 of 12 pass  |
+| `SAYSIX_LIVE=1 npm run test:e2e` | Also pays 5 XLM in the browser on testnet, through the landing page              | 1 of 1 pass    |
+
+The browser tests need Chromium once: `npx playwright install chromium`.
 
 The contract tests cover expiry at exactly 120 and 60 seconds, a swapped `charge_id`, paying twice, someone other
 than the payer approving, reusing codes, and the property that balances only change on a successful approve, by
