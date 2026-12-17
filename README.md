@@ -75,7 +75,8 @@ against ledger time.
 | `npm run test:e2e`               | The landing page, `/pay` and `/till` in a browser, desktop and phone, no network | 12 of 12 pass  |
 | `SAYSIX_LIVE=1 npm run test:e2e` | Also pays 5 XLM in the browser on testnet, through the landing page              | 1 of 1 pass    |
 
-The browser tests need Chromium once: `npx playwright install chromium`.
+The browser tests need Chromium once: `npx playwright install chromium`. Add
+`E2E_BASE_URL=https://saysix.vercel.app` to run them against the live site instead of a local build; all 13 pass there.
 
 The contract tests cover expiry at exactly 120 and 60 seconds, a swapped `charge_id`, paying twice, someone other
 than the payer approving, reusing codes, and the property that balances only change on a successful approve, by
