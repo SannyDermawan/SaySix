@@ -1,11 +1,8 @@
 import { Link } from "react-router-dom";
-import { TESTNET } from "@saysix/client";
-
-const GITHUB = "https://github.com/SannyDermawan/SaySix";
 
 export function Closing() {
   return (
-    <section className="page pb-10 pt-4 lg:pt-8">
+    <section className="page pb-24 pt-4 lg:pb-32 lg:pt-8">
       <div className="flex flex-col gap-10 border-t border-line pt-16 lg:flex-row lg:items-end lg:justify-between lg:pt-24">
         <h2 className="text-[44px] font-semibold leading-[1.04] tracking-[-0.04em] sm:text-display">
           Six digits.
@@ -32,34 +29,6 @@ export function Closing() {
           </div>
         </div>
       </div>
-      <footer className="mt-24 flex flex-col gap-4 border-t border-line-soft pt-6 text-micro text-faint sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-2.5">
-          <span className="grid size-5 place-items-center rounded-[5px] bg-accent text-[11px] font-semibold text-on-accent">
-            6
-          </span>
-          <span>SaySix · built for Stellar Hacks: Full Orbit · MIT license</span>
-        </div>
-        <nav className="flex flex-wrap gap-x-5 gap-y-2" aria-label="Footer">
-          <a href={GITHUB} target="_blank" rel="noreferrer" className="hover:text-text">
-            GitHub
-          </a>
-          <a
-            href={`https://stellar.expert/explorer/testnet/contract/${TESTNET.contractId}`}
-            target="_blank"
-            rel="noreferrer"
-            className="hover:text-text"
-          >
-            Contract
-          </a>
-          <Link to="/pay" className="hover:text-text">
-            Phone
-          </Link>
-          <Link to="/till" className="hover:text-text">
-            Till
-          </Link>
-          <span>Stellar testnet only. Not audited.</span>
-        </nav>
-      </footer>
     </section>
   );
 }

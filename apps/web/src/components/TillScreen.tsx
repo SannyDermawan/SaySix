@@ -75,9 +75,9 @@ export function TillScreen({
           className={`grid flex-1 gap-4 ${compact ? "grid-cols-[1fr_140px]" : "md:grid-cols-[1fr_240px]"}`}
         >
           <div className="flex min-w-0 flex-col">
-            <div className="grid grid-cols-[0.55fr_1.45fr] gap-2">
+            <div className={compact ? "max-w-[200px]" : "grid grid-cols-[0.55fr_1.45fr] gap-2"}>
               <label className="flex flex-col gap-1" htmlFor={`${ids}-amount`}>
-                <span className="text-micro text-muted">{compact ? "XLM" : "Amount (XLM)"}</span>
+                <span className="text-micro text-muted">Amount (XLM)</span>
                 <input
                   id={`${ids}-amount`}
                   inputMode="decimal"
@@ -89,19 +89,21 @@ export function TillScreen({
                   className="h-10 w-full min-w-0 rounded-[8px] border border-line bg-white/[0.03] px-2.5 text-[16px] tabular text-text outline-none focus:border-white/40"
                 />
               </label>
-              <label className="flex flex-col gap-1" htmlFor={`${ids}-label`}>
-                <span className="text-micro text-muted">Shop name</span>
-                <input
-                  id={`${ids}-label`}
-                  autoComplete="off"
-                  maxLength={32}
-                  value={label}
-                  readOnly={!editable}
-                  tabIndex={tab}
-                  onChange={(e) => onLabel?.(e.target.value)}
-                  className="h-10 w-full min-w-0 rounded-[8px] border border-line bg-white/[0.03] px-2.5 text-[16px] text-text outline-none focus:border-white/40"
-                />
-              </label>
+              {!compact && (
+                <label className="flex flex-col gap-1" htmlFor={`${ids}-label`}>
+                  <span className="text-micro text-muted">Shop name</span>
+                  <input
+                    id={`${ids}-label`}
+                    autoComplete="off"
+                    maxLength={32}
+                    value={label}
+                    readOnly={!editable}
+                    tabIndex={tab}
+                    onChange={(e) => onLabel?.(e.target.value)}
+                    className="h-10 w-full min-w-0 rounded-[8px] border border-line bg-white/[0.03] px-2.5 text-[16px] text-text outline-none focus:border-white/40"
+                  />
+                </label>
+              )}
             </div>
             <p className={`text-small text-muted ${compact ? "mt-4" : "mt-6"}`}>Code from the customer</p>
             <div className="mt-2">

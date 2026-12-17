@@ -4,8 +4,6 @@ import { motion } from "motion/react";
 import { TESTNET, toSaySixError, type SaySixError } from "@saysix/client";
 import { PayScreen } from "../components/PayScreen.tsx";
 import { TillScreen } from "../components/TillScreen.tsx";
-import { ContractPane } from "../components/ContractPane.tsx";
-import { Window } from "../components/Window.tsx";
 import { usePayFlow } from "../flows/usePayFlow.ts";
 import { useTillFlow } from "../flows/useTillFlow.ts";
 import { isDeployed } from "../lib/client.ts";
@@ -47,166 +45,90 @@ export function Hero() {
           transition: { duration: 0.7, delay, ease: EASE },
         };
 
+  const live = mode === "live";
   return (
     <section className="relative">
-      <div className="page pb-20 pt-32 lg:pb-28 lg:pt-[136px]">
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-end lg:gap-12">
-          <motion.div {...enter(0)}>
-            <h1 className="text-[44px] font-semibold leading-[1.04] tracking-[-0.04em] text-balance sm:text-display">
-              Pay with six digits.
-            </h1>
-            <p className="mt-4 max-w-[520px] text-[19px] leading-7 tracking-[-0.01em] text-muted text-pretty sm:text-[21px] sm:leading-[30px]">
-              No QR. No address. Nothing moves until you say yes.
-            </p>
-          </motion.div>
-          <motion.div {...enter(0.08)} className="lg:pb-1.5">
-            <p className="text-[15px] leading-6 text-muted text-pretty">
-              Your phone shows a code. The till types it in with the amount. The money moves on Stellar only
-              when you tap yes on your phone.
-            </p>
-            <div className="mt-5 flex flex-wrap items-center gap-2.5">
-              <button
-                type="button"
-                onClick={goLive}
-                disabled={mode !== "preview" || !isDeployed}
-                className="inline-flex h-10 items-center rounded-full bg-primary px-5 text-[14px] font-medium text-on-primary transition-colors duration-[160ms] ease-link hover:bg-white disabled:bg-white/[0.08] disabled:text-faint"
-              >
-                {mode === "starting"
-                  ? "Making 2 test wallets…"
-                  : mode === "live"
-                    ? "Live below"
-                    : "Try it live"}
-              </button>
-              <Link
-                to="/till"
-                className="inline-flex h-10 items-center rounded-full border border-line bg-white/[0.04] px-5 text-[14px] font-medium text-text transition-colors duration-[160ms] ease-link hover:bg-white/[0.08]"
-              >
-                Use two devices
-              </Link>
-            </div>
-          </motion.div>
-        </div>
-
-        {startError && (
-          <p role="alert" className="mt-6 text-small text-error">
-            {startError.message} The preview keeps playing.
+      <div className="page pb-20 pt-32 lg:pb-28 lg:pt-[152px]">
+        <motion.div {...enter(0)} className="mx-auto flex max-w-[760px] flex-col items-center text-center">
+          <h1 className="text-[44px] font-semibold leading-[1.04] tracking-[-0.04em] text-balance sm:text-display">
+            Pay with six digits.
+          </h1>
+          <p className="mt-5 max-w-[520px] text-[17px] leading-7 tracking-[-0.01em] text-muted text-balance sm:text-[19px] sm:leading-[30px]">
+            No QR. No address. Nothing moves until you say yes.
           </p>
-        )}
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-2.5">
+            <button
+              type="button"
+              onClick={goLive}
+              disabled={mode !== "preview" || !isDeployed}
+              className="inline-flex h-10 items-center gap-2 rounded-full bg-primary px-5 text-[14px] font-medium text-on-primary transition-colors duration-[160ms] ease-link hover:bg-white disabled:bg-white/[0.08] disabled:text-muted"
+            >
+              {live && <span className="size-1.5 rounded-full bg-paid" aria-hidden="true" />}
+              {mode === "starting" ? "Making 2 test wallets…" : live ? "Live on testnet" : "Try it live"}
+            </button>
+            <Link
+              to="/till"
+              className="inline-flex h-10 items-center rounded-full border border-line bg-white/[0.04] px-5 text-[14px] font-medium text-text transition-colors duration-[160ms] ease-link hover:bg-white/[0.08]"
+            >
+              Use two devices
+            </Link>
+          </div>
+          {startError && (
+            <p role="alert" className="mt-5 text-small text-error">
+              {startError.message} The preview keeps playing.
+            </p>
+          )}
+        </motion.div>
 
-        <motion.div {...enter(0.18, 24)} className="mt-12 lg:mt-14">
-          <ProductWindow mode={mode} onLive={goLive} onPreview={() => setMode("preview")}>
-            {mode === "live" && wallets.current ? (
+        <motion.div {...enter(0.15, 24)} className="mx-auto mt-14 max-w-[920px] lg:mt-16">
+          <div className="overflow-hidden rounded-[16px] border border-white/[0.09] bg-surface-1 shadow-[0_0_0_1px_rgb(0_0_0/0.5),0_32px_64px_-32px_rgb(0_0_0/0.9)]">
+            {live && wallets.current ? (
               <LivePanes wallets={wallets.current} />
             ) : (
               <PreviewPanes onTouch={goLive} starting={mode === "starting"} />
             )}
-          </ProductWindow>
+          </div>
+          <p className="mt-4 text-center text-micro text-faint" aria-live="polite">
+            {mode === "starting" ? (
+              "Making two test wallets with Friendbot…"
+            ) : live ? (
+              <>
+                Real testnet transactions from two test wallets made in this browser.{" "}
+                <a
+                  href={`https://stellar.expert/explorer/testnet/contract/${TESTNET.contractId}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-muted underline decoration-white/20 underline-offset-4 hover:text-text"
+                >
+                  View the contract
+                </a>
+                {" · "}
+                <button
+                  type="button"
+                  onClick={() => setMode("preview")}
+                  className="text-muted underline decoration-white/20 underline-offset-4 hover:text-text"
+                >
+                  Back to preview
+                </button>
+              </>
+            ) : (
+              "Preview with made-up data. Press Try it live for real testnet transactions."
+            )}
+          </p>
         </motion.div>
       </div>
     </section>
   );
 }
 
-function ProductWindow({
-  mode,
-  onLive,
-  onPreview,
-  children,
-}: {
-  mode: Mode;
-  onLive: () => void;
-  onPreview: () => void;
-  children: React.ReactNode;
-}) {
-  const live = mode === "live";
+/** Two panes: the customer's phone and the till at the counter. */
+function Panes({ phone, till }: { phone: React.ReactNode; till: React.ReactNode }) {
   return (
-    <Window
-      bar={
-        <>
-          <div
-            className="flex shrink-0 items-center rounded-[9px] border border-line bg-black/30 p-[3px]"
-            role="group"
-            aria-label="Mode"
-          >
-            <SegButton active={!live} onClick={onPreview} disabled={mode === "starting"}>
-              Preview
-            </SegButton>
-            <SegButton active={live} onClick={onLive} disabled={!isDeployed || mode === "starting"}>
-              <span className={`size-1.5 rounded-full ${live ? "bg-paid" : "bg-faint"}`} aria-hidden="true" />
-              Live on testnet
-            </SegButton>
-          </div>
-          <p className="hidden min-w-0 truncate text-micro text-faint md:block" aria-live="polite">
-            {mode === "starting"
-              ? "Making two test wallets with Friendbot…"
-              : live
-                ? "Two test wallets made in this browser. Real testnet transactions."
-                : "Made-up data. Nothing is sent. Click inside to go live."}
-          </p>
-          <a
-            href={`https://stellar.expert/explorer/testnet/contract/${TESTNET.contractId}`}
-            target="_blank"
-            rel="noreferrer"
-            className="hidden shrink-0 items-center gap-1.5 rounded-[7px] px-2 py-1 font-mono text-micro text-muted transition-colors hover:bg-white/[0.05] hover:text-text sm:inline-flex"
-          >
-            {TESTNET.contractId.slice(0, 4)}…{TESTNET.contractId.slice(-4)}
-            <span aria-hidden="true">↗</span>
-          </a>
-        </>
-      }
-    >
-      {children}
-    </Window>
-  );
-}
-
-function SegButton({
-  active,
-  onClick,
-  disabled,
-  children,
-}: {
-  active: boolean;
-  onClick: () => void;
-  disabled?: boolean;
-  children: React.ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={disabled || active}
-      aria-pressed={active}
-      className={`inline-flex h-7 items-center gap-1.5 rounded-[6px] px-2.5 text-[13px] transition-colors duration-[160ms] ease-link disabled:cursor-default ${
-        active
-          ? "bg-white/[0.09] text-text shadow-[inset_0_1px_0_rgb(255_255_255/0.06)]"
-          : "text-muted hover:text-text"
-      }`}
-    >
-      {children}
-    </button>
-  );
-}
-
-/** Three panes: the phone, the contract between them, and the till. */
-function Panes({
-  phone,
-  contract,
-  till,
-}: {
-  phone: React.ReactNode;
-  contract: React.ReactNode;
-  till: React.ReactNode;
-}) {
-  return (
-    <div className="grid divide-y divide-line lg:h-[440px] lg:grid-cols-[300px_minmax(0,1fr)_420px] lg:divide-x lg:divide-y-0">
-      <Pane label="Customer's phone" className="min-h-[400px] lg:min-h-0">
+    <div className="grid divide-y divide-line md:h-[420px] md:grid-cols-[320px_minmax(0,1fr)] md:divide-x md:divide-y-0">
+      <Pane label="Phone" className="min-h-[400px] md:min-h-0">
         {phone}
       </Pane>
-      <Pane label="Soroban contract" className="bg-black/20">
-        {contract}
-      </Pane>
-      <Pane label="Till at the counter" className="min-h-[360px] lg:min-h-0">
+      <Pane label="Till" className="min-h-[360px] md:min-h-0">
         {till}
       </Pane>
     </div>
@@ -252,12 +174,11 @@ function PreviewPanes({ onTouch, starting }: { onTouch: () => void; starting: bo
     <div
       onPointerDown={starting ? undefined : onTouch}
       className={`relative transition-opacity ${starting ? "opacity-50" : "cursor-pointer"}`}
-      aria-label="Preview of a payment. Choose Live on testnet to use it for real."
+      aria-label="Preview of a payment. Press Try it live to use it for real."
     >
       <div inert>
         <Panes
           phone={<PayScreen view={f.pay} lit={f.payLit} preview previewSeconds={f.seconds} header={false} />}
-          contract={<ContractPane pay={f.pay} till={f.till} tillCode={f.tillCode} live={false} />}
           till={
             <TillScreen
               view={f.till}
@@ -296,7 +217,6 @@ function LivePanes({ wallets }: { wallets: Promise<[Wallet, Wallet]> }) {
           header={false}
         />
       }
-      contract={<ContractPane pay={pay.view} till={till.view} tillCode={till.code} live />}
       till={
         <TillScreen
           view={till.view}

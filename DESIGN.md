@@ -15,9 +15,11 @@ first, then Raycast and Resend). Nothing is copied from them: no logos, text, il
 3. **Calm motion.** Short, eased, and only where it explains a change of state. No scroll hijacking, no custom
    cursor. `prefers-reduced-motion` turns movement into plain fades.
 4. **Mobile is designed, not shrunk.** `/pay` is built for a phone first. On the landing page the phone pane comes
-   first and the contract and till panes stack under it.
-5. **Show the real product, not a picture of it.** The hero is the working app in a window, with the contract in the
-   middle. No glows, no gradients, no device mockups, no grids of identical cards, no centred marketing blocks.
+   first and the till pane stacks under it.
+5. **Show the real product, not a picture of it.** The hero is the working app in one frame: the phone and the
+   till, nothing else. No glows, no gradients, no device mockups, no grids of identical cards.
+6. **One thing at a time.** The first screen holds a headline, one line, two buttons and the product. Everything
+   else (the contract's calls, the cheat attempts, the proof) waits further down the page.
 
 ## Tokens
 
@@ -102,20 +104,22 @@ Hover is a colour or background change only (no movement), in line with the refe
 - **Wallet bar.** Says plainly that the wallet is a testnet wallet made in this browser, with the address, balance,
   a reset and a way to use a wallet app instead.
 - **Window.** The app frame used for the hero, /pay and /till: 14 px radius, hairline border, a 48 px title bar.
-- **Contract pane.** The middle of the hero window. It shows the session's code and state and the three calls
-  (`open_code`, `charge`, `approve` or `reject`) as a timeline, with the match mark and, in live mode, the real
-  transaction link. It is built only from what the two screens read from the contract.
-- **Mode switch.** A segmented control in the window's title bar: "Preview" or "Live on testnet", with one line
-  that says which data you are looking at. Never both.
+- **Mode line.** One quiet line under the hero frame says which data you are looking at: the preview's made-up
+  data, or real testnet transactions from two wallets made in this browser, with the contract link and a way back
+  to the preview. Never both. The "Try it live" button turns into a "Live on testnet" label with a green dot.
+- **Footer.** Brand mark, one line on what SaySix is and a "Live on Stellar testnet" chip on the left; three link
+  columns (Product, Use it, Developers) on the right; a hairline, then the licence and "testnet only, not
+  audited" in small faint text.
 
 ## Screens and states
 
 ### Landing `/`
 
-1. **Hero.** Headline and tagline left, a short paragraph and two buttons right. Under them one window with three
-   panes, phone, contract and till, all fully visible at 1440 × 900. A 14 second preview loops until the visitor
-   clicks inside it, presses "Try it live" or picks "Live on testnet". Then two Friendbot accounts are made and the
-   same panes run a real payment on testnet. Under 1024 px the panes stack, phone first.
+1. **Hero.** A centred headline, the tagline and two buttons ("Try it live", "Use two devices"). Under them one
+   920 px frame with two panes, phone and till, fully visible at 1440 × 900. The hero till keeps only the amount,
+   the code and the keypad; the shop name field lives on /till. A 14 second preview loops until the visitor
+   clicks inside it or presses "Try it live". Then two Friendbot accounts are made and the same panes run a real
+   payment on testnet, with the transaction link on both receipts. Under 768 px the panes stack, phone first.
 2. **How it works.** Four steps in one bordered row, each with a small piece of the real UI above a one-line
    caption. Two columns on tablets, one on phones. (The sticky scroll panel was cut, as the prompt's cut order
    allows.)
@@ -125,7 +129,8 @@ Hover is a colour or background change only (no movement), in line with the refe
    its source.
 5. **Proof.** A table of real transactions (upload, deploy, TTL extension, and the demo's open, charge and
    approve), the `npm run demo` command with a copy button, and what SaySix is not.
-6. **Closing.** A two-tone headline with the till and phone buttons, then the footer.
+6. **Closing.** A two-tone headline with the till and phone buttons.
+7. **Footer.** As described under Components.
 
 ### Phone `/pay`
 

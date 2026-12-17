@@ -5,6 +5,7 @@ import { TryToCheat } from "../sections/TryToCheat.tsx";
 import { WhereItFits } from "../sections/WhereItFits.tsx";
 import { Proof } from "../sections/Proof.tsx";
 import { Closing } from "../sections/Closing.tsx";
+import { Footer } from "../sections/Footer.tsx";
 
 export function Landing() {
   return (
@@ -18,6 +19,7 @@ export function Landing() {
         <Proof />
         <Closing />
       </main>
+      <Footer />
     </>
   );
 }
