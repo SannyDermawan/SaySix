@@ -101,10 +101,10 @@ SaySix brings that habit to Stellar with one Soroban contract and no server.
 | <img src="docs/media/screens/try-to-cheat.jpg" alt="Three cheat buttons that run against the live contract" width="100%"> | <img src="docs/media/screens/proof.jpg" alt="The list of every testnet transaction behind the demo" width="100%"> |
 | Each button sets up a real code and asks the live contract to accept a cheat                                              | Every testnet transaction behind the demo, each linked to the explorer                                            |
 
-| Till (shop, laptop)                                                                                                 | Pay (buyer, phone)                                                                                            |
-| ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| <img src="docs/media/screens/till.jpg" alt="The till page with the amount, shop name and code keypad" width="100%"> | <img src="docs/media/screens/pay-phone.jpg" alt="The pay page on a phone, before showing a code" width="55%"> |
-| Type the amount, the shop name and the buyer's six digits                                                           | Show a code, check the charge, approve                                                                        |
+**Till (shop, laptop) and Pay (buyer, phone).** The shop types the amount, its name and the buyer's six digits. The
+phone shows a code, then the charge to check and approve.
+
+<img src="docs/media/screens/till-and-pay.jpg" alt="The till page on a laptop beside the pay page on a phone" width="100%">
 
 ## How it works
 
