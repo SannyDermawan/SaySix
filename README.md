@@ -11,7 +11,7 @@ buyer says yes.
   [open a code](https://stellar.expert/explorer/testnet/tx/0db3a7395aa050e6f39c5ff48b1580e2c8eb9518a00a4e718f65eb781449678f) ·
   [charge 5 XLM](https://stellar.expert/explorer/testnet/tx/5fcc2da5d19673eda362779df41348186790007f9a1f71b939d189ef465d1def) ·
   [approve, XLM moves](https://stellar.expert/explorer/testnet/tx/4f5a8e5437591c243720496e7a253ca7365f9117d35e8681c3e99badb4128a92)
-- **Live site:** not published yet.
+- **Live site:** <https://saysix.vercel.app> · phone: [/pay](https://saysix.vercel.app/pay) · shop: [/till](https://saysix.vercel.app/till)
 
 ## For judges
 
