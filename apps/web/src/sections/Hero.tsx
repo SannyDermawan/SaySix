@@ -172,13 +172,18 @@ function FlatDevices({ scene, onClick }: { scene: Scene; onClick: () => void }) 
   );
 }
 
-/** A soft teal-blue spotlight behind the devices on a fine dot texture. */
+/**
+ * The hero backdrop: a teal-to-blue aurora that sweeps from behind the devices
+ * up into the top of the page, a line grid that fades towards the edges, and a
+ * soft glow on the floor under the devices. The headline side stays darker.
+ */
 function Backdrop() {
   return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
-      <div className="hero-dots absolute inset-0" />
-      <div className="hero-spot absolute inset-0" />
-      <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-bg" />
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+      <div className="hero-grid absolute inset-0" />
+      <div className="hero-aurora absolute -inset-[10%]" />
+      <div className="hero-floor absolute inset-x-0 bottom-0 h-[55%]" />
+      <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-b from-transparent to-bg" />
     </div>
   );
 }

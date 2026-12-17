@@ -217,7 +217,7 @@ function Key({
   useFrame(() => {
     const g = ref.current;
     if (g) g.position.z = THREE.MathUtils.lerp(g.position.z, pressed ? -0.012 : 0.012, 0.35);
-    if (mat.current) mat.current.color.lerp(pressed ? accent : baseColor, 0.3);
+    if (mat.current) mat.current.color.lerp(pressed ? accent : baseColor, 0.45);
   });
   return (
     <group ref={ref} position={[x, y, 0.012]}>
