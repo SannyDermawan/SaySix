@@ -4,6 +4,8 @@
 the buyer approves on their phone, and the XLM moves on Stellar. No QR code, no address, and nothing moves until the
 buyer says yes.
 
+![The SaySix landing page: the headline "Pay with six digits." beside a window that plays a payment from code to till to approval, above the log of the real testnet run](docs/media/saysix-hero.gif)
+
 - **Contract on testnet:** [`CBPDTLSPEMNOLX4776OQCC2D4YFBVX3XVNH3KQCC6XQ55T7MCMIZLLH6`](https://stellar.expert/explorer/testnet/contract/CBPDTLSPEMNOLX4776OQCC2D4YFBVX3XVNH3KQCC6XQ55T7MCMIZLLH6)
 - **A real payment made by `npm run demo`:**
   [open a code](https://stellar.expert/explorer/testnet/tx/0db3a7395aa050e6f39c5ff48b1580e2c8eb9518a00a4e718f65eb781449678f) ·
@@ -22,7 +24,8 @@ You need Node 22.12 or later and an internet connection. No Rust, wallet, `.env`
    skips that wait.
 3. `npm run dev` and open <http://localhost:5173>. Press **Try it live** in the hero to run a real testnet payment
    between the phone and the till on one screen, or open `/pay` on a phone and `/till` on a laptop to pay between two
-   devices.
+   devices. Further down, **Try to cheat** runs three cheats against the live contract from the page, and **Proof**
+   lists every testnet transaction behind the demo.
 
 ## Who it is for
 
@@ -33,6 +36,8 @@ elsewhere: BLIK in Poland reported about 2.9 billion transactions in 2025
 That is BLIK's figure, not ours, and SaySix has no link to BLIK.
 
 ## How it works
+
+![The How it works section: a 3D phone showing a charge waiting for approval next to a card terminal, beside the four steps](docs/media/how-it-works.png)
 
 1. **The phone opens a code.** `open(payer, code)` reserves a random six-digit code for 120 seconds.
 2. **The till charges it.** `charge(merchant, code, amount, label, reference)` attaches one charge to the code and

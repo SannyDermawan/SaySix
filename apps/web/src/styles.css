@@ -166,11 +166,6 @@
 }
 /* Hero motion. All of it is transform or opacity, and the reduced-motion
    rule above stops every animation. */
-@utility stage-fill {
-  animation-name: stage-fill;
-  animation-timing-function: linear;
-  animation-fill-mode: both;
-}
 @utility countdown-bar {
   animation: countdown 120s linear both;
   transform: scaleX(0.93);
@@ -180,14 +175,6 @@
 }
 @utility lcd-blink {
   animation: lcd-blink 1s steps(1) infinite;
-}
-@keyframes stage-fill {
-  from {
-    transform: scaleX(var(--from, 0));
-  }
-  to {
-    transform: scaleX(1);
-  }
 }
 @keyframes countdown {
   from {
