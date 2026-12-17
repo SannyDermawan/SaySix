@@ -66,7 +66,7 @@ export function Footer() {
         <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-20">
           <div className="max-w-[320px]">
             <Link to="/" className="inline-flex items-center gap-2.5" aria-label="SaySix home">
-              <span className="grid size-6 place-items-center rounded-[6px] bg-accent text-[13px] font-semibold text-on-accent">
+              <span className="grid size-6 place-items-center rounded-[6px] bg-brand-gradient text-[13px] font-semibold text-on-accent">
                 6
               </span>
               <span className="text-[16px] font-semibold tracking-[-0.02em]">SaySix</span>

@@ -19,10 +19,12 @@
   --color-text: #f7f8f8;
   --color-muted: #8a8f98;
   --color-faint: #6a6b6c;
-  --color-accent: #ffd21f;
+  --color-accent: #38bdf8;
+  --color-accent-from: #2dd4bf;
+  --color-accent-to: #3b82f6;
   --color-primary: #e5e5e6;
   --color-on-primary: #08090a;
-  --color-on-accent: #0a0a0b;
+  --color-on-accent: #ffffff;
   --color-paid: #3dd68c;
   --color-error: #ff6b6b;
   --color-white: #ffffff;
@@ -143,7 +145,87 @@
   }
 }
 
-/* Hero digit field: clear in the middle, visible towards the edges. */
-@utility digit-field {
-  mask-image: radial-gradient(ellipse 52% 60% at 50% 40%, transparent 45%, #000 90%);
+/* Brand gradient: used on the headline's key words, the logo mark and the one
+   primary hero button. Everything small (dots, borders) uses the solid accent. */
+@utility text-brand-gradient {
+  background-image: linear-gradient(100deg, var(--color-accent-from), var(--color-accent-to));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+@utility bg-brand-gradient {
+  background-image: linear-gradient(135deg, var(--color-accent-from), var(--color-accent-to));
+}
+@utility hero-spot {
+  background-image:
+    radial-gradient(
+      ellipse 42% 55% at 72% 52%,
+      color-mix(in oklab, var(--color-accent-to) 22%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 26% 34% at 64% 44%,
+      color-mix(in oklab, var(--color-accent-from) 16%, transparent),
+      transparent 70%
+    );
+  @media (width < 1024px) {
+    background-image: radial-gradient(
+      ellipse 80% 40% at 50% 68%,
+      color-mix(in oklab, var(--color-accent-to) 22%, transparent),
+      transparent 70%
+    );
+  }
+}
+@utility hero-dots {
+  background-image: radial-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1px);
+  background-size: 22px 22px;
+  mask-image: radial-gradient(ellipse 70% 70% at 60% 45%, #000 20%, transparent 80%);
+}
+
+/* Hero motion. All of it is transform or opacity, and the reduced-motion
+   rule above stops every animation. */
+@utility stage-fill {
+  animation-name: stage-fill;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+}
+@utility countdown-bar {
+  animation: countdown 120s linear both;
+  transform: scaleX(0.93);
+}
+@utility approve-pulse {
+  animation: approve-pulse 1.6s ease-in-out infinite;
+}
+@utility lcd-blink {
+  animation: lcd-blink 1s steps(1) infinite;
+}
+@keyframes stage-fill {
+  from {
+    transform: scaleX(var(--from, 0));
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes countdown {
+  from {
+    transform: scaleX(0.93);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+@keyframes approve-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgb(255 255 255 / 0.35);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgb(255 255 255 / 0);
+  }
+}
+@keyframes lcd-blink {
+  50% {
+    opacity: 0;
+  }
 }

@@ -14,19 +14,23 @@
   "dependencies": {
     "@fontsource-variable/geist": "^5.3.1",
     "@fontsource/geist-mono": "^5.3.1",
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
     "@saysix/client": "*",
     "@stellar-wallets-kit/kit": "3.0.0-beta.1",
     "@stellar/stellar-sdk": "17.4.0",
     "motion": "^15.0.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-router-dom": "^7.18.7"
+    "react-router-dom": "^7.18.7",
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.0",
     "@tailwindcss/vite": "^4.3.5",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
+    "@types/three": "^0.187.0",
     "@vitejs/plugin-react": "^6.3.1",
     "tailwindcss": "^4.3.5",
     "vite": "^8.4.4",
