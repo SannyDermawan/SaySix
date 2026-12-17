@@ -118,7 +118,9 @@ nothing is pinned or hijacked. With reduced motion everything is simply there.
   way back to the preview. Never both. The "Start on testnet" button turns into a "Live on testnet" label with a
   green dot.
 - **Light stream.** One canvas fixed behind the whole page: about 70 thin strands of teal-to-blue light in a curl,
-  drawn with additive blending, with a soft glow and slow dust. In the hero it is sharp; past it the stream changes
+  drawn with additive blending, with a soft glow and slow dust. On about 4 in 10 strands a short comet of light (a
+  faint tail and a bright head, 90 to 230 px a second) flows forward along the line on its own clock, whether the page
+  is idle or scrolling. In the hero it is sharp; past it the stream changes
   shape with the scroll and goes blurred and dimmer behind the text. It pauses when the tab is hidden, draws at half
   rate behind the blur, and holds one still frame under reduced motion.
 - **Flow window.** The hero's glass window: a header with the example's name and a live status, a small graph of

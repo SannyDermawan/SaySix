@@ -5,9 +5,10 @@ import { useReducedMotion } from "../lib/clock.ts";
  * The hero's stream of light: a bundle of thin teal-to-blue strands that comes
  * in from the top right, pinches into a bright curl, and spreads out again
  * towards the bottom. Drawn on a 2D canvas with additive blending, so where
- * the strands crowd together they burn towards white. It drifts slowly, stops
- * when it is off screen or the tab is hidden, and is one still frame under
- * reduced motion.
+ * the strands crowd together they burn towards white. Short runs of light
+ * flow along the strands on their own clock, idle or scrolling. It stops when
+ * it is off screen or the tab is hidden, and is one still frame under reduced
+ * motion.
  */
 
 type Pt = [number, number];
@@ -136,7 +137,17 @@ function mix(a: number[], b: number[], t: number) {
   return a.map((v, i) => Math.round(v + (b[i]! - v) * t));
 }
 
-type Strand = { off: number; phase: number; speed: number; rgb: number[]; alpha: number; width: number };
+/** `pulse`: a short bright run of light that travels along the strand, on its own clock. */
+type Pulse = { len: number; gap: number; speed: number; start: number };
+type Strand = {
+  off: number;
+  phase: number;
+  speed: number;
+  rgb: number[];
+  alpha: number;
+  width: number;
+  pulse: Pulse | null;
+};
 
 function makeStrands(n: number): Strand[] {
   // A fixed seed, so every visit draws the same bundle.
@@ -155,6 +166,15 @@ function makeStrands(n: number): Strand[] {
       rgb,
       alpha: 0.1 + rand() * 0.22,
       width: rand() < 0.15 ? 1.6 : 0.9,
+      pulse:
+        rand() < 0.4
+          ? {
+              len: 90 + rand() * 160,
+              gap: 1100 + rand() * 1800,
+              speed: 90 + rand() * 140,
+              start: rand() * 3000,
+            }
+          : null,
     };
   });
 }
@@ -227,6 +247,29 @@ export function Ribbons({ className = "", page = false }: { className?: string; 
         ctx.strokeStyle = `rgba(${r},${gg},${b},${s.alpha})`;
         ctx.lineWidth = s.width;
         ctx.stroke();
+
+        // Light flowing along the strand: dashes that slide forward over time,
+        // whether or not the page is scrolling.
+        const p = s.pulse;
+        if (p) {
+          // A faint tail, then a short bright head at its leading end, sharing
+          // one period so they travel together.
+          const at = p.start + time * p.speed;
+          const head = Math.min(36, p.len * 0.3);
+          ctx.lineCap = "round";
+          ctx.setLineDash([p.len, p.gap]);
+          ctx.lineDashOffset = -at;
+          ctx.strokeStyle = `rgba(${r},${gg},${b},${Math.min(0.32, s.alpha * 1.1)})`;
+          ctx.lineWidth = 3;
+          ctx.stroke();
+          ctx.setLineDash([head, p.len + p.gap - head]);
+          ctx.lineDashOffset = -(at + p.len - head);
+          ctx.strokeStyle = `rgba(230,250,255,${Math.min(0.7, 0.25 + s.alpha * 1.5)})`;
+          ctx.lineWidth = s.width + 0.6;
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.lineCap = "butt";
+        }
       }
 
       // Specks of dust drifting up through the light.
