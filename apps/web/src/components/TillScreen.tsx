@@ -139,7 +139,8 @@ export function TillScreen({
         <div className="flex flex-1 flex-col" aria-live="polite">
           <p className="text-small text-muted">Waiting for approval on {formatCode(view.charge.code)}</p>
           <p className="mt-2 font-mono text-[36px] font-medium leading-10 tracking-[-1px] tabular">
-            {formatAmount(view.charge.amount)}<span className="ml-2 text-[18px] tracking-normal text-muted">XLM</span>
+            {formatAmount(view.charge.amount)}
+            <span className="ml-2 text-[18px] tracking-normal text-muted">XLM</span>
           </p>
           <p className="truncate text-body text-muted">{view.charge.label}</p>
           <div className="mt-4 flex items-center gap-3">
@@ -168,7 +169,8 @@ export function TillScreen({
             <span className="text-body font-medium">Paid on chain</span>
           </div>
           <p className="mt-2 font-mono text-[36px] font-medium leading-10 tracking-[-1px] tabular">
-            {formatAmount(view.charge.amount)}<span className="ml-2 text-[18px] tracking-normal text-muted">XLM</span>
+            {formatAmount(view.charge.amount)}
+            <span className="ml-2 text-[18px] tracking-normal text-muted">XLM</span>
           </p>
           <p className="truncate text-body text-muted">{view.charge.label}</p>
           <div className="mt-auto flex flex-wrap items-center gap-2">
