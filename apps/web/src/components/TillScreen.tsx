@@ -27,6 +27,8 @@ export interface TillScreenProps {
   preview?: boolean;
   /** Preview only: seconds to show on the countdown. */
   previewSeconds?: number;
+  /** Show the screen's own top line. Off when a pane header already names it. */
+  header?: boolean;
 }
 
 /** The till. Pure view: give it a state and handlers. */
@@ -46,6 +48,7 @@ export function TillScreen({
   compact = false,
   preview = false,
   previewSeconds,
+  header = true,
 }: TillScreenProps) {
   const ids = useId();
   const approveBy = view.step === "waiting" ? view.charge.approveBy : null;
@@ -60,10 +63,12 @@ export function TillScreen({
 
   return (
     <div className={`flex h-full flex-1 flex-col text-text ${compact ? "p-4" : "p-6"}`}>
-      <div className="mb-4 flex items-center justify-between text-micro text-faint">
-        <span className="font-medium text-muted">Till</span>
-        <span>Testnet</span>
-      </div>
+      {header && (
+        <div className="mb-4 flex items-center justify-between text-micro text-faint">
+          <span className="font-medium text-muted">Till</span>
+          <span>Testnet</span>
+        </div>
+      )}
 
       {(view.step === "form" || view.step === "wallet" || view.step === "charging") && (
         <div
@@ -81,7 +86,7 @@ export function TillScreen({
                   readOnly={!editable}
                   tabIndex={tab}
                   onChange={(e) => onAmount?.(e.target.value)}
-                  className="h-10 w-full min-w-0 rounded-[8px] border border-line bg-white/[0.03] px-2.5 font-mono text-[16px] tabular text-text outline-none focus:border-white/40"
+                  className="h-10 w-full min-w-0 rounded-[8px] border border-line bg-white/[0.03] px-2.5 text-[16px] tabular text-text outline-none focus:border-white/40"
                 />
               </label>
               <label className="flex flex-col gap-1" htmlFor={`${ids}-label`}>
@@ -103,11 +108,16 @@ export function TillScreen({
               <Digits
                 value={code}
                 lit={code.length}
-                size={compact ? "md" : "lg"}
+                size={compact ? "md" : "xl"}
                 active={editable}
                 label={`Code typed: ${code.length} of 6 digits`}
               />
             </div>
+            {!compact && (
+              <p className="mt-3 text-small text-faint">
+                The customer reads it from their phone. Your keyboard works too.
+              </p>
+            )}
             <div className="mt-auto pt-4">
               {view.step === "charging" ? (
                 <TxSteps status={view.tx} />
@@ -137,7 +147,9 @@ export function TillScreen({
 
       {view.step === "waiting" && (
         <div className="flex flex-1 flex-col" aria-live="polite">
-          <p className="text-small text-muted">Waiting for approval on {formatCode(view.charge.code)}</p>
+          <p className="text-small text-muted">
+            Waiting for approval on {formatCode(view.charge.code).replace(/(\d{3})(\d{3})/, "$1 $2")}
+          </p>
           <p className="mt-2 text-[36px] font-semibold leading-10 tracking-[-1px] tabular">
             {formatAmount(view.charge.amount)}
             <span className="ml-1.5 text-[16px] font-medium tracking-normal text-muted">XLM</span>

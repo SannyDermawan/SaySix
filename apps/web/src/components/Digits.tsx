@@ -2,8 +2,11 @@ import { motion } from "motion/react";
 import { useReducedMotion } from "../lib/clock.ts";
 
 /**
- * Six digit cells. `lit` is how many are filled. Filled digits rise in one by
- * one; empty cells show a dim placeholder.
+ * The six-digit code, in two groups of three.
+ *
+ * - "lg" (the phone): large numerals with no boxes, like a code in a bank app.
+ *   Digits rise in one by one as they light.
+ * - "md" and "xl" (the till): one segmented field, "xl" for the full-size till. The next cell to type in shows a caret.
  */
 export function Digits({
   value,
@@ -14,55 +17,93 @@ export function Digits({
 }: {
   value: string;
   lit?: number;
-  size?: "md" | "lg";
-  /** Highlights the next empty cell, for typing on the till. */
+  size?: "md" | "lg" | "xl";
+  /** Shows a caret in the next empty cell, for typing on the till. */
   active?: boolean;
   label: string;
 }) {
   const reduced = useReducedMotion();
   const cells = value.padEnd(6, " ").slice(0, 6).split("");
-  // "lg" fills its container's width (cells scale with it); "md" is a fixed size for the till.
-  const cell =
-    size === "lg"
-      ? "aspect-[3/4] min-w-0 max-w-[60px] flex-1 text-[min(15cqw,44px)]"
-      : "h-[40px] w-[24px] shrink-0 text-[22px]";
+  const groups = [cells.slice(0, 3), cells.slice(3)];
+
+  if (size === "lg") {
+    return (
+      <div className="@container w-full" role="group" aria-label={label}>
+        <div className="flex gap-[0.3em] text-[min(18cqw,52px)] font-medium leading-none tracking-[-0.04em] tabular">
+          {groups.map((g, gi) => (
+            <span key={gi} className="flex">
+              {g.map((ch, j) => {
+                const i = gi * 3 + j;
+                const filled = i < lit && ch !== " ";
+                return (
+                  <span
+                    key={i}
+                    className="relative inline-grid w-[0.64em] place-items-center overflow-hidden"
+                  >
+                    <span className="invisible" aria-hidden="true">
+                      0
+                    </span>
+                    {filled ? (
+                      <motion.span
+                        key={`${i}-${ch}`}
+                        className="absolute inset-0 grid place-items-center text-text"
+                        initial={reduced ? false : { y: "55%", opacity: 0 }}
+                        animate={{ y: 0, opacity: 1 }}
+                        transition={{ duration: 0.36, ease: [0.23, 1, 0.32, 1] }}
+                      >
+                        {ch}
+                      </motion.span>
+                    ) : (
+                      <span
+                        className="absolute bottom-[0.12em] h-[3px] w-[0.42em] rounded-full bg-white/15"
+                        aria-hidden="true"
+                      />
+                    )}
+                  </span>
+                );
+              })}
+            </span>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  const next = active ? Math.min(lit, 6) : -1;
   return (
-    <div
-      className={`flex items-center ${"gap-1"} ${size === "lg" ? "@container w-full" : ""}`}
-      role="group"
-      aria-label={label}
-    >
-      {cells.map((ch, i) => {
-        const filled = i < lit && ch !== " ";
-        const next = active && i === Math.min(lit, 5) && !filled;
-        return (
-          <div key={i} className="contents">
-            {i === 3 && <span className="w-1.5" aria-hidden="true" />}
-            <div
-              className={`relative grid place-items-center overflow-hidden rounded-[8px] border font-mono font-medium tabular transition-colors duration-[220ms] ${cell} ${
-                filled
-                  ? "border-line-strong bg-white/[0.04] text-text"
-                  : next
-                    ? "border-white/40 bg-white/[0.02] text-faint"
-                    : "border-line bg-transparent text-faint"
-              }`}
-            >
-              {filled ? (
-                <motion.span
-                  key={`${i}-${ch}`}
-                  initial={reduced ? false : { y: "60%", opacity: 0 }}
-                  animate={{ y: 0, opacity: 1 }}
-                  transition={{ duration: 0.32, ease: [0.23, 1, 0.32, 1] }}
-                >
-                  {ch}
-                </motion.span>
-              ) : (
-                <span className="h-[2px] w-3 rounded-full bg-line-strong" aria-hidden="true" />
-              )}
-            </div>
-          </div>
-        );
-      })}
+    <div className="flex items-center gap-2" role="group" aria-label={label}>
+      {groups.map((g, gi) => (
+        <div
+          key={gi}
+          className={`flex ${size === "xl" ? "h-16" : "h-11"} divide-x divide-line overflow-hidden rounded-[8px] border border-line bg-white/[0.02]`}
+        >
+          {g.map((ch, j) => {
+            const i = gi * 3 + j;
+            const filled = i < lit && ch !== " ";
+            return (
+              <span
+                key={i}
+                className={`relative grid ${size === "xl" ? "w-14 text-[30px]" : "w-[26px] text-[18px] sm:w-9 sm:text-[20px]"} place-items-center font-medium tabular transition-colors duration-[160ms] ${
+                  i === next ? "bg-white/[0.05]" : ""
+                }`}
+              >
+                {filled ? (
+                  <motion.span
+                    key={`${i}-${ch}`}
+                    initial={reduced ? false : { y: 6, opacity: 0 }}
+                    animate={{ y: 0, opacity: 1 }}
+                    transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
+                  >
+                    {ch}
+                  </motion.span>
+                ) : i === next ? (
+                  <span className="h-[45%] w-px animate-pulse bg-white/70" aria-hidden="true" />
+                ) : null}
+              </span>
+            );
+          })}
+        </div>
+      ))}
     </div>
   );
 }

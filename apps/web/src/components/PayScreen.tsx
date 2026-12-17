@@ -22,6 +22,8 @@ export interface PayScreenProps {
   preview?: boolean;
   /** Preview only: seconds to show on whichever countdown is visible. */
   previewSeconds?: number;
+  /** Show the screen's own top line. Off when a pane header already names it. */
+  header?: boolean;
 }
 
 /** The phone. Pure view: give it a state and handlers. */
@@ -36,6 +38,7 @@ export function PayScreen({
   onReset,
   preview = false,
   previewSeconds,
+  header = true,
 }: PayScreenProps) {
   const expiresAt = view.step === "open" ? view.expiresAt : null;
   const approveBy = view.step === "charged" || view.step === "approving" ? view.charge.approveBy : null;
@@ -47,11 +50,13 @@ export function PayScreen({
   const tab = preview ? -1 : undefined;
 
   return (
-    <div className="flex h-full flex-1 flex-col px-5 pb-5 pt-4 text-text">
-      <div className="mb-6 flex items-center justify-between text-micro text-faint">
-        <span className="font-medium text-muted">SaySix</span>
-        <span>Testnet</span>
-      </div>
+    <div className="flex h-full flex-1 flex-col px-5 pb-5 pt-5 text-text">
+      {header && (
+        <div className="mb-6 flex items-center justify-between text-micro text-faint">
+          <span className="font-medium text-muted">SaySix</span>
+          <span>Testnet</span>
+        </div>
+      )}
 
       <div className="flex flex-1 flex-col" aria-live="polite">
         {(view.step === "start" || view.step === "wallet") && (
@@ -63,7 +68,7 @@ export function PayScreen({
               The code lasts {RULES.codeSeconds / 60} minutes. Nothing moves until you approve.
             </p>
             {!preview && (
-              <ol className="mt-6 space-y-2 text-small text-muted">
+              <ol className="mt-8 space-y-2.5 border-t border-line-soft pt-6 text-small text-muted">
                 {[
                   "Show your code and read it out at the till.",
                   "Check the shop, the amount and the mark that matches the till.",
@@ -92,7 +97,7 @@ export function PayScreen({
 
         {view.step === "opening" && (
           <div className="flex flex-1 flex-col items-center justify-center gap-5">
-            <Digits value="" lit={0} label="Code not ready yet" size="md" />
+            <Digits value="" lit={0} label="Code not ready yet" />
             <TxSteps status={view.tx} />
           </div>
         )}
@@ -134,7 +139,9 @@ export function PayScreen({
 
         {(view.step === "charged" || view.step === "approving" || view.step === "rejecting") && (
           <div className="flex flex-1 flex-col">
-            <p className="text-small text-muted">Charge on {formatCode(view.code)}</p>
+            <p className="text-small text-muted">
+              Charge on {formatCode(view.code).replace(/(\d{3})(\d{3})/, "$1 $2")}
+            </p>
             <p className="mt-2 text-[40px] font-semibold leading-[44px] tracking-[-1.2px] tabular">
               {formatAmount(view.charge.amount)}
               <span className="ml-1.5 text-[18px] font-medium tracking-normal text-muted">XLM</span>

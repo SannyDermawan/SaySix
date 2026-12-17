@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /* Fonts are bundled from npm packages, never loaded from a third party. */
-@import "@fontsource-variable/inter/wght.css";
+@import "@fontsource-variable/geist/wght.css";
 @import "@fontsource/geist-mono/400.css";
 @import "@fontsource/geist-mono/500.css";
 @import "@fontsource/geist-mono/600.css";
@@ -9,11 +9,12 @@
 /* Design tokens. Source of truth: DESIGN.md. */
 @theme {
   --color-*: initial;
-  --color-bg: #000000;
-  --color-surface-1: #0a0a0b;
-  --color-surface-2: #101112;
-  --color-surface-3: #18191b;
+  --color-bg: #08090a;
+  --color-surface-1: #0d0e0f;
+  --color-surface-2: #131415;
+  --color-surface-3: #1b1c1e;
   --color-line: rgb(255 255 255 / 0.08);
+  --color-line-soft: rgb(255 255 255 / 0.05);
   --color-line-strong: rgb(255 255 255 / 0.14);
   --color-text: #f7f8f8;
   --color-muted: #8a8f98;
@@ -29,21 +30,26 @@
   --color-transparent: transparent;
   --color-current: currentColor;
 
-  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", monospace;
 
+  /* The hero headline: Geist 600, tight, as on agenteco.web.id. */
+  --text-display: 68px;
+  --text-display--line-height: 1.04;
+  --text-display--letter-spacing: -0.04em;
+  --text-display--font-weight: 600;
   --text-h1: 56px;
   --text-h1--line-height: 60px;
-  --text-h1--letter-spacing: -1.6px;
-  --text-h1--font-weight: 590;
+  --text-h1--letter-spacing: -0.04em;
+  --text-h1--font-weight: 600;
   --text-h1-sm: 40px;
   --text-h1-sm--line-height: 44px;
-  --text-h1-sm--letter-spacing: -1px;
-  --text-h1-sm--font-weight: 590;
-  --text-h2: 32px;
-  --text-h2--line-height: 40px;
-  --text-h2--letter-spacing: -0.5px;
-  --text-h2--font-weight: 590;
+  --text-h1-sm--letter-spacing: -0.04em;
+  --text-h1-sm--font-weight: 600;
+  --text-h2: 40px;
+  --text-h2--line-height: 1.1;
+  --text-h2--letter-spacing: -0.035em;
+  --text-h2--font-weight: 600;
   --text-body: 16px;
   --text-body--line-height: 24px;
   --text-small: 13px;
@@ -75,7 +81,6 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
-    font-feature-settings: "cv11", "ss01";
     scroll-padding-top: 80px;
   }
   body {
@@ -94,6 +99,20 @@
   }
   button:disabled {
     cursor: not-allowed;
+  }
+}
+
+/* The page column: lines up with the nav's logo and button. */
+@utility page {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 1280px;
+  padding-inline: 20px;
+  @media (width >= 40rem) {
+    padding-inline: 32px;
+  }
+  @media (width >= 64rem) {
+    padding-inline: 8px;
   }
 }
 

@@ -43,7 +43,7 @@ export function Keypad({
 
   const size = compact ? "h-11 text-[17px]" : "h-14 text-[20px]";
   return (
-    <div className="grid grid-cols-3 gap-2" role="group" aria-label="Number pad">
+    <div className="grid grid-cols-3 content-start gap-2" role="group" aria-label="Number pad">
       {KEYS.map((k) => {
         const label = k === "back" ? "Delete digit" : k === "clear" ? "Clear code" : k;
         return (
@@ -53,7 +53,7 @@ export function Keypad({
             disabled={disabled}
             aria-label={label}
             onClick={() => (k === "back" ? onBack() : k === "clear" ? onClear() : onDigit(k))}
-            className={`key ${size} grid min-w-11 place-items-center font-mono text-text hover:border-white/[0.12] hover:bg-white/[0.06] active:scale-[0.97] disabled:opacity-40`}
+            className={`key ${size} grid min-w-11 place-items-center font-medium tabular text-text hover:border-white/[0.12] hover:bg-white/[0.06] active:scale-[0.97] disabled:opacity-40`}
           >
             {k === "back" ? (
               <svg
