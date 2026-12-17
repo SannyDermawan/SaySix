@@ -84,7 +84,7 @@ export function Header() {
 
         {/* Centred on the nav itself, so a wider right-hand group never pulls it off centre. */}
         <div
-          className={`absolute left-1/2 z-10 hidden -translate-x-1/2 items-center transition-all duration-500 ease-out md:flex ${
+          className={`absolute left-1/2 z-10 hidden -translate-x-1/2 items-center transition-all duration-500 ease-out lg:flex ${
             scrolled ? "gap-1" : "gap-2"
           }`}
         >
