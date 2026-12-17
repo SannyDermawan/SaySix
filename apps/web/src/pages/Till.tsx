@@ -44,39 +44,41 @@ export function TillPage() {
           Ignored a link value that was not valid: {prefill.rejected.join(", ")}.
         </p>
       )}
-      <div className="mt-3 min-h-[460px] rounded-panel border border-line bg-surface-1">
-        {isDeployed ? (
-          <TillScreen
-            view={flow.view}
-            error={flow.error}
-            code={flow.code}
-            onCode={flow.setCode}
-            amount={flow.amount}
-            onAmount={flow.setAmount}
-            label={flow.label}
-            onLabel={flow.setLabel}
-            canCharge={flow.canCharge}
-            onCharge={flow.charge}
-            onNewSale={flow.newSale}
-            listen
+      <div className="my-auto py-6">
+        <div className="flex min-h-[420px] flex-col rounded-panel border border-line bg-surface-1">
+          {isDeployed ? (
+            <TillScreen
+              view={flow.view}
+              error={flow.error}
+              code={flow.code}
+              onCode={flow.setCode}
+              amount={flow.amount}
+              onAmount={flow.setAmount}
+              label={flow.label}
+              onLabel={flow.setLabel}
+              canCharge={flow.canCharge}
+              onCharge={flow.charge}
+              onNewSale={flow.newSale}
+              listen
+            />
+          ) : (
+            <p className="p-6 text-muted">The contract is not deployed yet.</p>
+          )}
+        </div>
+        <div className="mt-3">
+          <WalletBar
+            wallet={flow.wallet}
+            onReset={
+              flow.view.step === "form"
+                ? () => {
+                    resetBrowserWallet("till");
+                    window.location.reload();
+                  }
+                : undefined
+            }
+            onConnect={useApp ? undefined : () => setUseApp(true)}
           />
-        ) : (
-          <p className="p-6 text-muted">The contract is not deployed yet.</p>
-        )}
-      </div>
-      <div className="mt-3">
-        <WalletBar
-          wallet={flow.wallet}
-          onReset={
-            flow.view.step === "form"
-              ? () => {
-                  resetBrowserWallet("till");
-                  window.location.reload();
-                }
-              : undefined
-          }
-          onConnect={useApp ? undefined : () => setUseApp(true)}
-        />
+        </div>
       </div>
     </main>
   );

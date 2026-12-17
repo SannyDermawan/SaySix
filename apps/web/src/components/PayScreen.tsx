@@ -118,6 +118,12 @@ export function PayScreen({
               </span>
               Waiting for the till
             </p>
+            {!preview && (
+              <p className="mt-4 rounded-key border border-line px-4 py-3 text-small text-muted">
+                When the till charges, the shop, the amount and a mark show up here. Nothing moves until you
+                tap Approve.
+              </p>
+            )}
             <div className="mt-auto">
               <Button variant="ghost" className="w-full" onClick={onCancel} tabIndex={tab}>
                 Cancel code
@@ -130,7 +136,8 @@ export function PayScreen({
           <div className="flex flex-1 flex-col">
             <p className="text-small text-muted">Charge on {formatCode(view.code)}</p>
             <p className="mt-2 font-mono text-[40px] font-medium leading-[44px] tracking-[-1px] tabular">
-              {formatAmount(view.charge.amount)} <span className="text-[20px] text-muted">XLM</span>
+              {formatAmount(view.charge.amount)}
+              <span className="ml-2 text-[20px] tracking-normal text-muted">XLM</span>
             </p>
             <p className="mt-1 truncate text-body">{view.charge.label}</p>
             <p className="text-micro text-faint">
@@ -180,7 +187,8 @@ export function PayScreen({
               <span className="text-body font-medium">Paid</span>
             </div>
             <p className="mt-3 font-mono text-[40px] font-medium leading-[44px] tracking-[-1px] tabular">
-              {formatAmount(view.charge.amount)} <span className="text-[20px] text-muted">XLM</span>
+              {formatAmount(view.charge.amount)}
+              <span className="ml-2 text-[20px] tracking-normal text-muted">XLM</span>
             </p>
             <p className="mt-1 truncate text-body">{view.charge.label}</p>
             <div className="mt-4">
