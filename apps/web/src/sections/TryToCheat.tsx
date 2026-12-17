@@ -10,7 +10,7 @@ import {
   u32,
   type ErrorKind,
 } from "@saysix/client";
-import { Button } from "../components/Button.tsx";
+import { SectionHead } from "../components/SectionHead.tsx";
 import { getClient, isDeployed } from "../lib/client.ts";
 import { browserWallet } from "../lib/wallets.ts";
 
@@ -119,52 +119,59 @@ export function TryToCheat() {
   }
 
   return (
-    <section id="cheat" className="mx-auto max-w-content px-5 py-24 sm:px-8 lg:py-40">
-      <h2 className="text-h2">Try to cheat</h2>
-      <p className="mt-3 max-w-[560px] text-muted">
-        Each button sets up a real charge on testnet, then tries something it should not. The answer comes
-        from the live contract. The cheat itself is checked, not submitted.
-      </p>
-      <ul className="mt-12 grid gap-4 md:grid-cols-3">
-        {ATTEMPTS.map((a) => {
+    <section id="cheat" className="page py-20 lg:py-28">
+      <SectionHead title="Try to cheat." lead="The live contract answers, not this page." />
+      <ul className="mt-14 divide-y divide-line overflow-hidden rounded-[14px] border border-line">
+        {ATTEMPTS.map((a, i) => {
           const r = results[a.id];
           return (
             <li
               key={a.id}
-              className="flex min-h-[300px] flex-col rounded-panel border border-line bg-surface-1 p-6"
+              className="grid gap-5 p-6 lg:grid-cols-[40px_minmax(0,1.1fr)_minmax(0,1fr)_132px] lg:gap-8"
             >
-              <h3 className="text-[18px] font-semibold tracking-[-0.2px]">{a.title}</h3>
-              <p className="mt-2 text-small text-muted">{a.body}</p>
-              <div className="mt-5 flex-1" aria-live="polite">
-                {r.line && (
+              <span className="font-mono text-micro text-faint lg:pt-1">0{i + 1}</span>
+              <div>
+                <h3 className="text-[17px] font-medium tracking-[-0.02em]">{a.title}</h3>
+                <p className="mt-1.5 text-[15px] leading-6 text-muted text-pretty">{a.body}</p>
+              </div>
+              <div className="min-w-0" aria-live="polite">
+                {r.outcome ? (
+                  <div>
+                    <p
+                      className={`flex items-center gap-2 text-[15px] font-medium ${r.outcome.blocked ? "text-paid" : "text-error"}`}
+                    >
+                      <span
+                        className={`size-1.5 rounded-full ${r.outcome.blocked ? "bg-paid" : "bg-error"}`}
+                        aria-hidden="true"
+                      />
+                      {r.outcome.blocked ? "Refused by the contract" : "Not refused"}
+                      <span className="font-mono text-micro font-normal text-muted">{r.outcome.kind}</span>
+                    </p>
+                    <p className="mt-1 text-small text-muted">{r.outcome.message}</p>
+                  </div>
+                ) : r.line ? (
                   <p className={`text-small ${r.state === "failed" ? "text-error" : "text-muted"}`}>
                     {r.line}
                     {r.countdown !== undefined && (
                       <span className="ml-1 font-mono tabular text-text">{r.countdown}s</span>
                     )}
                   </p>
-                )}
-                {r.outcome && (
-                  <div
-                    className={`rounded-[12px] border p-3 ${r.outcome.blocked ? "border-paid/25 bg-paid/[0.05]" : "border-error/30 bg-error/[0.06]"}`}
-                  >
-                    <p className={`text-small font-medium ${r.outcome.blocked ? "text-paid" : "text-error"}`}>
-                      {r.outcome.blocked ? "Blocked by the contract" : "Not blocked"}
-                    </p>
-                    <p className="mt-1 font-mono text-micro text-text">{r.outcome.kind}</p>
-                    <p className="mt-1 text-small text-muted">{r.outcome.message}</p>
-                  </div>
+                ) : (
+                  <p className="text-small text-faint">
+                    Should be refused with <span className="font-mono text-micro text-muted">{a.expect}</span>
+                    . {MESSAGES[a.expect]}
+                  </p>
                 )}
                 {r.setup.length > 0 && (
-                  <p className="mt-3 flex flex-wrap gap-x-3 text-micro text-faint">
-                    Setup:
+                  <p className="mt-2 flex flex-wrap gap-x-3 text-micro text-faint">
+                    Setup on testnet:
                     {r.setup.map((s) => (
                       <a
                         key={s.hash}
                         href={txUrl(s.hash)}
                         target="_blank"
                         rel="noreferrer"
-                        className="underline decoration-line-strong underline-offset-2 hover:text-text"
+                        className="font-mono underline decoration-line-strong underline-offset-2 hover:text-text"
                       >
                         {s.label} ↗
                       </a>
@@ -172,22 +179,24 @@ export function TryToCheat() {
                   </p>
                 )}
               </div>
-              <Button
-                variant="secondary"
-                className="mt-5 w-full"
-                disabled={!isDeployed || busy}
-                onClick={() => void run(a.id)}
-              >
-                {r.state === "running" ? "Running…" : r.state === "idle" ? "Try it" : "Try again"}
-              </Button>
-              <p className="mt-2 text-center text-micro text-faint">Expected: {MESSAGES[a.expect]}</p>
+              <div className="lg:text-right">
+                <button
+                  type="button"
+                  disabled={!isDeployed || busy}
+                  onClick={() => void run(a.id)}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line bg-white/[0.04] px-4 text-[13px] font-medium transition-colors duration-[160ms] ease-link hover:bg-white/[0.08] disabled:text-faint disabled:hover:bg-white/[0.04]"
+                >
+                  {r.state === "running" ? "Running…" : r.state === "idle" ? "Run it" : "Run again"}
+                </button>
+              </div>
             </li>
           );
         })}
       </ul>
-      <p className="mt-6 text-micro text-faint">
-        Uses the two test wallets made in this browser. Codes last {RULES.codeSeconds}s, charges{" "}
-        {RULES.approveSeconds}s.
+      <p className="mt-5 text-micro text-faint">
+        Each run sets up a real code and charge on testnet with the two test wallets made in this browser.
+        Codes last {RULES.codeSeconds} seconds, charges {RULES.approveSeconds}. The cheat itself is simulated
+        against the live contract, never submitted.
       </p>
     </section>
   );

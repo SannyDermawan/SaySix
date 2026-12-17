@@ -4,6 +4,7 @@ import { formatAmount, parseTillParams } from "@saysix/client";
 import { AppNav, NavPill } from "../components/AppNav.tsx";
 import { TillScreen } from "../components/TillScreen.tsx";
 import { WalletBar } from "../components/WalletBar.tsx";
+import { BarTag, Window } from "../components/Window.tsx";
 import { useTillFlow } from "../flows/useTillFlow.ts";
 import { isDeployed } from "../lib/client.ts";
 import { browserWallet, extensionWallet, resetBrowserWallet, type Wallet } from "../lib/wallets.ts";
@@ -28,23 +29,39 @@ export function TillPage() {
   );
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-[920px] flex-col px-4 pb-6 pt-3 sm:px-8">
+    <main className="mx-auto flex min-h-dvh w-full max-w-[960px] flex-col px-4 pb-8 pt-3 sm:px-8">
       <AppNav>
-        <span className="hidden truncate text-muted sm:inline">
-          Customer's phone:{" "}
-          <span className="font-mono text-text">
-            {typeof window !== "undefined" ? window.location.host : ""}/pay
-          </span>
-        </span>
         <NavPill to="/pay">Open the phone</NavPill>
       </AppNav>
+      <div className="mt-12 flex flex-col gap-3 sm:mt-16 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 className="text-[32px] font-semibold leading-[1.1] tracking-[-0.04em]">Till</h1>
+          <p className="mt-2 text-[15px] text-muted">
+            Type the customer's six digits and the amount, then charge.
+          </p>
+        </div>
+        <p className="text-small text-faint">
+          Customer opens{" "}
+          <span className="font-mono text-muted">
+            {typeof window !== "undefined" ? window.location.host : ""}/pay
+          </span>
+        </p>
+      </div>
       {prefill.rejected.length > 0 && (
-        <p role="status" className="mt-2 text-small text-muted">
+        <p role="status" className="mt-3 text-small text-muted">
           Ignored a link value that was not valid: {prefill.rejected.join(", ")}.
         </p>
       )}
-      <div className="my-auto py-6">
-        <div className="flex min-h-[420px] flex-col rounded-panel border border-line bg-surface-1">
+      <Window
+        className="mt-6"
+        bar={
+          <>
+            <span className="text-small font-medium">New sale</span>
+            <BarTag>testnet</BarTag>
+          </>
+        }
+      >
+        <div className="flex min-h-[440px] flex-col">
           {isDeployed ? (
             <TillScreen
               view={flow.view}
@@ -59,12 +76,13 @@ export function TillPage() {
               onCharge={flow.charge}
               onNewSale={flow.newSale}
               listen
+              header={false}
             />
           ) : (
             <p className="p-6 text-muted">The contract is not deployed yet.</p>
           )}
         </div>
-        <div className="mt-3">
+        <div className="border-t border-line-soft px-6 py-3">
           <WalletBar
             wallet={flow.wallet}
             onReset={
@@ -78,7 +96,7 @@ export function TillPage() {
             onConnect={useApp ? undefined : () => setUseApp(true)}
           />
         </div>
-      </div>
+      </Window>
     </main>
   );
 }

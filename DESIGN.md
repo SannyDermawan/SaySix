@@ -14,8 +14,10 @@ first, then Raycast and Resend). Nothing is copied from them: no logos, text, il
    always labelled as preview and never mixed with live data.
 3. **Calm motion.** Short, eased, and only where it explains a change of state. No scroll hijacking, no custom
    cursor. `prefers-reduced-motion` turns movement into plain fades.
-4. **Mobile is designed, not shrunk.** `/pay` is built for a phone first. On the landing page the phone comes first
-   and the till stacks under it.
+4. **Mobile is designed, not shrunk.** `/pay` is built for a phone first. On the landing page the phone pane comes
+   first and the contract and till panes stack under it.
+5. **Show the real product, not a picture of it.** The hero is the working app in a window, with the contract in the
+   middle. No glows, no gradients, no device mockups, no grids of identical cards, no centred marketing blocks.
 
 ## Tokens
 
@@ -23,11 +25,12 @@ first, then Raycast and Resend). Nothing is copied from them: no logos, text, il
 
 | Token         | Value                    | Use                                        |
 | ------------- | ------------------------ | ------------------------------------------ |
-| `bg`          | `#000000`                | Page background                            |
-| `surface-1`   | `#0A0A0B`                | Cards, device screens                      |
-| `surface-2`   | `#101112`                | Raised areas inside a card                 |
-| `surface-3`   | `#18191B`                | Keys, inputs                               |
+| `bg`          | `#08090A`                | Page background                            |
+| `surface-1`   | `#0D0E0F`                | Windows and panels                         |
+| `surface-2`   | `#131415`                | Raised areas inside a window               |
+| `surface-3`   | `#1B1C1E`                | Keys, inputs                               |
 | `line`        | `rgb(255 255 255 / 8%)`  | Hairlines, borders                         |
+| `line-soft`   | `rgb(255 255 255 / 5%)`  | Dividers inside a window                   |
 | `line-strong` | `rgb(255 255 255 / 14%)` | Hover borders, underlines                  |
 | `text`        | `#F7F8F8`                | Main text                                  |
 | `muted`       | `#8A8F98`                | Secondary text                             |
@@ -43,24 +46,26 @@ Not allowed: cream, beige or off-white backgrounds, and purple gradients.
 
 ### Type
 
-Inter Variable for text and amounts, Geist Mono for the six digits, keys, addresses and hashes. Both are bundled locally through
-Fontsource; no font is loaded from a third-party server. Digits always use tabular figures.
+Geist (variable) for all text, headlines, amounts and the six digits; Geist Mono only for contract calls, addresses
+and hashes. Geist is the font the owner's agenteco.web.id uses, and the hero headline copies its setting: weight 600,
+tracking -0.04em, line height 1.04. Both are bundled locally through Fontsource; no font is loaded from a third-party
+server. Digits always use tabular figures.
 
-| Token   | Size / line height | Weight | Tracking | Use                     |
-| ------- | ------------------ | ------ | -------- | ----------------------- |
-| `h1`    | 56 / 60            | 590    | -1.6px   | Hero headline, desktop  |
-| `h1-sm` | 40 / 44            | 590    | -1px     | Hero headline, mobile   |
-| `h2`    | 32 / 40            | 590    | -0.5px   | Section headings        |
-| `body`  | 16 / 24            | 400    | 0        | Body text               |
-| `small` | 13 / 20            | 400    | 0        | Labels, secondary lines |
-| `micro` | 12 / 16            | 500    | 0        | Badges, mode label      |
+| Token     | Size / line height | Weight | Tracking | Use                                                         |
+| --------- | ------------------ | ------ | -------- | ----------------------------------------------------------- |
+| `display` | 68 / 1.04          | 600    | -0.04em  | Hero and closing headline (44 px on mobile)                 |
+| `h2`      | 40 / 1.1           | 600    | -0.035em | Section headings, two tones: claim in white, reason in grey |
+| `body`    | 16 / 24            | 400    | 0        | Body text                                                   |
+| `small`   | 13 / 20            | 400    | 0        | Labels, secondary lines                                     |
+| `micro`   | 12 / 16            | 500    | 0        | Badges, mode label                                          |
 
 ### Space, radius, layout
 
-- 4 px base grid. Section padding 96 px on mobile, 160 px on desktop.
-- Content width 1280 px with 20 px (mobile) or 32 px (desktop) gutters.
-- Radius: app buttons 8 px, marketing buttons and the nav fully round, keypad keys 10 px, panels 16 px, the phone
-  body 42 px, the till body 22 px.
+- 4 px base grid. Section padding 80 px on mobile, 112 px on desktop.
+- The `page` column is 1280 px wide and lines up with the nav's logo and button (20 / 32 / 8 px gutters).
+- Everything is left-aligned. Headings sit on the left; a short paragraph and the buttons sit on the right.
+- Radius: app buttons and inputs 8 px, marketing buttons and the nav fully round, keypad keys 10 px, windows and
+  grouped lists 14 px.
 
 ### Motion
 
@@ -73,13 +78,13 @@ Fontsource; no font is loaded from a third-party server. Digits always use tabul
 | `slow`     | 600 ms                           | The receipt sliding out                     |
 
 Hover is a colour or background change only (no movement), in line with the reference sites' nav and button hovers
-(100 to 160 ms). Device tilt follows the pointer by at most 4°, is off over interactive areas, and is off entirely
-with reduced motion.
+(100 to 160 ms). The hero text and window rise 12 to 24 px and fade in once on load (700 to 900 ms,
+`cubic-bezier(0.25, 0.46, 0.45, 0.94)`); with reduced motion they are simply there.
 
 ## Components
 
-- **Digits.** Six cells with a gap after the third, white figures on a 4% white fill. Empty cells show a dim dash. A cell lights up with a 220 ms
-  rise and fade. The same component shows the code on the phone and the typed code on the till.
+- **Digits.** Two groups of three. On the phone: large plain numerals with no boxes, like a code in a bank app; each
+  digit rises in as it lights. On the till: one segmented field per group, with a caret in the next cell.
 - **Keypad.** 3 × 4 keys (1 to 9, clear, 0, backspace). Flat keys: 3% white fill, a hairline border and a faint
   top light; hover lifts the fill to 6%, a press scales to 97%. Works with the keyboard (0 to 9, Backspace,
   Escape).
@@ -96,23 +101,31 @@ with reduced motion.
   (spring 480 / 36). /pay and /till use the same bar in its scrolled look.
 - **Wallet bar.** Says plainly that the wallet is a testnet wallet made in this browser, with the address, balance,
   a reset and a way to use a wallet app instead.
-- **Mode badge.** "Preview · made-up data, nothing is sent" or "Live on testnet · two test wallets made in this
-  browser". Never both.
+- **Window.** The app frame used for the hero, /pay and /till: 14 px radius, hairline border, a 48 px title bar.
+- **Contract pane.** The middle of the hero window. It shows the session's code and state and the three calls
+  (`open_code`, `charge`, `approve` or `reject`) as a timeline, with the match mark and, in live mode, the real
+  transaction link. It is built only from what the two screens read from the contract.
+- **Mode switch.** A segmented control in the window's title bar: "Preview" or "Live on testnet", with one line
+  that says which data you are looking at. Never both.
 
 ## Screens and states
 
 ### Landing `/`
 
-1. **Hero.** Headline left; phone and till right, both fully visible at 1440 × 900. A 14 second preview loops until
-   the visitor touches either device or presses "Try it live". Then two Friendbot accounts are made and the same
-   devices run a real payment on testnet. On screens under 640 px the phone comes first and the till stacks below.
-2. **How it works.** Four steps. From 1024 px the visual stays put while the steps scroll past it; on smaller screens
-   it is a plain numbered list.
-3. **Try to cheat.** Three attempts (swap the charge, pay twice, pay too late), each checked against the live
-   contract, showing the contract's real error.
-4. **Where it fits.** Three short cards. The BLIK figure is labelled as BLIK's own number with its source.
-5. **Proof.** Contract ID, real transaction links from `npm run demo`, and what SaySix is not.
-6. **Closing.** Open the till, open the phone, view the code.
+1. **Hero.** Headline and tagline left, a short paragraph and two buttons right. Under them one window with three
+   panes, phone, contract and till, all fully visible at 1440 × 900. A 14 second preview loops until the visitor
+   clicks inside it, presses "Try it live" or picks "Live on testnet". Then two Friendbot accounts are made and the
+   same panes run a real payment on testnet. Under 1024 px the panes stack, phone first.
+2. **How it works.** Four steps in one bordered row, each with a small piece of the real UI above a one-line
+   caption. Two columns on tablets, one on phones. (The sticky scroll panel was cut, as the prompt's cut order
+   allows.)
+3. **Try to cheat.** A list of three attempts (swap the charge, pay twice, pay too late), each with a Run button,
+   checked against the live contract and showing the contract's real error and the setup transactions.
+4. **Where it fits.** Three text columns split by hairlines. The BLIK figure is labelled as BLIK's own number with
+   its source.
+5. **Proof.** A table of real transactions (upload, deploy, TTL extension, and the demo's open, charge and
+   approve), the `npm run demo` command with a copy button, and what SaySix is not.
+6. **Closing.** A two-tone headline with the till and phone buttons, then the footer.
 
 ### Phone `/pay`
 

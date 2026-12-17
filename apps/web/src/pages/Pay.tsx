@@ -3,6 +3,7 @@ import { useCallback, useState } from "react";
 import { AppNav, NavPill } from "../components/AppNav.tsx";
 import { PayScreen } from "../components/PayScreen.tsx";
 import { WalletBar } from "../components/WalletBar.tsx";
+import { BarTag, Window } from "../components/Window.tsx";
 import { usePayFlow } from "../flows/usePayFlow.ts";
 import { isDeployed } from "../lib/client.ts";
 import { browserWallet, extensionWallet, resetBrowserWallet, type Wallet } from "../lib/wallets.ts";
@@ -21,7 +22,15 @@ export function PayPage() {
       <AppNav>
         <NavPill to="/till">Open the till</NavPill>
       </AppNav>
-      <div className="mt-3 flex min-h-[520px] flex-1 flex-col rounded-panel border border-line bg-surface-1">
+      <Window
+        className="mt-3 min-h-[540px] flex-1"
+        bar={
+          <>
+            <span className="text-small font-medium">Pay</span>
+            <BarTag>testnet</BarTag>
+          </>
+        }
+      >
         {isDeployed ? (
           <PayScreen
             view={flow.view}
@@ -31,11 +40,12 @@ export function PayPage() {
             onReject={flow.reject}
             onCancel={flow.cancel}
             onReset={flow.reset}
+            header={false}
           />
         ) : (
           <p className="p-6 text-muted">The contract is not deployed yet.</p>
         )}
-      </div>
+      </Window>
       <div className="mt-3 px-2">
         <WalletBar
           wallet={flow.wallet}
