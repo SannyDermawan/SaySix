@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { animate, motion, useMotionValue } from "motion/react";
+import { Logo } from "../components/Logo";
 
 const GITHUB = "https://github.com/SannyDermawan/SaySix";
 
@@ -73,12 +74,7 @@ export function Header() {
         }`}
       >
         <Link to="/" className="relative z-10 flex shrink-0 items-center gap-2.5 pl-1">
-          <span
-            className="grid size-[26px] place-items-center rounded-[8px] bg-brand-gradient font-mono text-[14px] font-bold text-on-accent"
-            aria-hidden="true"
-          >
-            6
-          </span>
+          <Logo size={26} />
           <span className="text-[16px] font-semibold tracking-[-0.01em] text-text">SaySix</span>
         </Link>
 

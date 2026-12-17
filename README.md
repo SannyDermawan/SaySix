@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/media/logo.svg" alt="SaySix logo: a teal-to-blue tile with six white dots" width="88" height="88" />
+
 <h1>SaySix</h1>
 
 <p><strong>Pay with six digits.</strong></p>

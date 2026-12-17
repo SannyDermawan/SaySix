@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { TESTNET } from "@saysix/client";
+import { Logo } from "../components/Logo";
 
 const GITHUB = "https://github.com/SannyDermawan/SaySix";
 const CONTRACT = `https://stellar.expert/explorer/testnet/contract/${TESTNET.contractId}`;
@@ -66,9 +67,7 @@ export function Footer() {
         <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-20">
           <div className="max-w-[320px]">
             <Link to="/" className="inline-flex items-center gap-2.5" aria-label="SaySix home">
-              <span className="grid size-6 place-items-center rounded-[6px] bg-brand-gradient text-[13px] font-semibold text-white">
-                6
-              </span>
+              <Logo size={24} />
               <span className="text-[16px] font-semibold tracking-[-0.02em]">SaySix</span>
             </Link>
             <p className="mt-4 text-[14px] leading-6 text-muted">
