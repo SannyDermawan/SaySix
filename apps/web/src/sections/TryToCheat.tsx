@@ -120,7 +120,7 @@ export function TryToCheat() {
   }
 
   return (
-    <section id="cheat" className="page scroll-mt-24 py-16 lg:py-24">
+    <section id="cheat" className="page scroll-mt-6 py-16 lg:scroll-mt-0 lg:py-24">
       <SectionHead
         label="safety checks / live contract"
         title="Go on,"

@@ -55,7 +55,7 @@ export function LiveDemo() {
 
   const live = mode === "live";
   return (
-    <section id="try" className="page scroll-mt-24 py-16 lg:py-24">
+    <section id="try" className="page scroll-mt-6 py-16 lg:scroll-mt-0 lg:py-24">
       <SectionHead
         label="live demo / stellar testnet"
         title="Buy a coffee,"

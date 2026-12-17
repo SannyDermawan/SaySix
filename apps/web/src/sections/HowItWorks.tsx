@@ -62,7 +62,7 @@ export function HowItWorks() {
   const py = useSpring(y, { stiffness: 120, damping: 20, mass: 0.6 });
 
   return (
-    <section id="how" className="page scroll-mt-24 py-16 lg:py-24">
+    <section id="how" className="page scroll-mt-6 py-16 lg:scroll-mt-0 lg:py-24">
       <SectionHead
         label="how it works / 4 steps"
         title="Two screens, one contract,"

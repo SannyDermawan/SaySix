@@ -27,7 +27,7 @@ export function Proof() {
     })),
   ];
   return (
-    <section id="proof" className="page scroll-mt-24 py-16 lg:py-24">
+    <section id="proof" className="page scroll-mt-6 py-16 lg:scroll-mt-0 lg:py-24">
       <SectionHead
         label="proof / public ledger"
         title="Don't take our word."
