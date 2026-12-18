@@ -32,5 +32,5 @@ jobs:
           components: clippy, rustfmt
       - uses: Swatinem/rust-cache@v2
       - run: cargo fmt --check
-      - run: cargo clippy -p saysix --all-targets -- -D warnings
-      - run: cargo test -p saysix
+      - run: cargo clippy -p saysix -p passkey-account --all-targets -- -D warnings
+      - run: cargo test -p saysix -p passkey-account

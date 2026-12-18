@@ -16,7 +16,7 @@
     "dev": "npm run dev -w @saysix/web",
     "build": "npm run build -w @saysix/web",
     "test": "npm run test -w @saysix/client && npm run test -w @saysix/web",
-    "test:contract": "cargo test -p saysix",
+    "test:contract": "cargo test -p saysix -p passkey-account",
     "test:e2e": "npm run test:e2e -w @saysix/web",
     "typecheck": "tsc -p packages/client && tsc -p scripts && tsc -p apps/web && tsc -p apps/web/e2e",
     "deploy:testnet": "tsx scripts/deploy.ts",
