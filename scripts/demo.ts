@@ -14,7 +14,13 @@
  * Part 4 repeats the payment in testnet USDC on the second deployment: the phone
  * buys test USDC on the testnet exchange with its free XLM, and both sides add a
  * USDC trustline first.
+ *
+ * Part 5 pays from a passkey wallet: a Soroban custom account that only accepts
+ * a WebAuthn (P-256) signature over the exact authorization. A browser would use
+ * the device's passkey; this script has no device, so it signs with a software
+ * P-256 key in the same WebAuthn format. A throwaway account pays the fees.
  */
+import { createHash, generateKeyPairSync, sign as ecSign } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import {
@@ -28,8 +34,14 @@ import {
   formatCode,
   keypairSigner,
   matchMark,
+  base64url,
+  deployPasskeyWallet,
+  derToCompact,
+  fundPasskeyWallet,
+  passkeySigner,
   prepareTestnetUsdc,
   randomCode,
+  type PasskeySign,
   txUrl,
   type ErrorKind,
 } from "@saysix/client";
@@ -38,6 +50,41 @@ const quick = process.argv.includes("--quick");
 const record = process.argv.includes("--record");
 const recorded: { label: string; hash: string }[] = [];
 const recordedUsdc: { label: string; hash: string }[] = [];
+const recordedPasskey: { label: string; hash: string }[] = [];
+
+/** A software stand-in for a device passkey: signs exactly the way WebAuthn does. */
+function softwarePasskey() {
+  const { privateKey, publicKey } = generateKeyPairSync("ec", { namedCurve: "P-256" });
+  const spki = publicKey.export({ format: "der", type: "spki" });
+  let prompts = 0;
+  const sign: PasskeySign = async (_credentialId, challenge) => {
+    prompts++;
+    const authenticatorData = new Uint8Array(37);
+    authenticatorData.set(createHash("sha256").update("localhost").digest(), 0);
+    authenticatorData[32] = 0x05; // user present and verified
+    const clientDataJson = new TextEncoder().encode(
+      JSON.stringify({ type: "webauthn.get", challenge: base64url(challenge), origin: "http://localhost" }),
+    );
+    const message = Buffer.concat([authenticatorData, createHash("sha256").update(clientDataJson).digest()]);
+    const der = ecSign("sha256", message, privateKey);
+    return { authenticatorData, clientDataJson, signature: derToCompact(new Uint8Array(der)) };
+  };
+  return {
+    record: {
+      credentialId: base64url(new Uint8Array(randomBytesN(16))),
+      publicKey: spki.subarray(26).toString("hex"),
+    },
+    sign,
+    prompts: () => prompts,
+  };
+}
+
+function randomBytesN(n: number) {
+  return createHash("sha256")
+    .update(String(Math.random()) + Date.now())
+    .digest()
+    .subarray(0, n);
+}
 const color = process.stdout.isTTY && !process.env.NO_COLOR;
 const paint = (code: string, text: string) => (color ? `\x1b[${code}m${text}\x1b[0m` : text);
 const bold = (t: string) => paint("1", t);
@@ -213,6 +260,44 @@ async function main() {
   );
   check("USDC session shows Paid", (await usdc.readSession(code3))?.state === "Paid");
 
+  console.log(bold("\n5. Pay from a passkey wallet, in USDC"));
+  console.log(
+    dim(
+      "  The script signs with a software P-256 key in WebAuthn format; a browser uses the device passkey.",
+    ),
+  );
+  const passkey = softwarePasskey();
+  const feePayer = payerKey; // any funded testnet account can pay the fees
+  const wallet = await deployPasskeyWallet(feePayer, passkey.record);
+  link("deploy wallet", wallet.hash);
+  recordedPasskey.push({ label: "Deploy a passkey wallet", hash: wallet.hash });
+  check("Passkey wallet deployed", wallet.contractId.startsWith("C"), wallet.contractId);
+  const funded = await fundPasskeyWallet(feePayer, wallet.contractId, 5n * 10_000_000n, USDC_TESTNET);
+  link("fund", funded);
+  const buyer = passkeySigner(wallet.contractId, passkey.record.credentialId, feePayer, passkey.sign);
+  const code4 = randomCode();
+  const opened4 = await usdc.openCode(buyer, code4);
+  link("open", opened4.hash);
+  recordedPasskey.push({ label: "Passkey wallet opens a code", hash: opened4.hash });
+  const charged4 = await usdc.charge(merchant, { code: code4, amount: usdcAmount, label, reference: 44n });
+  link("charge", charged4.hash);
+  const walletBefore = await usdc.balance(wallet.contractId);
+  const merchantBefore4 = await usdc.balance(merchant.address);
+  const approved4 = await usdc.approve(buyer, code4, charged4.value);
+  link("approve", approved4.hash);
+  recordedPasskey.push({ label: "Passkey approves, USDC moves", hash: approved4.hash });
+  const walletAfter = await usdc.balance(wallet.contractId);
+  const merchantAfter4 = await usdc.balance(merchant.address);
+  check(
+    `Till received exactly ${formatAmount(usdcAmount)} USDC from the passkey wallet`,
+    merchantAfter4 - merchantBefore4 === usdcAmount && walletBefore - walletAfter === usdcAmount,
+    `${passkey.prompts()} passkey signatures, fees paid by another account`,
+  );
+  const stranger = softwarePasskey();
+  const forged = passkeySigner(wallet.contractId, stranger.record.credentialId, feePayer, stranger.sign);
+  const code5 = randomCode();
+  await expectError("Another passkey cannot use this wallet", "Unknown", () => usdc.openCode(forged, code5));
+
   const failed = results.filter((r) => !r.pass);
   console.log(
     "\n" +
@@ -229,8 +314,16 @@ async function main() {
     const usdcFile = path.resolve(import.meta.dirname, "../deployments/testnet-usdc.json");
     const usdcDeployment = JSON.parse(fs.readFileSync(usdcFile, "utf8")) as Record<string, unknown>;
     usdcDeployment.demoTxs = recordedUsdc;
+    const passkeyFile = path.resolve(import.meta.dirname, "../deployments/testnet-passkey.json");
+    const passkeyRecord = JSON.parse(fs.readFileSync(passkeyFile, "utf8")) as Record<string, unknown>;
+    passkeyRecord.demoTxs = recordedPasskey;
+    fs.writeFileSync(passkeyFile, JSON.stringify(passkeyRecord, null, 2) + "\n");
     fs.writeFileSync(usdcFile, JSON.stringify(usdcDeployment, null, 2) + "\n");
-    console.log(dim("Saved the payments' transactions to deployments/testnet.json and testnet-usdc.json"));
+    console.log(
+      dim(
+        "Saved the payments' transactions to deployments/testnet.json, testnet-usdc.json and testnet-passkey.json",
+      ),
+    );
   }
   process.exit(failed.length === 0 ? 0 : 1);
 }
