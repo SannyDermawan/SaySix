@@ -1,24 +1,27 @@
 import { useEffect, useState } from "react";
 import { formatAmount } from "@saysix/client";
-import { getClient, shortAddress } from "../lib/client.ts";
+import { getClient, shortAddress, type Currency } from "../lib/client.ts";
 import type { Wallet } from "../lib/wallets.ts";
 
 /** Which wallet this screen signs with, and its testnet balance. */
 export function WalletBar({
   wallet,
+  currency = "XLM",
   onReset,
   onConnect,
 }: {
   wallet: Wallet | null;
+  currency?: Currency;
   onReset?: () => void;
   onConnect?: () => void;
 }) {
   const [balance, setBalance] = useState<bigint | null>(null);
   useEffect(() => {
+    setBalance(null);
     if (!wallet) return;
     let alive = true;
     const read = () =>
-      getClient()
+      getClient(currency)
         .balance(wallet.address)
         .then((b) => alive && setBalance(b))
         .catch(() => undefined);
@@ -28,7 +31,7 @@ export function WalletBar({
       alive = false;
       clearInterval(id);
     };
-  }, [wallet]);
+  }, [wallet, currency]);
 
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-micro text-faint">
@@ -37,7 +40,12 @@ export function WalletBar({
           <span>
             {wallet.kind === "browser" ? "Testnet wallet, made in this browser" : "Wallet app"} ·{" "}
             <span className="font-mono">{shortAddress(wallet.address)}</span>
-            {balance !== null && <> · {formatAmount((balance / 100_000n) * 100_000n)} XLM</>}
+            {balance !== null && (
+              <>
+                {" "}
+                · {formatAmount((balance / 100_000n) * 100_000n)} {currency}
+              </>
+            )}
           </span>
           {wallet.kind === "browser" && onReset && (
             <button

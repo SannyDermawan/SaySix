@@ -2,11 +2,12 @@ import { useCallback, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { formatAmount, parseTillParams } from "@saysix/client";
 import { AppNav, NavPill } from "../components/AppNav.tsx";
+import { CurrencyPicker } from "../components/CurrencyPicker.tsx";
 import { TillScreen } from "../components/TillScreen.tsx";
 import { WalletBar } from "../components/WalletBar.tsx";
 import { BarTag, Window } from "../components/Window.tsx";
 import { useTillFlow } from "../flows/useTillFlow.ts";
-import { isDeployed } from "../lib/client.ts";
+import { isDeployed, type Currency } from "../lib/client.ts";
 import { browserWallet, extensionWallet, resetBrowserWallet, type Wallet } from "../lib/wallets.ts";
 
 /** /till: the merchant's laptop or tablet. Accepts ?amount=5&label=Kopi+SaySix&ref=42. */
@@ -14,9 +15,10 @@ export function TillPage() {
   const [params] = useSearchParams();
   const prefill = useMemo(() => parseTillParams(params), [params]);
   const [useApp, setUseApp] = useState(false);
+  const [currency, setCurrency] = useState<Currency>("USDC");
   const getWallet = useCallback(
-    (): Promise<Wallet> => (useApp ? extensionWallet() : browserWallet("till")),
-    [useApp],
+    (): Promise<Wallet> => (useApp ? extensionWallet() : browserWallet("till", currency)),
+    [useApp, currency],
   );
   const flow = useTillFlow(
     "till",
@@ -26,6 +28,7 @@ export function TillPage() {
       ...(prefill.reference !== null ? { reference: prefill.reference } : {}),
     },
     getWallet,
+    currency,
   );
 
   return (
@@ -77,6 +80,12 @@ export function TillPage() {
               onNewSale={flow.newSale}
               listen
               header={false}
+              currency={currency}
+              formExtra={
+                flow.view.step === "form" ? (
+                  <CurrencyPicker value={currency} onChange={setCurrency} label="Charge in" />
+                ) : undefined
+              }
             />
           ) : (
             <p className="p-6 text-muted">The contract is not deployed yet.</p>
@@ -85,6 +94,7 @@ export function TillPage() {
         <div className="border-t border-line-soft px-6 py-3">
           <WalletBar
             wallet={flow.wallet}
+            currency={currency}
             onReset={
               flow.view.step === "form"
                 ? () => {

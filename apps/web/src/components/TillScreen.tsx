@@ -1,7 +1,8 @@
-import { useCallback, useId } from "react";
+import { useCallback, useId, type ReactNode } from "react";
 import { RULES, formatAmount, formatCode, txUrl, type SaySixError } from "@saysix/client";
 import type { TillView } from "../flows/useTillFlow.ts";
 import { useSecondsLeft } from "../lib/clock.ts";
+import type { Currency } from "../lib/client.ts";
 import { Button } from "./Button.tsx";
 import { Countdown } from "./Countdown.tsx";
 import { Digits } from "./Digits.tsx";
@@ -29,6 +30,10 @@ export interface TillScreenProps {
   previewSeconds?: number;
   /** Show the screen's own top line. Off when a pane header already names it. */
   header?: boolean;
+  /** The token this till charges in. */
+  currency?: Currency;
+  /** Shown above the amount, for example a currency picker. */
+  formExtra?: ReactNode;
 }
 
 /** The till. Pure view: give it a state and handlers. */
@@ -49,6 +54,8 @@ export function TillScreen({
   preview = false,
   previewSeconds,
   header = true,
+  currency = "XLM",
+  formExtra,
 }: TillScreenProps) {
   const ids = useId();
   const approveBy = view.step === "waiting" ? view.charge.approveBy : null;
@@ -75,9 +82,10 @@ export function TillScreen({
           className={`grid flex-1 gap-4 ${compact ? "grid-cols-[minmax(0,1fr)_minmax(140px,220px)]" : "md:grid-cols-[1fr_240px]"}`}
         >
           <div className="flex min-w-0 flex-col">
+            {formExtra}
             <div className={compact ? "max-w-[260px]" : "grid grid-cols-[0.55fr_1.45fr] gap-2"}>
               <label className="flex flex-col gap-1" htmlFor={`${ids}-amount`}>
-                <span className="text-micro text-muted">Amount (XLM)</span>
+                <span className="text-micro text-muted">Amount ({currency})</span>
                 <input
                   id={`${ids}-amount`}
                   inputMode="decimal"
@@ -131,7 +139,9 @@ export function TillScreen({
                   disabled={!canCharge || view.step === "wallet"}
                   tabIndex={tab}
                 >
-                  {view.step === "wallet" ? "Making a testnet wallet…" : `Charge ${formatSafe(amount)} XLM`}
+                  {view.step === "wallet"
+                    ? "Making a testnet wallet…"
+                    : `Charge ${formatSafe(amount)} ${currency}`}
                 </Button>
               )}
             </div>
@@ -154,7 +164,7 @@ export function TillScreen({
           </p>
           <p className="mt-2 text-[36px] font-semibold leading-10 tracking-[-1px] tabular">
             {formatAmount(view.charge.amount)}
-            <span className="ml-1.5 text-[16px] font-medium tracking-normal text-muted">XLM</span>
+            <span className="ml-1.5 text-[16px] font-medium tracking-normal text-muted">{currency}</span>
           </p>
           <p className="truncate text-body text-muted">{view.charge.label}</p>
           <div className="mt-4 flex items-center gap-3">
@@ -184,7 +194,7 @@ export function TillScreen({
           </div>
           <p className="mt-2 text-[36px] font-semibold leading-10 tracking-[-1px] tabular">
             {formatAmount(view.charge.amount)}
-            <span className="ml-1.5 text-[16px] font-medium tracking-normal text-muted">XLM</span>
+            <span className="ml-1.5 text-[16px] font-medium tracking-normal text-muted">{currency}</span>
           </p>
           <p className="truncate text-body text-muted">{view.charge.label}</p>
           <div className="mt-auto flex flex-wrap items-center gap-2">

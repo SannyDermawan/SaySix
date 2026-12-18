@@ -1,4 +1,11 @@
-import { SaySixError, forgetBrowserWallet, loadOrCreateBrowserWallet, type Signer } from "@saysix/client";
+import {
+  SaySixError,
+  forgetBrowserWallet,
+  loadOrCreateBrowserWallet,
+  prepareTestnetUsdc,
+  type Signer,
+} from "@saysix/client";
+import type { Currency } from "./client.ts";
 
 export type WalletSlot = "pay" | "till" | "hero-pay" | "hero-till";
 
@@ -11,10 +18,21 @@ export interface Wallet {
 
 const key = (slot: WalletSlot) => `saysix.testnet.${slot}`;
 
-/** A testnet wallet made and funded in this browser, stored in localStorage. */
-export async function browserWallet(slot: WalletSlot): Promise<Wallet> {
+/** How much test USDC a phone wallet keeps on hand, bought with test XLM. */
+const PHONE_USDC = "20";
+
+/**
+ * A testnet wallet made and funded in this browser, stored in localStorage.
+ * For USDC it also adds the USDC trustline and, for a phone, buys test USDC
+ * with test XLM on the testnet DEX. Each step is skipped once done.
+ */
+export async function browserWallet(slot: WalletSlot, currency: Currency = "XLM"): Promise<Wallet> {
   const w = await loadOrCreateBrowserWallet(key(slot), window.localStorage);
-  return { ...w, kind: "browser" };
+  if (currency === "USDC") {
+    const phone = slot === "pay" || slot === "hero-pay";
+    await prepareTestnetUsdc(w.keypair, phone ? { buy: PHONE_USDC } : {});
+  }
+  return { signer: w.signer, address: w.address, kind: "browser" };
 }
 
 export function hasBrowserWallet(slot: WalletSlot): boolean {

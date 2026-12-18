@@ -1,7 +1,8 @@
+import type { ReactNode } from "react";
 import { RULES, formatAmount, formatCode, matchMark, txUrl, type SaySixError } from "@saysix/client";
 import type { PayView } from "../flows/usePayFlow.ts";
 import { useSecondsLeft } from "../lib/clock.ts";
-import { shortAddress } from "../lib/client.ts";
+import { shortAddress, type Currency } from "../lib/client.ts";
 import { Button } from "./Button.tsx";
 import { Countdown } from "./Countdown.tsx";
 import { Digits } from "./Digits.tsx";
@@ -24,6 +25,10 @@ export interface PayScreenProps {
   previewSeconds?: number;
   /** Show the screen's own top line. Off when a pane header already names it. */
   header?: boolean;
+  /** The token this code is paid in. */
+  currency?: Currency;
+  /** Shown on the start screen, above the button: e.g. a currency picker. */
+  startExtra?: ReactNode;
 }
 
 /** The phone. Pure view: give it a state and handlers. */
@@ -39,6 +44,8 @@ export function PayScreen({
   preview = false,
   previewSeconds,
   header = true,
+  currency = "XLM",
+  startExtra,
 }: PayScreenProps) {
   const expiresAt = view.step === "open" ? view.expiresAt : null;
   const approveBy = view.step === "charged" || view.step === "approving" ? view.charge.approveBy : null;
@@ -72,7 +79,7 @@ export function PayScreen({
                 {[
                   "Show your code and read it out at the till.",
                   "Check the shop, the amount and the mark that matches the till.",
-                  "Approve, and the XLM moves on Stellar.",
+                  `Approve, and the ${currency} moves on Stellar.`,
                 ].map((step, i) => (
                   <li key={step} className="flex gap-3">
                     <span className="font-mono text-faint tabular">{i + 1}</span>
@@ -82,6 +89,7 @@ export function PayScreen({
               </ol>
             )}
             <div className="mt-auto pt-6">
+              {startExtra}
               <Button
                 size="lg"
                 className="w-full"
@@ -144,7 +152,7 @@ export function PayScreen({
             </p>
             <p className="mt-2 text-[40px] font-semibold leading-[44px] tracking-[-1.2px] tabular">
               {formatAmount(view.charge.amount)}
-              <span className="ml-1.5 text-[18px] font-medium tracking-normal text-muted">XLM</span>
+              <span className="ml-1.5 text-[18px] font-medium tracking-normal text-muted">{currency}</span>
             </p>
             <p className="mt-1 truncate text-body">{view.charge.label}</p>
             <p className="text-micro text-faint">
@@ -195,7 +203,7 @@ export function PayScreen({
             </div>
             <p className="mt-3 text-[40px] font-semibold leading-[44px] tracking-[-1.2px] tabular">
               {formatAmount(view.charge.amount)}
-              <span className="ml-1.5 text-[18px] font-medium tracking-normal text-muted">XLM</span>
+              <span className="ml-1.5 text-[18px] font-medium tracking-normal text-muted">{currency}</span>
             </p>
             <p className="mt-1 truncate text-body">{view.charge.label}</p>
             <div className="mt-4">

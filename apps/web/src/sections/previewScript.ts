@@ -20,6 +20,7 @@ const charge: Charge = {
 };
 const tillCharge = {
   code: CODE,
+  currency: "XLM" as const,
   id: ID,
   mark: matchMark(ID),
   amount: charge.amount,

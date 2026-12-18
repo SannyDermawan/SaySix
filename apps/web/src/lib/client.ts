@@ -1,14 +1,25 @@
-import { SaySixClient, TESTNET } from "@saysix/client";
+import { SaySixClient, TESTNET, USDC_TESTNET, type NetworkConfig } from "@saysix/client";
+
+/** The token a sale is paid in. Each one is its own deployment of the same contract. */
+export type Currency = "USDC" | "XLM";
+export const CURRENCIES: readonly Currency[] = ["USDC", "XLM"];
+
+const CONFIGS: Record<Currency, NetworkConfig> = { USDC: USDC_TESTNET, XLM: TESTNET };
 
 /** True once deployments/testnet.json names a contract. */
 export const isDeployed = TESTNET.contractId !== "";
 
-let client: SaySixClient | null = null;
+const clients: Partial<Record<Currency, SaySixClient>> = {};
 
-/** The one contract client the whole site uses. */
-export function getClient(): SaySixClient {
-  client ??= new SaySixClient(TESTNET);
-  return client;
+/** The contract client for one currency. XLM unless asked otherwise. */
+export function getClient(currency: Currency = "XLM"): SaySixClient {
+  clients[currency] ??= new SaySixClient(CONFIGS[currency]);
+  return clients[currency];
+}
+
+/** The other currency, for "this code was opened in XLM" messages. */
+export function otherCurrency(currency: Currency): Currency {
+  return currency === "USDC" ? "XLM" : "USDC";
 }
 
 export function shortAddress(address: string): string {

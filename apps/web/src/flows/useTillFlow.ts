@@ -2,13 +2,14 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import {
   SaySixError,
   cleanLabel,
+  hasTestnetUsdcTrustline,
   matchMark,
   parseAmount,
   toSaySixError,
   type MatchMark,
   type TxStatus,
 } from "@saysix/client";
-import { getClient } from "../lib/client.ts";
+import { getClient, otherCurrency, type Currency } from "../lib/client.ts";
 import { browserWallet, type Wallet, type WalletSlot } from "../lib/wallets.ts";
 
 export interface TillCharge {
@@ -19,6 +20,7 @@ export interface TillCharge {
   label: string;
   approveBy: number;
   startLedger: number;
+  currency: Currency;
 }
 
 export type TillView =
@@ -53,10 +55,13 @@ export function useTillFlow(
   slot: WalletSlot,
   initial: { amount?: string; label?: string; reference?: bigint } = {},
   getWallet?: () => Promise<Wallet>,
+  currency: Currency = "XLM",
 ): TillFlow {
   const [view, setView] = useState<TillView>({ step: "form" });
   const [error, setError] = useState<SaySixError | null>(null);
   const [wallet, setWallet] = useState<Wallet | null>(null);
+  // A new currency needs its own wallet setup (a USDC trustline), so fetch it again.
+  useEffect(() => setWallet(null), [currency, getWallet]);
   const [code, setCode] = useState("");
   const [amount, setAmount] = useState(initial.amount ?? "5");
   const [label, setLabel] = useState(initial.label ?? "SaySix Coffee");
@@ -80,11 +85,22 @@ export function useTillFlow(
         let w = wallet;
         if (!w) {
           setView({ step: "wallet" });
-          w = await (getWallet ? getWallet() : browserWallet(slot));
+          w = await (getWallet ? getWallet() : browserWallet(slot, currency));
           setWallet(w);
         }
         setView({ step: "charging", tx: "preparing" });
-        const client = getClient();
+        // A wallet app without a USDC trustline could be charged but never paid.
+        if (currency === "USDC" && w.address.startsWith("G") && !(await hasTestnetUsdcTrustline(w.address))) {
+          throw new SaySixError("NoTrustline");
+        }
+        const client = getClient(currency);
+        // A code opened for the other currency lives in the other contract.
+        if (!(await client.readSession(Number(code)))) {
+          const other = await getClient(otherCurrency(currency))
+            .readSession(Number(code))
+            .catch(() => null);
+          if (other && other.state === "Open") throw new SaySixError("WrongCurrency");
+        }
         const startLedger = await client.latestLedger();
         const res = await client.charge(
           w.signer,
@@ -100,6 +116,7 @@ export function useTillFlow(
           label: cleaned,
           approveBy: session?.charge?.approveBy ?? Math.floor(Date.now() / 1000) + 60,
           startLedger,
+          currency,
         };
         setView({ step: "waiting", charge, now: session?.now ?? Date.now() / 1000 });
         stop();
@@ -127,7 +144,7 @@ export function useTillFlow(
         setView({ step: "form" });
       }
     })();
-  }, [code, stroops, cleaned, reference, wallet, slot, getWallet]);
+  }, [code, stroops, cleaned, reference, wallet, slot, getWallet, currency]);
 
   const newSale = useCallback(() => {
     stop();
@@ -156,7 +173,7 @@ export function useTillFlow(
 
 async function findPaidTx(charge: TillCharge): Promise<string | null> {
   for (let i = 0; i < 5; i++) {
-    const hash = await getClient()
+    const hash = await getClient(charge.currency)
       .findPaidTx(charge.code, charge.id, charge.startLedger)
       .catch(() => null);
     if (hash) return hash;

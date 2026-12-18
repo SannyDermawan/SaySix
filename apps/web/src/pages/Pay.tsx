@@ -1,21 +1,23 @@
 import { useCallback, useState } from "react";
 
 import { AppNav, NavPill } from "../components/AppNav.tsx";
+import { CurrencyPicker } from "../components/CurrencyPicker.tsx";
 import { PayScreen } from "../components/PayScreen.tsx";
 import { WalletBar } from "../components/WalletBar.tsx";
 import { BarTag, Window } from "../components/Window.tsx";
 import { usePayFlow } from "../flows/usePayFlow.ts";
-import { isDeployed } from "../lib/client.ts";
+import { isDeployed, type Currency } from "../lib/client.ts";
 import { browserWallet, extensionWallet, resetBrowserWallet, type Wallet } from "../lib/wallets.ts";
 
 /** /pay: the customer's phone. Mobile first. */
 export function PayPage() {
   const [useApp, setUseApp] = useState(false);
+  const [currency, setCurrency] = useState<Currency>("USDC");
   const getWallet = useCallback(
-    (): Promise<Wallet> => (useApp ? extensionWallet() : browserWallet("pay")),
-    [useApp],
+    (): Promise<Wallet> => (useApp ? extensionWallet() : browserWallet("pay", currency)),
+    [useApp, currency],
   );
-  const flow = usePayFlow("pay", getWallet);
+  const flow = usePayFlow("pay", getWallet, currency);
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-[440px] flex-col px-3 pb-[max(12px,env(safe-area-inset-bottom))] pt-3">
@@ -41,6 +43,15 @@ export function PayPage() {
             onCancel={flow.cancel}
             onReset={flow.reset}
             header={false}
+            currency={currency}
+            startExtra={
+              <CurrencyPicker
+                value={currency}
+                onChange={setCurrency}
+                label="Pay in"
+                disabled={flow.view.step !== "start"}
+              />
+            }
           />
         ) : (
           <p className="p-6 text-muted">The contract is not deployed yet.</p>
@@ -49,6 +60,7 @@ export function PayPage() {
       <div className="mt-3 px-2">
         <WalletBar
           wallet={flow.wallet}
+          currency={currency}
           onReset={
             flow.view.step === "start" || flow.view.step === "ended"
               ? () => {

@@ -7,7 +7,7 @@ import {
   type Session,
   type TxStatus,
 } from "@saysix/client";
-import { getClient } from "../lib/client.ts";
+import { getClient, type Currency } from "../lib/client.ts";
 import { browserWallet, type Wallet, type WalletSlot } from "../lib/wallets.ts";
 
 export type PayView =
@@ -37,10 +37,16 @@ export interface PayFlow {
  * Every state comes from the contract; "paid" only after the approve
  * transaction is confirmed.
  */
-export function usePayFlow(slot: WalletSlot, getWallet?: () => Promise<Wallet>): PayFlow {
+export function usePayFlow(
+  slot: WalletSlot,
+  getWallet?: () => Promise<Wallet>,
+  currency: Currency = "XLM",
+): PayFlow {
   const [view, setView] = useState<PayView>({ step: "start" });
   const [error, setError] = useState<SaySixError | null>(null);
   const [wallet, setWallet] = useState<Wallet | null>(null);
+  // A new currency needs its own wallet setup (a USDC trustline), so fetch it again.
+  useEffect(() => setWallet(null), [currency, getWallet]);
   const stopWatch = useRef<(() => void) | null>(null);
   const viewRef = useRef(view);
   viewRef.current = view;
@@ -51,42 +57,45 @@ export function usePayFlow(slot: WalletSlot, getWallet?: () => Promise<Wallet>):
   };
   useEffect(() => stop, []);
 
-  const watch = useCallback((code: number, expiresAt: number) => {
-    stop();
-    stopWatch.current = getClient().watchSession(
-      code,
-      (session: Session | null) => {
-        const current = viewRef.current;
-        // While a transaction of ours is in flight, its result decides.
-        if (current.step === "approving" || current.step === "rejecting") return;
-        if (!session || session.state === "Expired") {
-          stop();
-          setView({ step: "ended", reason: "expired" });
-          return;
-        }
-        if (session.state === "Cancelled") {
-          stop();
-          setView({ step: "ended", reason: "cancelled" });
-          return;
-        }
-        if (session.state === "Charged" && session.charge) {
-          setView({ step: "charged", code, charge: session.charge, now: session.now });
-          return;
-        }
-        if (session.state === "Open") {
-          const timedOut = current.step === "charged";
-          setView({
-            step: "open",
-            code,
-            expiresAt,
-            now: session.now,
-            ...(timedOut ? { notice: "The charge waited 60 seconds and was voided." } : {}),
-          });
-        }
-      },
-      { intervalMs: 1000, onError: () => undefined },
-    );
-  }, []);
+  const watch = useCallback(
+    (code: number, expiresAt: number) => {
+      stop();
+      stopWatch.current = getClient(currency).watchSession(
+        code,
+        (session: Session | null) => {
+          const current = viewRef.current;
+          // While a transaction of ours is in flight, its result decides.
+          if (current.step === "approving" || current.step === "rejecting") return;
+          if (!session || session.state === "Expired") {
+            stop();
+            setView({ step: "ended", reason: "expired" });
+            return;
+          }
+          if (session.state === "Cancelled") {
+            stop();
+            setView({ step: "ended", reason: "cancelled" });
+            return;
+          }
+          if (session.state === "Charged" && session.charge) {
+            setView({ step: "charged", code, charge: session.charge, now: session.now });
+            return;
+          }
+          if (session.state === "Open") {
+            const timedOut = current.step === "charged";
+            setView({
+              step: "open",
+              code,
+              expiresAt,
+              now: session.now,
+              ...(timedOut ? { notice: "The charge waited 60 seconds and was voided." } : {}),
+            });
+          }
+        },
+        { intervalMs: 1000, onError: () => undefined },
+      );
+    },
+    [currency],
+  );
 
   const start = useCallback(() => {
     setError(null);
@@ -95,14 +104,14 @@ export function usePayFlow(slot: WalletSlot, getWallet?: () => Promise<Wallet>):
         let w = wallet;
         if (!w) {
           setView({ step: "wallet" });
-          w = await (getWallet ? getWallet() : browserWallet(slot));
+          w = await (getWallet ? getWallet() : browserWallet(slot, currency));
           setWallet(w);
         }
         for (let attempt = 0; ; attempt++) {
           const code = randomCode();
           setView({ step: "opening", code, tx: "preparing" });
           try {
-            const res = await getClient().openCode(w.signer, code, {
+            const res = await getClient(currency).openCode(w.signer, code, {
               onStatus: (tx) => setView({ step: "opening", code, tx }),
             });
             setView({ step: "open", code, expiresAt: res.value, now: Date.now() / 1000 });
@@ -120,7 +129,7 @@ export function usePayFlow(slot: WalletSlot, getWallet?: () => Promise<Wallet>):
         setView({ step: "start" });
       }
     })();
-  }, [wallet, slot, getWallet, watch]);
+  }, [wallet, slot, getWallet, watch, currency]);
 
   const approve = useCallback(() => {
     const v = viewRef.current;
@@ -130,7 +139,7 @@ export function usePayFlow(slot: WalletSlot, getWallet?: () => Promise<Wallet>):
     setView({ step: "approving", code, charge, tx: "preparing" });
     void (async () => {
       try {
-        const res = await getClient().approve(wallet.signer, code, charge.id, {
+        const res = await getClient(currency).approve(wallet.signer, code, charge.id, {
           onStatus: (tx, hash) => setView({ step: "approving", code, charge, tx, ...(hash ? { hash } : {}) }),
         });
         stop();
@@ -139,7 +148,7 @@ export function usePayFlow(slot: WalletSlot, getWallet?: () => Promise<Wallet>):
         const err = toSaySixError(e);
         setError(err);
         if (err.kind === "ApprovalExpired") {
-          const session = await getClient()
+          const session = await getClient(currency)
             .readSession(code)
             .catch(() => null);
           setView(
@@ -152,7 +161,7 @@ export function usePayFlow(slot: WalletSlot, getWallet?: () => Promise<Wallet>):
         }
       }
     })();
-  }, [wallet]);
+  }, [wallet, currency]);
 
   const reject = useCallback(() => {
     const v = viewRef.current;
@@ -162,8 +171,8 @@ export function usePayFlow(slot: WalletSlot, getWallet?: () => Promise<Wallet>):
     setView({ step: "rejecting", code, charge });
     void (async () => {
       try {
-        await getClient().reject(wallet.signer, code);
-        const session = await getClient().readSession(code);
+        await getClient(currency).reject(wallet.signer, code);
+        const session = await getClient(currency).readSession(code);
         if (session?.state === "Open") {
           setView({ step: "open", code, expiresAt: session.expiresAt, now: session.now });
         } else {
@@ -174,7 +183,7 @@ export function usePayFlow(slot: WalletSlot, getWallet?: () => Promise<Wallet>):
         setView({ step: "charged", code, charge, now: Date.now() / 1000 });
       }
     })();
-  }, [wallet]);
+  }, [wallet, currency]);
 
   const cancel = useCallback(() => {
     const v = viewRef.current;
@@ -184,7 +193,7 @@ export function usePayFlow(slot: WalletSlot, getWallet?: () => Promise<Wallet>):
     const { code } = v;
     void (async () => {
       try {
-        await getClient().cancel(wallet.signer, code);
+        await getClient(currency).cancel(wallet.signer, code);
         setView({ step: "ended", reason: "cancelled" });
       } catch (e) {
         const err = toSaySixError(e);
@@ -193,7 +202,7 @@ export function usePayFlow(slot: WalletSlot, getWallet?: () => Promise<Wallet>):
         else if (v.step === "open") watch(code, v.expiresAt);
       }
     })();
-  }, [wallet, watch]);
+  }, [wallet, watch, currency]);
 
   const reset = useCallback(() => {
     stop();
