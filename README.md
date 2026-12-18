@@ -288,7 +288,7 @@ The script then checks that no cheat moved any XLM beyond network fees.
 | `SAYSIX_LIVE=1 npm run test:e2e` | Also pays 5 XLM through the landing page and 2 USDC from `/pay` to `/till`       | 2 of 2 pass    |
 
 The browser tests need Chromium once: `npx playwright install chromium`. Add
-`E2E_BASE_URL=https://saysix.vercel.app` to run them against the live site instead of a local build; all 13 pass there.
+`E2E_BASE_URL=https://saysix.vercel.app` to run them against the live site instead of a local build; all 16 pass there, both live payments included.
 
 The contract tests cover expiry at exactly 120 and 60 seconds, a swapped `charge_id`, paying twice, someone other
 than the payer approving, reusing codes, and the property that balances only change on a successful approve, by
