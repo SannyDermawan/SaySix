@@ -72,6 +72,13 @@ which needs a camera, a code on display and a phone that is out and unlocked. Or
 address, which nobody does at a counter. Neither works well at a market stall, over the phone, or at a till with no
 screen facing the buyer.
 
+Scanning also depends on the hardware. If the buyer's camera is broken or will not focus, they cannot scan the shop's
+code. If the code is on the buyer's phone and the shop scans it, a cracked screen or glare can hide part of the
+pattern. QR codes carry error correction that can restore about 7% to 30% of a damaged code, depending on the level
+chosen ([Keyence, QR code basics](https://www.keyence.com/ss/products/auto_id/codereader/basic_2d/qr.jsp)), so many
+of these scans still work, but damage past that point stops the payment. Six digits need no camera on either side,
+and the shop types them, so a crack only matters if the buyer cannot read the numbers themselves.
+
 Six-digit codes that the payer approves in an app are already an everyday habit elsewhere: BLIK in Poland reported
 about 2.9 billion transactions in 2025
 ([BLIK press release, 17 February 2026](https://www.blik.com/en/nearly-3-bn-blik-transactions-in-2025-and-over-2-m-new-users)).
