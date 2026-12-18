@@ -7,7 +7,7 @@
 <p><strong>Pay with six digits.</strong></p>
 
 <p>The buyer's phone shows a six-digit code. The shop types it into the till with the amount. The buyer approves on
-their phone, and the XLM moves on Stellar. No QR code, no address, and nothing moves until the buyer says yes.</p>
+their phone, and the money moves on Stellar, in testnet USDC or XLM. No QR code, no address, and nothing moves until the buyer says yes.</p>
 
 <p>
 <a href="https://saysix.vercel.app"><strong>Live app</strong></a>&nbsp;|&nbsp;
@@ -23,8 +23,8 @@ their phone, and the XLM moves on Stellar. No QR code, no address, and nothing m
 <img alt="Soroban, soroban-sdk 30" src="https://img.shields.io/badge/Soroban-soroban--sdk_30-0E7490?style=for-the-badge&logo=rust&logoColor=white">
 <img alt="Contract tests 26 of 26" src="https://img.shields.io/badge/contract_tests-26%2F26-15803D?style=for-the-badge">
 <img alt="Unit tests 25 of 25" src="https://img.shields.io/badge/unit_tests-25%2F25-15803D?style=for-the-badge">
-<img alt="Browser tests 13 of 13" src="https://img.shields.io/badge/browser_tests-13%2F13-15803D?style=for-the-badge">
-<img alt="npm run demo 12 of 12" src="https://img.shields.io/badge/npm_run_demo-12%2F12-15803D?style=for-the-badge">
+<img alt="Browser tests 16 of 16" src="https://img.shields.io/badge/browser_tests-16%2F16-15803D?style=for-the-badge">
+<img alt="npm run demo 16 of 16" src="https://img.shields.io/badge/npm_run_demo-16%2F16-15803D?style=for-the-badge">
 <br>
 <img alt="TypeScript 5.9" src="https://img.shields.io/badge/TypeScript-5.9-3178C6?style=for-the-badge&logo=typescript&logoColor=white">
 <img alt="React 19" src="https://img.shields.io/badge/React-19-149ECA?style=for-the-badge&logo=react&logoColor=white">
@@ -37,24 +37,25 @@ their phone, and the XLM moves on Stellar. No QR code, no address, and nothing m
 
 ![The SaySix landing page: the headline "Pay with six digits." beside a window that plays a payment from code to till to approval, above the log of the real testnet run](docs/media/saysix-hero.gif)
 
-| Live on Stellar testnet                                                                                                                                                                                        | Tested                                                                                              | Nothing moves without a yes                                                                                           |
-| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| The contract is [deployed on testnet](https://stellar.expert/explorer/testnet/contract/CBPDTLSPEMNOLX4776OQCC2D4YFBVX3XVNH3KQCC6XQ55T7MCMIZLLH6), and the site at <https://saysix.vercel.app> pays through it. | 26 contract tests, 25 unit tests, 13 browser tests and a 12-check script against the live contract. | The code is public on purpose. XLM only moves when the payer signs `approve` for the exact charge their phone showed. |
+| Live on Stellar testnet                                                                                                                                                                                        | Tested                                                                                               | Nothing moves without a yes                                                                                             |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| The contract is [deployed on testnet](https://stellar.expert/explorer/testnet/contract/CBPDTLSPEMNOLX4776OQCC2D4YFBVX3XVNH3KQCC6XQ55T7MCMIZLLH6), and the site at <https://saysix.vercel.app> pays through it. | 26 contract tests, 25 unit tests, 16 browser tests and a 16-check script against the live contracts. | The code is public on purpose. Money only moves when the payer signs `approve` for the exact charge their phone showed. |
 
 ## Deployment
 
-| Field        | Value                                                                                                                                                                       |
-| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Live app     | <https://saysix.vercel.app> · phone: [/pay](https://saysix.vercel.app/pay) · shop: [/till](https://saysix.vercel.app/till)                                                  |
-| Demo video   | <https://youtu.be/_LjbHpRVllU> (2 min 31 s)                                                                                                                                 |
-| Contract     | [`CBPDTLSPEMNOLX4776OQCC2D4YFBVX3XVNH3KQCC6XQ55T7MCMIZLLH6`](https://stellar.expert/explorer/testnet/contract/CBPDTLSPEMNOLX4776OQCC2D4YFBVX3XVNH3KQCC6XQ55T7MCMIZLLH6)     |
-| Network      | Stellar testnet, protocol 30                                                                                                                                                |
-| Token        | Native XLM through its Stellar Asset Contract, [`CDLZFC3S…CYSC`](https://stellar.expert/explorer/testnet/contract/CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC) |
-| Wasm hash    | `7dad88788f8e8d59f98f2cc58924d9c87bf8e6e3d1a1c542595a176f63da953e`                                                                                                          |
-| Deploy tx    | [`80282dc8…43a4`](https://stellar.expert/explorer/testnet/tx/80282dc889a4c0cafcccf3a094c45e2f418ccebc17a470f8b476ff8fc1b243a4), 16 December 2026, 16:08 UTC                 |
-| Contract SDK | Rust, soroban-sdk 30                                                                                                                                                        |
-| Admin        | None. No admin, no upgrade function, and the contract never holds money                                                                                                     |
-| Record file  | [`deployments/testnet.json`](deployments/testnet.json)                                                                                                                      |
+| Field         | Value                                                                                                                                                                                                                                                                                                                                |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Live app      | <https://saysix.vercel.app> · phone: [/pay](https://saysix.vercel.app/pay) · shop: [/till](https://saysix.vercel.app/till)                                                                                                                                                                                                           |
+| Demo video    | <https://youtu.be/_LjbHpRVllU> (2 min 31 s)                                                                                                                                                                                                                                                                                          |
+| USDC contract | [`CD6KWGMFSOPSAT4WLQBS4D7K677AYFGGJ5T4PRMIRHJZTKNXKLNTB5EZ`](https://stellar.expert/explorer/testnet/contract/CD6KWGMFSOPSAT4WLQBS4D7K677AYFGGJ5T4PRMIRHJZTKNXKLNTB5EZ), paid in Circle's testnet USDC, [`CBIELTK6…DAMA`](https://stellar.expert/explorer/testnet/contract/CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA) |
+| Contract      | [`CBPDTLSPEMNOLX4776OQCC2D4YFBVX3XVNH3KQCC6XQ55T7MCMIZLLH6`](https://stellar.expert/explorer/testnet/contract/CBPDTLSPEMNOLX4776OQCC2D4YFBVX3XVNH3KQCC6XQ55T7MCMIZLLH6)                                                                                                                                                              |
+| Network       | Stellar testnet, protocol 30                                                                                                                                                                                                                                                                                                         |
+| Token         | Native XLM through its Stellar Asset Contract, [`CDLZFC3S…CYSC`](https://stellar.expert/explorer/testnet/contract/CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC)                                                                                                                                                          |
+| Wasm hash     | `7dad88788f8e8d59f98f2cc58924d9c87bf8e6e3d1a1c542595a176f63da953e`                                                                                                                                                                                                                                                                   |
+| Deploy tx     | [`80282dc8…43a4`](https://stellar.expert/explorer/testnet/tx/80282dc889a4c0cafcccf3a094c45e2f418ccebc17a470f8b476ff8fc1b243a4), 16 December 2026, 16:08 UTC                                                                                                                                                                          |
+| Contract SDK  | Rust, soroban-sdk 30                                                                                                                                                                                                                                                                                                                 |
+| Admin         | None. No admin, no upgrade function, and the contract never holds money                                                                                                                                                                                                                                                              |
+| Record files  | [`deployments/testnet.json`](deployments/testnet.json) (XLM), [`deployments/testnet-usdc.json`](deployments/testnet-usdc.json) (USDC)                                                                                                                                                                                                |
 
 ## Demo video
 
@@ -115,16 +116,17 @@ SaySix is for a payment where the buyer already holds money on Stellar and showi
 ([NerdWallet, updated 6 March 2026](https://www.nerdwallet.com/article/small-business/credit-card-processing-fees)).
 With SaySix the shop receives exactly the amount it charged, and the buyer pays the network fee. In the
 `npm run demo` run on 18 December 2026, the till received exactly 5 XLM, and the network fee for the buyer's approval,
-the step that moved the money, was 0.0011366 XLM.
+the step that moved the money, was 0.0011366 XLM. In the USDC part of the same run, the till received exactly 2 USDC,
+and the buyer's USDC went down by exactly 2, because the network fee is paid in XLM.
 
 **Where it does not try to compete.** In Indonesia, QRIS has been free for micro merchants on payments up to
 Rp500,000 since 1 October 2026, and free for other merchants up to Rp100,000
 ([Bank Indonesia](https://www.bi.go.id/id/publikasi/ruang-media/cerita-bi/Pages/mdr-QRIS.aspx)). SaySix is not
 cheaper than that for local rupiah payments. It is for money that already lives on Stellar.
 
-**What is not proven yet.** No shop has used SaySix, and the deployed contract moves XLM, not a stablecoin. The
-contract takes any SEP-41 token, set once at deploy, so a USDC version needs a new deployment but no code change.
-That deployment has not been made.
+**What is not proven yet.** No shop has used SaySix, and both deployments are on testnet only. The contract takes any
+SEP-41 token, set once at deploy, so the USDC version is the same code deployed a second time with Circle's testnet
+USDC as its token. Real USDC would need a mainnet deployment and an audit first.
 
 ## Screenshots
 
@@ -197,17 +199,21 @@ are typed, from `CodeOutOfRange` to `InsufficientBalance`, so the app can say ex
 
 Every row is a real transaction on Stellar testnet. Anyone can open it.
 
-| Action                                        | Proof                                                                                                                                          |
-| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| Upload the contract code                      | [`cfa2105f…bb71`](https://stellar.expert/explorer/testnet/tx/cfa2105f4e8cfce8405fade6bfb94eaf5b55ec9914ef676d3e915e30b7d9bb71)                 |
-| Deploy the contract                           | [`80282dc8…43a4`](https://stellar.expert/explorer/testnet/tx/80282dc889a4c0cafcccf3a094c45e2f418ccebc17a470f8b476ff8fc1b243a4)                 |
-| Keep it live on testnet for about 180 days    | [`23bcb7e6…c419`](https://stellar.expert/explorer/testnet/tx/23bcb7e645652dc40516df58541d34a924d70f34ef2bd0abcdcd02cb1d92c419)                 |
-| `npm run demo`: the phone opens a code        | [`0db3a739…678f`](https://stellar.expert/explorer/testnet/tx/0db3a7395aa050e6f39c5ff48b1580e2c8eb9518a00a4e718f65eb781449678f)                 |
-| `npm run demo`: the till charges 5 XLM        | [`5fcc2da5…1def`](https://stellar.expert/explorer/testnet/tx/5fcc2da5d19673eda362779df41348186790007f9a1f71b939d189ef465d1def)                 |
-| `npm run demo`: the phone approves, XLM moves | [`4f5a8e54…8a92`](https://stellar.expert/explorer/testnet/tx/4f5a8e5437591c243720496e7a253ca7365f9117d35e8681c3e99badb4128a92)                 |
-| Demo video: 5 XLM paid from `/pay` to `/till` | [`5c084fe0…83e4`](https://stellar.expert/explorer/testnet/tx/5c084fe0e9ad3808735ed119fb61643fb39bcc69ad91367bd0c07d37d9fe83e4), ledger 6293742 |
+| Action                                         | Proof                                                                                                                                          |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Upload the contract code                       | [`cfa2105f…bb71`](https://stellar.expert/explorer/testnet/tx/cfa2105f4e8cfce8405fade6bfb94eaf5b55ec9914ef676d3e915e30b7d9bb71)                 |
+| Deploy the contract                            | [`80282dc8…43a4`](https://stellar.expert/explorer/testnet/tx/80282dc889a4c0cafcccf3a094c45e2f418ccebc17a470f8b476ff8fc1b243a4)                 |
+| Keep it live on testnet for about 180 days     | [`23bcb7e6…c419`](https://stellar.expert/explorer/testnet/tx/23bcb7e645652dc40516df58541d34a924d70f34ef2bd0abcdcd02cb1d92c419)                 |
+| `npm run demo`: the phone opens a code         | [`0db3a739…678f`](https://stellar.expert/explorer/testnet/tx/0db3a7395aa050e6f39c5ff48b1580e2c8eb9518a00a4e718f65eb781449678f)                 |
+| `npm run demo`: the till charges 5 XLM         | [`5fcc2da5…1def`](https://stellar.expert/explorer/testnet/tx/5fcc2da5d19673eda362779df41348186790007f9a1f71b939d189ef465d1def)                 |
+| `npm run demo`: the phone approves, XLM moves  | [`4f5a8e54…8a92`](https://stellar.expert/explorer/testnet/tx/4f5a8e5437591c243720496e7a253ca7365f9117d35e8681c3e99badb4128a92)                 |
+| USDC instance: deploy, same code               | [`33259f28…4386`](https://stellar.expert/explorer/testnet/tx/33259f28fb12b65bcc46ed09dff92e1af6b18006a0d0c145da1546038ad04386)                 |
+| `npm run demo`: the till charges 2 USDC        | [`28f12faf…ea5e`](https://stellar.expert/explorer/testnet/tx/28f12fafdbe7037650ae0fad1016a977913729d3ed41a91188a980600b5fea5e)                 |
+| `npm run demo`: the phone approves, USDC moves | [`3e263cc6…2a18`](https://stellar.expert/explorer/testnet/tx/3e263cc69bc2f6a6fb0dd2d5697e47bf862950155d222303150d3e4343ab2a18)                 |
+| Demo video: 5 XLM paid from `/pay` to `/till`  | [`5c084fe0…83e4`](https://stellar.expert/explorer/testnet/tx/5c084fe0e9ad3808735ed119fb61643fb39bcc69ad91367bd0c07d37d9fe83e4), ledger 6293742 |
 
-The deploy and demo hashes are also in [`deployments/testnet.json`](deployments/testnet.json), and the landing page's
+The deploy and demo hashes are also in [`deployments/testnet.json`](deployments/testnet.json) and
+[`deployments/testnet-usdc.json`](deployments/testnet-usdc.json), and the landing page's
 **Proof** section lists them with links.
 
 ## Architecture
@@ -276,10 +282,10 @@ The script then checks that no cheat moved any XLM beyond network fees.
 | -------------------------------- | -------------------------------------------------------------------------------- | -------------- |
 | `npm run test:contract`          | 25 contract tests and a randomized property test (needs Rust)                    | 26 of 26 pass  |
 | `npm test`                       | Client and web unit tests                                                        | 25 of 25 pass  |
-| `npm run demo`                   | The full flow and five cheats against the live testnet contract                  | 12 of 12 pass  |
+| `npm run demo`                   | The full flow and five cheats in XLM, then the same payment in USDC, on testnet  | 16 of 16 pass  |
 | `npm run verify:ttl`             | Instance and code TTL on testnet                                                 | about 180 days |
-| `npm run test:e2e`               | The landing page, `/pay` and `/till` in a browser, desktop and phone, no network | 12 of 12 pass  |
-| `SAYSIX_LIVE=1 npm run test:e2e` | Also pays 5 XLM in the browser on testnet, through the landing page              | 1 of 1 pass    |
+| `npm run test:e2e`               | The landing page, `/pay` and `/till` in a browser, desktop and phone, no network | 14 of 14 pass  |
+| `SAYSIX_LIVE=1 npm run test:e2e` | Also pays 5 XLM through the landing page and 2 USDC from `/pay` to `/till`       | 2 of 2 pass    |
 
 The browser tests need Chromium once: `npx playwright install chromium`. Add
 `E2E_BASE_URL=https://saysix.vercel.app` to run them against the live site instead of a local build; all 13 pass there.
@@ -316,11 +322,16 @@ npm run test:contract  # contract tests (needs Rust)
 
 ## Limitations
 
-- Testnet only, with test XLM that has no value. Not audited.
+- Testnet only, with test XLM and test USDC that have no value. Not audited.
 - The shop name on a charge is whatever the till typed. It is not verified, and the phone says so.
 - Anyone can send a charge to a code that is open. It only moves money if the phone approves it, but a prank charge
   cannot be prevented yet.
-- Both sides need a little XLM for network fees.
+- Both sides need a little XLM for network fees, also when paying in USDC.
+- To take or pay USDC, a classic Stellar account needs a USDC trustline. The browser wallet adds one for you, and on
+  the phone it also buys 20 test USDC on the testnet exchange with free Friendbot XLM. A wallet app needs its own
+  trustline; the till checks for it before charging.
+- A code opened in USDC can only be charged in USDC, and the same for XLM, because they are two separate contracts.
+  The till says so if the currencies do not match.
 - The browser wallet the site makes is a testnet key stored in that browser's local storage. It is for trying the
   demo, not for real funds. You can use a wallet app instead through Stellar Wallets Kit, which is still a beta
   (3.0.0-beta.1).
@@ -332,13 +343,13 @@ npm run test:contract  # contract tests (needs Rust)
 Done during the hackathon:
 
 - The contract with open, charge, approve, reject and cancel, deployed on testnet with no admin.
+- A second deployment of the same code for Circle's testnet USDC, with a USDC or XLM choice on `/pay` and `/till`.
 - One TypeScript client shared by the site and the demo script.
 - The landing page with a live payment, three live cheats and a proof list, plus `/pay` and `/till` for two devices.
 - `npm run demo`, contract, unit and browser tests, and the demo video.
 
 Next:
 
-- Deploy a second instance for testnet USDC, so shops can be paid in dollars rather than XLM.
 - Show a verified shop name, so the phone can tell a real shop from a typed label.
 - Let a payer limit who can charge their code, to stop prank charges.
 - Sponsor network fees, so a buyer needs no XLM beyond the amount they pay.
