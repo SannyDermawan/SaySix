@@ -91,6 +91,34 @@ SaySix brings that habit to Stellar with one Soroban contract and no server.
 | A charge could be approved much later         | After 60 seconds of ledger time, `approve` is refused with `ApprovalExpired`                                   |
 | Money could get stuck in a contract           | The contract moves XLM straight from payer to shop and never holds any. The tests check its balance stays zero |
 
+## Who it is for
+
+SaySix is for a payment where the buyer already holds money on Stellar and showing a QR code is awkward:
+
+- **A counter or market stall** with no screen facing the buyer. The buyer reads out six digits and the shop types
+  them.
+- **An order by phone or a courier at the door.** Six digits can be said out loud. A QR code or a 56-character
+  address cannot.
+- **People who keep dollars on Stellar.** MoneyGram's app holds a USDC balance on Stellar in Colombia and
+  El Salvador, with cash-out at MoneyGram's retail locations
+  ([Stellar press release](https://stellar.org/press/moneygram-and-stellar-extend-partnership-to-scale-real-world-stablecoin-utility-globally)).
+  SaySix is a way to spend a balance like that at a shop without cashing it out first.
+
+**Cost.** Card payments typically cost a business 1.5% to 3.5% of each sale
+([NerdWallet, updated 6 March 2026](https://www.nerdwallet.com/article/small-business/credit-card-processing-fees)).
+With SaySix the shop receives exactly the amount it charged, and the buyer pays the network fee. In the
+`npm run demo` run on 18 December 2026, the till received exactly 5 XLM, and the network fee for the buyer's approval,
+the step that moved the money, was 0.0011366 XLM.
+
+**Where it does not try to compete.** In Indonesia, QRIS has been free for micro merchants on payments up to
+Rp500,000 since 1 October 2026, and free for other merchants up to Rp100,000
+([Bank Indonesia](https://www.bi.go.id/id/publikasi/ruang-media/cerita-bi/Pages/mdr-QRIS.aspx)). SaySix is not
+cheaper than that for local rupiah payments. It is for money that already lives on Stellar.
+
+**What is not proven yet.** No shop has used SaySix, and the deployed contract moves XLM, not a stablecoin. The
+contract takes any SEP-41 token, set once at deploy, so a USDC version needs a new deployment but no code change.
+That deployment has not been made.
+
 ## Screenshots
 
 | Landing page                                                                        | Live demo on testnet                                                                                                              |
@@ -303,6 +331,7 @@ Done during the hackathon:
 
 Next:
 
+- Deploy a second instance for testnet USDC, so shops can be paid in dollars rather than XLM.
 - Show a verified shop name, so the phone can tell a real shop from a typed label.
 - Let a payer limit who can charge their code, to stop prank charges.
 - Sponsor network fees, so a buyer needs no XLM beyond the amount they pay.
