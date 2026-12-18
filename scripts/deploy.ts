@@ -1,6 +1,7 @@
 /**
  * npm run deploy:testnet            (moves native XLM)
  * npm run deploy:testnet -- --usdc  (moves Circle's testnet USDC)
+ * npm run deploy:testnet -- --passkey  (uploads the passkey wallet code only)
  *
  * Builds the contract with stellar-cli, then uploads, deploys and extends the
  * TTL of the instance and code with the JS SDK, and writes
@@ -11,6 +12,10 @@
  * ~/.config/saysix/testnet-deployer (created and funded by Friendbot on first
  * run). It is never printed. The contract has no admin, so the key controls
  * nothing after deploy; anyone can extend the TTL later.
+ *
+ * --passkey uploads contracts/passkey-account and extends its code TTL, and
+ * writes deployments/testnet-passkey.json. It deploys no instance: each buyer's
+ * browser deploys its own wallet from this code, with its own passkey's key.
  */
 import { execFileSync } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
@@ -33,7 +38,11 @@ import {
 import { TESTNET, USDC_TESTNET, addr, fundWithFriendbot } from "@saysix/client";
 
 const root = path.resolve(import.meta.dirname, "..");
-const wasmPath = path.join(root, "target/wasm32v1-none/release/saysix.wasm");
+const passkey = process.argv.includes("--passkey");
+const wasmPath = path.join(
+  root,
+  `target/wasm32v1-none/release/${passkey ? "passkey_account" : "saysix"}.wasm`,
+);
 const usdc = process.argv.includes("--usdc");
 const tokenId = usdc ? USDC_TESTNET.tokenId : TESTNET.tokenId;
 const deploymentPath = path.join(root, usdc ? "deployments/testnet-usdc.json" : "deployments/testnet.json");
@@ -87,7 +96,10 @@ async function maxEntryTtl(): Promise<number> {
 
 async function main() {
   console.log("Building contract");
-  execFileSync("stellar", ["contract", "build", "--package", "saysix"], { cwd: root, stdio: "inherit" });
+  execFileSync("stellar", ["contract", "build", "--package", passkey ? "passkey-account" : "saysix"], {
+    cwd: root,
+    stdio: "inherit",
+  });
   const wasm = fs.readFileSync(wasmPath);
   const wasmHash = createHash("sha256").update(wasm).digest();
 
@@ -96,6 +108,30 @@ async function main() {
   console.log("Uploading wasm");
   const upload = await submit(kp, (b) => b.addOperation(Operation.uploadContractWasm({ wasm })));
   console.log(`  ${upload.hash}`);
+
+  if (passkey) {
+    const extendTo = (await maxEntryTtl()) - 1;
+    console.log(`Extending code TTL to ${extendTo} ledgers`);
+    const codeKey = xdr.LedgerKey.contractCode(new xdr.LedgerKeyContractCode({ hash: wasmHash }));
+    const extended = await submit(kp, (b) =>
+      b
+        .setSorobanData(new SorobanDataBuilder().setReadOnly([codeKey]).build())
+        .addOperation(Operation.extendFootprintTtl({ extendTo })),
+    );
+    console.log(`  ${extended.hash}`);
+    const file = path.join(root, "deployments/testnet-passkey.json");
+    const record = {
+      network: "testnet",
+      wasmHash: wasmHash.toString("hex"),
+      uploadTx: upload.hash,
+      extendTx: extended.hash,
+      uploadedAt: new Date().toISOString(),
+      demoTxs: [] as { label: string; hash: string }[],
+    };
+    fs.writeFileSync(file, JSON.stringify(record, null, 2) + "\n");
+    console.log(`Wrote ${path.relative(root, file)}`);
+    return;
+  }
 
   console.log("Deploying with token", tokenId);
   const created = await submit(kp, (b) =>

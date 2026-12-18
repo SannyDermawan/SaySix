@@ -1,0 +1,21 @@
+{
+  "network": "testnet",
+  "wasmHash": "786a807bc1416a1138fb01682871952bc989152a81940f9de08be6d7119a0651",
+  "uploadTx": "da9945b499b8edc7e54e6035a5b14b836b7c8421a168bfaa83cd7cb983ccc87b",
+  "extendTx": "a1e4f8acd66467fe5b90cdf66c1cba9f002fe806ae95639cf18dc4ab0d81ea45",
+  "uploadedAt": "2026-12-18T03:04:11.141Z",
+  "demoTxs": [
+    {
+      "label": "Deploy a passkey wallet",
+      "hash": "a26c9ad96cc70f41e874615e8a9a9a08776a87d0ca639ab79dcb48a9c99e5c18"
+    },
+    {
+      "label": "Passkey wallet opens a code",
+      "hash": "9262d7006638d21d4dfd4656dca40e897d28f6af319d320be46cdee111833dc8"
+    },
+    {
+      "label": "Passkey approves, USDC moves",
+      "hash": "f7cf45221c7188de7b7bb4a93ac3bd16453ba3d22d6033e6571739a1fd42488b"
+    }
+  ]
+}
