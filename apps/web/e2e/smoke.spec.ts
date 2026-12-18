@@ -88,3 +88,11 @@ test("till and phone default to USDC and can switch to XLM", async ({ page }) =>
   await pay.getByRole("radio", { name: /XLM/ }).click();
   await expect(pay.getByRole("radio", { name: /XLM/ })).toHaveAttribute("aria-checked", "true");
 });
+
+test("phone page offers a passkey and says what it will ask for", async ({ page }) => {
+  await page.goto("/pay");
+  await page.getByRole("button", { name: "Pay with a passkey" }).click();
+  await expect(page.getByText(/fingerprint, face or screen lock/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Pay with a passkey" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Show my code" })).toBeEnabled();
+});

@@ -3,17 +3,25 @@ import { formatAmount } from "@saysix/client";
 import { getClient, shortAddress, type Currency } from "../lib/client.ts";
 import type { Wallet } from "../lib/wallets.ts";
 
+const WALLET_LABEL: Record<Wallet["kind"], string> = {
+  browser: "Testnet wallet, made in this browser",
+  extension: "Wallet app",
+  passkey: "Passkey wallet",
+};
+
 /** Which wallet this screen signs with, and its testnet balance. */
 export function WalletBar({
   wallet,
   currency = "XLM",
   onReset,
   onConnect,
+  onPasskey,
 }: {
   wallet: Wallet | null;
   currency?: Currency;
   onReset?: () => void;
   onConnect?: () => void;
+  onPasskey?: () => void;
 }) {
   const [balance, setBalance] = useState<bigint | null>(null);
   useEffect(() => {
@@ -38,8 +46,7 @@ export function WalletBar({
       {wallet ? (
         <>
           <span>
-            {wallet.kind === "browser" ? "Testnet wallet, made in this browser" : "Wallet app"} ·{" "}
-            <span className="font-mono">{shortAddress(wallet.address)}</span>
+            {WALLET_LABEL[wallet.kind]} · <span className="font-mono">{shortAddress(wallet.address)}</span>
             {balance !== null && (
               <>
                 {" "}
@@ -47,7 +54,7 @@ export function WalletBar({
               </>
             )}
           </span>
-          {wallet.kind === "browser" && onReset && (
+          {wallet.kind !== "extension" && onReset && (
             <button
               type="button"
               onClick={onReset}
@@ -59,6 +66,15 @@ export function WalletBar({
         </>
       ) : (
         <span>A free testnet wallet is made in this browser when you start.</span>
+      )}
+      {onPasskey && !wallet && (
+        <button
+          type="button"
+          onClick={onPasskey}
+          className="underline decoration-line-strong underline-offset-2 hover:text-text"
+        >
+          Pay with a passkey
+        </button>
       )}
       {onConnect && !wallet && (
         <button

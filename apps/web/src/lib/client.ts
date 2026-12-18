@@ -17,6 +17,11 @@ export function getClient(currency: Currency = "XLM"): SaySixClient {
   return clients[currency];
 }
 
+/** The network settings (contract, token) for one currency. */
+export function getConfig(currency: Currency): NetworkConfig {
+  return CONFIGS[currency];
+}
+
 /** The other currency, for "this code was opened in XLM" messages. */
 export function otherCurrency(currency: Currency): Currency {
   return currency === "USDC" ? "XLM" : "USDC";

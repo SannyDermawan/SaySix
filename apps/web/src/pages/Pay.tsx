@@ -7,15 +7,29 @@ import { WalletBar } from "../components/WalletBar.tsx";
 import { BarTag, Window } from "../components/Window.tsx";
 import { usePayFlow } from "../flows/usePayFlow.ts";
 import { isDeployed, type Currency } from "../lib/client.ts";
-import { browserWallet, extensionWallet, resetBrowserWallet, type Wallet } from "../lib/wallets.ts";
+import {
+  browserWallet,
+  extensionWallet,
+  passkeyWallet,
+  resetBrowserWallet,
+  resetPasskeyWallet,
+  type Wallet,
+} from "../lib/wallets.ts";
+
+type WalletChoice = "browser" | "app" | "passkey";
 
 /** /pay: the customer's phone. Mobile first. */
 export function PayPage() {
-  const [useApp, setUseApp] = useState(false);
+  const [choice, setChoice] = useState<WalletChoice>("browser");
   const [currency, setCurrency] = useState<Currency>("USDC");
   const getWallet = useCallback(
-    (): Promise<Wallet> => (useApp ? extensionWallet() : browserWallet("pay", currency)),
-    [useApp, currency],
+    (): Promise<Wallet> =>
+      choice === "app"
+        ? extensionWallet()
+        : choice === "passkey"
+          ? passkeyWallet(currency)
+          : browserWallet("pay", currency),
+    [choice, currency],
   );
   const flow = usePayFlow("pay", getWallet, currency);
 
@@ -64,16 +78,24 @@ export function PayPage() {
           onReset={
             flow.view.step === "start" || flow.view.step === "ended"
               ? () => {
-                  resetBrowserWallet("pay");
+                  if (flow.wallet?.kind === "passkey") resetPasskeyWallet();
+                  else resetBrowserWallet("pay");
                   window.location.reload();
                 }
               : undefined
           }
-          onConnect={useApp ? undefined : () => setUseApp(true)}
+          onConnect={choice === "app" ? undefined : () => setChoice("app")}
+          onPasskey={choice === "passkey" ? undefined : () => setChoice("passkey")}
         />
-        {useApp && !flow.wallet && (
+        {choice === "app" && !flow.wallet && (
           <p className="mt-1 text-micro text-faint">
             Your wallet app will open when you press Show my code. It must be set to testnet.
+          </p>
+        )}
+        {choice === "passkey" && !flow.wallet && (
+          <p className="mt-1 text-micro text-faint">
+            Your device will ask for your fingerprint, face or screen lock when you press Show my code. The
+            first time, it makes a passkey and a wallet contract on testnet.
           </p>
         )}
       </div>
