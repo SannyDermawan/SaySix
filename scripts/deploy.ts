@@ -1,9 +1,11 @@
 /**
- * npm run deploy:testnet
+ * npm run deploy:testnet            (moves native XLM)
+ * npm run deploy:testnet -- --usdc  (moves Circle's testnet USDC)
  *
  * Builds the contract with stellar-cli, then uploads, deploys and extends the
  * TTL of the instance and code with the JS SDK, and writes
- * deployments/testnet.json. Testnet only.
+ * deployments/testnet.json (or testnet-usdc.json). Testnet only. The two
+ * deployments run the same code; only the token set in the constructor differs.
  *
  * The deployer is a testnet-only key kept outside the repo at
  * ~/.config/saysix/testnet-deployer (created and funded by Friendbot on first
@@ -28,11 +30,13 @@ import {
   xdr,
   type Transaction,
 } from "@stellar/stellar-sdk";
-import { TESTNET, addr, fundWithFriendbot } from "@saysix/client";
+import { TESTNET, USDC_TESTNET, addr, fundWithFriendbot } from "@saysix/client";
 
 const root = path.resolve(import.meta.dirname, "..");
 const wasmPath = path.join(root, "target/wasm32v1-none/release/saysix.wasm");
-const deploymentPath = path.join(root, "deployments/testnet.json");
+const usdc = process.argv.includes("--usdc");
+const tokenId = usdc ? USDC_TESTNET.tokenId : TESTNET.tokenId;
+const deploymentPath = path.join(root, usdc ? "deployments/testnet-usdc.json" : "deployments/testnet.json");
 const keyPath = path.join(os.homedir(), ".config/saysix/testnet-deployer");
 const server = new rpc.Server(TESTNET.rpcUrl);
 
@@ -93,14 +97,14 @@ async function main() {
   const upload = await submit(kp, (b) => b.addOperation(Operation.uploadContractWasm({ wasm })));
   console.log(`  ${upload.hash}`);
 
-  console.log("Deploying with token", TESTNET.tokenId);
+  console.log("Deploying with token", tokenId);
   const created = await submit(kp, (b) =>
     b.addOperation(
       Operation.createCustomContract({
         address: new Address(kp.publicKey()),
         wasmHash,
         salt: randomBytes(32),
-        constructorArgs: [addr(TESTNET.tokenId)],
+        constructorArgs: [addr(tokenId)],
       }),
     ),
   );
@@ -122,7 +126,7 @@ async function main() {
     network: "testnet",
     contractId,
     wasmHash: wasmHash.toString("hex"),
-    token: TESTNET.tokenId,
+    token: tokenId,
     uploadTx: upload.hash,
     deployTx: created.hash,
     extendTx: extended.hash,
@@ -130,7 +134,7 @@ async function main() {
     demoTxs: [] as { label: string; hash: string }[],
   };
   fs.writeFileSync(deploymentPath, JSON.stringify(deployment, null, 2) + "\n");
-  console.log("Wrote deployments/testnet.json. Check the TTL with: npm run verify:ttl");
+  console.log(`Wrote ${path.relative(root, deploymentPath)}. Check the TTL with: npm run verify:ttl`);
 }
 
 main().catch((e: unknown) => {

@@ -1,0 +1,24 @@
+{
+  "network": "testnet",
+  "contractId": "CD6KWGMFSOPSAT4WLQBS4D7K677AYFGGJ5T4PRMIRHJZTKNXKLNTB5EZ",
+  "wasmHash": "7dad88788f8e8d59f98f2cc58924d9c87bf8e6e3d1a1c542595a176f63da953e",
+  "token": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+  "uploadTx": "ef43c7ba58cdae72881214e01a12baeb07b6a7b00ebb2d1d0ca84c926f185da4",
+  "deployTx": "33259f28fb12b65bcc46ed09dff92e1af6b18006a0d0c145da1546038ad04386",
+  "extendTx": "df52c1bbafd8ba3b0cc1916b64453ed5425911ad2c21346fc6443baa9b42a38f",
+  "deployedAt": "2026-12-18T02:43:45.405Z",
+  "demoTxs": [
+    {
+      "label": "Phone opens a code",
+      "hash": "3b19a525d6d4d22d38852cb0b61227c82d9f1178dc9a782ad83656c7405e69a7"
+    },
+    {
+      "label": "Till charges 2 USDC",
+      "hash": "28f12fafdbe7037650ae0fad1016a977913729d3ed41a91188a980600b5fea5e"
+    },
+    {
+      "label": "Phone approves, USDC moves",
+      "hash": "3e263cc69bc2f6a6fb0dd2d5697e47bf862950155d222303150d3e4343ab2a18"
+    }
+  ]
+}
