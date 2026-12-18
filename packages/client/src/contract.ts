@@ -4,6 +4,7 @@ import {
   BASE_FEE,
   Contract,
   Keypair,
+  Operation,
   TransactionBuilder,
   nativeToScVal,
   rpc,
@@ -20,6 +21,17 @@ import { cleanLabel } from "./label.ts";
 export interface Signer {
   address: string;
   signTransaction(txXdr: string, networkPassphrase: string): Promise<string>;
+  /**
+   * For a contract account (such as a passkey wallet): the G account that is
+   * the transaction's source and pays its fee. `signTransaction` signs for it.
+   */
+  source?: string;
+  /** For a contract account: signs the Soroban authorization entry for `address`. */
+  signAuthEntry?(
+    entry: xdr.SorobanAuthorizationEntry,
+    validUntilLedger: number,
+    networkPassphrase: string,
+  ): Promise<xdr.SorobanAuthorizationEntry>;
 }
 
 export function keypairSigner(keypair: Keypair): Signer {
@@ -289,10 +301,29 @@ export class SaySixClient {
     onStatus?.("preparing");
     let prepared;
     try {
-      const account = await this.server.getAccount(signer.address);
-      const tx = this.build(account, this.contract.call(method, ...args));
-      const sim = await this.server.simulateTransaction(tx);
+      const source = signer.source ?? signer.address;
+      let tx = this.build(await this.server.getAccount(source), this.contract.call(method, ...args));
+      let sim = await this.server.simulateTransaction(tx);
       if (rpc.Api.isSimulationError(sim)) throw toSaySixError(sim.error);
+      if (signer.signAuthEntry) {
+        // A contract account signs its own authorization entries; the source
+        // account then signs the envelope. Simulating again with the signed
+        // entries makes the host run the wallet's __check_auth, so the fee
+        // covers it.
+        onStatus?.("waiting-signature");
+        const validUntil = sim.latestLedger + 60;
+        const auth: xdr.SorobanAuthorizationEntry[] = [];
+        for (const entry of sim.result?.auth ?? []) {
+          const mine = credentialAddress(entry) === signer.address;
+          auth.push(
+            mine ? await signer.signAuthEntry(entry, validUntil, this.config.networkPassphrase) : entry,
+          );
+        }
+        const func = (tx.operations[0] as Operation.InvokeHostFunction).func;
+        tx = this.build(await this.server.getAccount(source), Operation.invokeHostFunction({ func, auth }));
+        sim = await this.server.simulateTransaction(tx);
+        if (rpc.Api.isSimulationError(sim)) throw toSaySixError(sim.error);
+      }
       prepared = rpc.assembleTransaction(tx, sim).build();
     } catch (e) {
       throw toSaySixError(e);
@@ -396,6 +427,16 @@ export function errorFromDiagnostics(events: xdr.DiagnosticEvent[]): number | nu
     }
   }
   return null;
+}
+
+/** The address an authorization entry asks to sign, or null for source-account credentials. */
+function credentialAddress(entry: xdr.SorobanAuthorizationEntry): string | null {
+  const c = entry.credentials as unknown as {
+    address?: { address: xdr.ScAddress };
+    addressV2?: { address: xdr.ScAddress };
+  };
+  const creds = c.address ?? c.addressV2;
+  return creds ? Address.fromScAddress(creds.address).toString() : null;
 }
 
 function assertCode(code: number) {

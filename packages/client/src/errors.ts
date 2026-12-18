@@ -27,6 +27,8 @@ export type ErrorKind =
   | "NoTrustline"
   | "AccountMissing"
   | "SignatureDeclined"
+  | "PasskeyUnsupported"
+  | "PasskeyFailed"
   | "TxFailed"
   | "TxTimeout"
   | "Unknown";
@@ -54,6 +56,8 @@ export const MESSAGES: Record<ErrorKind, string> = {
   NoTrustline: "This wallet cannot hold testnet USDC yet. Add a USDC trustline first.",
   AccountMissing: "This wallet does not exist on testnet yet.",
   SignatureDeclined: "The signature was declined. Nothing was sent.",
+  PasskeyUnsupported: "This browser cannot make a passkey. Use the test wallet or a wallet app instead.",
+  PasskeyFailed: "The passkey answer could not be read. Nothing was sent.",
   TxFailed: "The network rejected the transaction. Nothing moved.",
   TxTimeout: "The network did not confirm in time. Check the link before trying again.",
   Unknown: "Something went wrong. Nothing was paid.",

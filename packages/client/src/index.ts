@@ -38,3 +38,20 @@ export {
   type StoredWallet,
 } from "./wallet.ts";
 export { parseTillParams, type TillPrefill } from "./params.ts";
+export {
+  PASSKEY_WASM_HASH,
+  base64url,
+  fromBase64url,
+  derToCompact,
+  publicKeyFromSpki,
+  passkeySignatureScVal,
+  walletSalt,
+  createPasskey,
+  signWithPasskey,
+  passkeySigner,
+  deployPasskeyWallet,
+  fundPasskeyWallet,
+  type PasskeyAssertion,
+  type PasskeyRecord,
+  type PasskeySign,
+} from "./passkey.ts";
