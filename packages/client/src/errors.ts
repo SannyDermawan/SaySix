@@ -23,6 +23,8 @@ export type ErrorKind =
   | ContractErrorName
   | "Network"
   | "NotDeployed"
+  | "WrongCurrency"
+  | "NoTrustline"
   | "AccountMissing"
   | "SignatureDeclined"
   | "TxFailed"
@@ -45,9 +47,11 @@ export const MESSAGES: Record<ErrorKind, string> = {
   ChargeMismatch: "This is not the charge you saw. Nothing was paid.",
   AlreadyPaid: "This charge is already paid. It cannot be paid twice.",
   SessionClosed: "This code was cancelled.",
-  InsufficientBalance: "Not enough XLM in this wallet to pay.",
+  InsufficientBalance: "Not enough in this wallet to pay.",
   Network: "Could not reach the Stellar testnet. Try again in a moment.",
   NotDeployed: "The contract is not deployed yet.",
+  WrongCurrency: "That code was opened for the other currency. Switch the till, or ask for a new code.",
+  NoTrustline: "This wallet cannot hold testnet USDC yet. Add a USDC trustline first.",
   AccountMissing: "This wallet does not exist on testnet yet.",
   SignatureDeclined: "The signature was declined. Nothing was sent.",
   TxFailed: "The network rejected the transaction. Nothing moved.",
