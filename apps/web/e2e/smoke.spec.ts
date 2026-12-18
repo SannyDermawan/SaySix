@@ -45,7 +45,7 @@ test("till takes six digits and an amount before it will charge", async ({ page 
   await page.goto("/till");
   const charge = page.getByRole("button", { name: /^Charge/ });
   const pad = page.getByRole("group", { name: "Number pad" });
-  const amount = page.getByLabel("Amount (XLM)");
+  const amount = page.getByLabel("Amount (USDC)");
 
   await amount.fill("");
   await expect(charge).toBeDisabled();
@@ -62,7 +62,7 @@ test("till takes six digits and an amount before it will charge", async ({ page 
 
   await amount.fill("5");
   await expect(charge).toBeEnabled();
-  await expect(charge).toHaveText("Charge 5 XLM");
+  await expect(charge).toHaveText("Charge 5 USDC");
 
   await pad.getByRole("button", { name: "Delete digit" }).click();
   await expect(page.getByRole("group", { name: "Code typed: 5 of 6 digits" })).toBeAttached();
@@ -71,6 +71,20 @@ test("till takes six digits and an amount before it will charge", async ({ page 
 
 test("till fills the sale from a link and says which values it ignored", async ({ page }) => {
   await page.goto("/till?amount=2.5&label=Corner%20Cafe&ref=abc");
-  await expect(page.getByLabel("Amount (XLM)")).toHaveValue("2.5");
+  await expect(page.getByLabel("Amount (USDC)")).toHaveValue("2.5");
   await expect(page.getByRole("status")).toContainText("Ignored a link value that was not valid: ref");
+});
+
+test("till and phone default to USDC and can switch to XLM", async ({ page }) => {
+  await page.goto("/till");
+  const picker = page.getByRole("radiogroup", { name: "Charge in" });
+  await expect(picker.getByRole("radio", { name: /USDC/ })).toHaveAttribute("aria-checked", "true");
+  await picker.getByRole("radio", { name: /XLM/ }).click();
+  await expect(page.getByLabel("Amount (XLM)")).toBeVisible();
+
+  await page.goto("/pay");
+  const pay = page.getByRole("radiogroup", { name: "Pay in" });
+  await expect(pay.getByRole("radio", { name: /USDC/ })).toHaveAttribute("aria-checked", "true");
+  await pay.getByRole("radio", { name: /XLM/ }).click();
+  await expect(pay.getByRole("radio", { name: /XLM/ })).toHaveAttribute("aria-checked", "true");
 });

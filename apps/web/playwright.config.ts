@@ -25,7 +25,7 @@ export default defineConfig({
   },
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } } },
-    { name: "phone", use: { ...devices["Pixel 7"] }, testIgnore: /live\.spec/ },
+    { name: "phone", use: { ...devices["Pixel 7"] }, testIgnore: /live(-usdc)?\.spec/ },
   ],
   webServer: remoteBaseURL
     ? undefined

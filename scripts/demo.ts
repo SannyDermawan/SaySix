@@ -7,8 +7,13 @@
  *
  * Needs only Node 22.12+ and internet. No Rust, wallet, .env or real money.
  * Pass --quick to skip the 60 second wait for the expiry check.
- * Pass --record to save the payment's transaction hashes to
- * deployments/testnet.json when every check passes (used by maintainers).
+ * Pass --record to save the payments' transaction hashes to
+ * deployments/testnet.json and deployments/testnet-usdc.json when every check
+ * passes (used by maintainers).
+ *
+ * Part 4 repeats the payment in testnet USDC on the second deployment: the phone
+ * buys test USDC on the testnet exchange with its free XLM, and both sides add a
+ * USDC trustline first.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -17,11 +22,13 @@ import {
   SaySixClient,
   SaySixError,
   TESTNET,
+  USDC_TESTNET,
   createTestnetAccount,
   formatAmount,
   formatCode,
   keypairSigner,
   matchMark,
+  prepareTestnetUsdc,
   randomCode,
   txUrl,
   type ErrorKind,
@@ -30,6 +37,7 @@ import {
 const quick = process.argv.includes("--quick");
 const record = process.argv.includes("--record");
 const recorded: { label: string; hash: string }[] = [];
+const recordedUsdc: { label: string; hash: string }[] = [];
 const color = process.stdout.isTTY && !process.env.NO_COLOR;
 const paint = (code: string, text: string) => (color ? `\x1b[${code}m${text}\x1b[0m` : text);
 const bold = (t: string) => paint("1", t);
@@ -169,6 +177,42 @@ async function main() {
     `fees ${formatAmount(opened2.fee)} + ${formatAmount(charged2.fee)} XLM`,
   );
 
+  console.log(bold("\n4. The same payment in testnet USDC"));
+  const usdc = new SaySixClient(USDC_TESTNET);
+  console.log(`  Contract ${USDC_TESTNET.contractId}`);
+  await Promise.all([prepareTestnetUsdc(payerKey, { buy: "10" }), prepareTestnetUsdc(merchantKey)]);
+  const payerUsdc = await usdc.balance(payer.address);
+  check(
+    "Phone bought test USDC on the testnet exchange",
+    payerUsdc >= 10n * 10_000_000n,
+    `${formatAmount(payerUsdc)} USDC`,
+  );
+  const usdcAmount = 2n * 10_000_000n;
+  const code3 = randomCode();
+  const opened3 = await usdc.openCode(payer, code3);
+  link("open", opened3.hash);
+  recordedUsdc.push({ label: "Phone opens a code", hash: opened3.hash });
+  const charged3 = await usdc.charge(merchant, { code: code3, amount: usdcAmount, label, reference: 43n });
+  link("charge", charged3.hash);
+  recordedUsdc.push({ label: "Till charges 2 USDC", hash: charged3.hash });
+  const merchantUsdcBefore = await usdc.balance(merchant.address);
+  const approved3 = await usdc.approve(payer, code3, charged3.value);
+  link("approve", approved3.hash);
+  recordedUsdc.push({ label: "Phone approves, USDC moves", hash: approved3.hash });
+  const merchantUsdcAfter = await usdc.balance(merchant.address);
+  const payerUsdcAfter = await usdc.balance(payer.address);
+  check(
+    `Till received exactly ${formatAmount(usdcAmount)} USDC`,
+    merchantUsdcAfter - merchantUsdcBefore === usdcAmount,
+    `${formatAmount(merchantUsdcBefore)} → ${formatAmount(merchantUsdcAfter)}`,
+  );
+  check(
+    "Phone's USDC went down by the amount only; the fee was paid in XLM",
+    payerUsdc - payerUsdcAfter === usdcAmount,
+    `fee ${formatAmount(approved3.fee)} XLM`,
+  );
+  check("USDC session shows Paid", (await usdc.readSession(code3))?.state === "Paid");
+
   const failed = results.filter((r) => !r.pass);
   console.log(
     "\n" +
@@ -176,13 +220,17 @@ async function main() {
         ? green(bold(`All ${results.length} checks passed.`))
         : red(bold(`${failed.length} of ${results.length} checks failed.`))),
   );
-  console.log(yellow("Testnet only. Test XLM has no value.\n"));
+  console.log(yellow("Testnet only. Test XLM and test USDC have no value.\n"));
   if (record && failed.length === 0) {
     const file = path.resolve(import.meta.dirname, "../deployments/testnet.json");
     const deployment = JSON.parse(fs.readFileSync(file, "utf8")) as Record<string, unknown>;
     deployment.demoTxs = recorded;
     fs.writeFileSync(file, JSON.stringify(deployment, null, 2) + "\n");
-    console.log(dim("Saved the payment's transactions to deployments/testnet.json"));
+    const usdcFile = path.resolve(import.meta.dirname, "../deployments/testnet-usdc.json");
+    const usdcDeployment = JSON.parse(fs.readFileSync(usdcFile, "utf8")) as Record<string, unknown>;
+    usdcDeployment.demoTxs = recordedUsdc;
+    fs.writeFileSync(usdcFile, JSON.stringify(usdcDeployment, null, 2) + "\n");
+    console.log(dim("Saved the payments' transactions to deployments/testnet.json and testnet-usdc.json"));
   }
   process.exit(failed.length === 0 ? 0 : 1);
 }
