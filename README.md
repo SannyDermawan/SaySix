@@ -12,7 +12,7 @@ The buyer can also pay with a passkey: a fingerprint, face or screen lock, with 
 
 <p>
 <a href="https://saysix.vercel.app"><strong>Live app</strong></a>&nbsp;|&nbsp;
-<a href="https://youtu.be/_LjbHpRVllU"><strong>Demo video</strong></a>&nbsp;|&nbsp;
+<a href="https://youtu.be/HbTuW6fHuzE"><strong>Demo video</strong></a>&nbsp;|&nbsp;
 <a href="https://stellar.expert/explorer/testnet/contract/CBPDTLSPEMNOLX4776OQCC2D4YFBVX3XVNH3KQCC6XQ55T7MCMIZLLH6"><strong>Contract on stellar.expert</strong></a>&nbsp;|&nbsp;
 <a href="#on-chain-proof"><strong>On-chain proof</strong></a>&nbsp;|&nbsp;
 <a href="contracts/saysix/src/lib.rs"><strong>Contract source</strong></a>&nbsp;|&nbsp;
@@ -47,7 +47,7 @@ The buyer can also pay with a passkey: a fingerprint, face or screen lock, with 
 | Field               | Value                                                                                                                                                                                                                                                                                                                                |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Live app            | <https://saysix.vercel.app> · phone: [/pay](https://saysix.vercel.app/pay) · shop: [/till](https://saysix.vercel.app/till)                                                                                                                                                                                                           |
-| Demo video          | <https://youtu.be/_LjbHpRVllU> (2 min 31 s)                                                                                                                                                                                                                                                                                          |
+| Demo video          | <https://youtu.be/HbTuW6fHuzE> (2 min 56 s)                                                                                                                                                                                                                                                                                          |
 | USDC contract       | [`CD6KWGMFSOPSAT4WLQBS4D7K677AYFGGJ5T4PRMIRHJZTKNXKLNTB5EZ`](https://stellar.expert/explorer/testnet/contract/CD6KWGMFSOPSAT4WLQBS4D7K677AYFGGJ5T4PRMIRHJZTKNXKLNTB5EZ), paid in Circle's testnet USDC, [`CBIELTK6…DAMA`](https://stellar.expert/explorer/testnet/contract/CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA) |
 | Contract            | [`CBPDTLSPEMNOLX4776OQCC2D4YFBVX3XVNH3KQCC6XQ55T7MCMIZLLH6`](https://stellar.expert/explorer/testnet/contract/CBPDTLSPEMNOLX4776OQCC2D4YFBVX3XVNH3KQCC6XQ55T7MCMIZLLH6)                                                                                                                                                              |
 | Network             | Stellar testnet, protocol 30                                                                                                                                                                                                                                                                                                         |
@@ -61,12 +61,15 @@ The buyer can also pay with a passkey: a fingerprint, face or screen lock, with 
 
 ## Demo video
 
-<a href="https://youtu.be/_LjbHpRVllU"><img src="docs/media/video-thumbnail.jpg" alt="Demo video thumbnail: six digit tiles and the line 'This payment took six digits.'" width="100%"></a>
+<a href="https://youtu.be/HbTuW6fHuzE"><img src="docs/media/video-thumbnail.jpg" alt="Demo video thumbnail: six digit tiles and the line 'This payment took six digits.'" width="100%"></a>
 
 After a short animated opening, the video shows a real 5 XLM payment on testnet from the phone page to the till page,
-that payment on stellar.expert, three cheats the contract refuses, and `npm run demo` in a terminal. The parts where we
-waited for a timer are shortened and marked on screen. The payment in the video is
-[`5c084fe0…83e4`](https://stellar.expert/explorer/testnet/tx/5c084fe0e9ad3808735ed119fb61643fb39bcc69ad91367bd0c07d37d9fe83e4).
+that payment on stellar.expert, three cheats the contract refuses, a 2 USDC payment approved with a passkey, and
+`npm run demo` in a terminal. In the passkey part, Chrome's test authenticator stands in for the fingerprint, and the
+video says so. The parts where we waited for a timer are shortened and marked on screen. The XLM payment in the video is
+[`5c084fe0…83e4`](https://stellar.expert/explorer/testnet/tx/5c084fe0e9ad3808735ed119fb61643fb39bcc69ad91367bd0c07d37d9fe83e4),
+and the passkey payment is
+[`ed064638…eba3f`](https://stellar.expert/explorer/testnet/tx/ed06463862b9f262e1a3e2655a1d7b85db50e08f2e421a12a6f399bc017eba3f).
 
 ## The problem
 
