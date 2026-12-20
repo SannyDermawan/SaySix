@@ -9,6 +9,7 @@ const NAV = [
   { label: "How it works", id: "how", icon: FlowIcon },
   { label: "Try to cheat", id: "cheat", icon: ShieldIcon },
   { label: "Where it fits", id: "fits", icon: GridIcon },
+  { label: "Business", id: "plan", icon: CoinIcon },
   { label: "Proof", id: "proof", icon: CheckIcon },
 ] as const;
 
@@ -102,7 +103,7 @@ export function Header() {
                 }}
                 href={`#${id}`}
                 aria-current={active ? "location" : undefined}
-                className={`relative flex items-center gap-1.5 rounded-full px-4 py-2 text-[13.5px] transition-colors duration-300 ${
+                className={`relative flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2 text-[13.5px] transition-colors duration-300 ${
                   active
                     ? `font-medium ${scrolled ? "text-on-primary" : "text-text"}`
                     : "text-muted hover:text-text"
@@ -148,6 +149,16 @@ const LINE = {
   strokeLinecap: "round",
   strokeLinejoin: "round",
 } as const;
+
+function CoinIcon({ className }: IconProps) {
+  return (
+    <svg viewBox="0 0 16 16" {...LINE} className={className} aria-hidden="true">
+      <circle cx="8" cy="8" r="6" />
+      <path d="M10 5.8H7.2a1.2 1.2 0 0 0 0 2.4h1.6a1.2 1.2 0 0 1 0 2.4H6" />
+      <path d="M8 4.4v1.4M8 10.6V12" />
+    </svg>
+  );
+}
 
 function GridIcon({ className }: IconProps) {
   return (

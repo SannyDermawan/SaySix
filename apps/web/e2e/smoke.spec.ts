@@ -12,7 +12,7 @@ test("landing page says what SaySix is and links to every section", async ({ pag
   await expect(page.getByRole("heading", { level: 1 })).toContainText("six digits.");
   await expect(page.getByRole("button", { name: "Try it live" })).toBeVisible();
 
-  for (const id of ["how", "try", "cheat", "fits", "proof"]) {
+  for (const id of ["how", "try", "cheat", "fits", "plan", "proof"]) {
     await expect(page.locator(`#${id}`)).toBeAttached();
   }
   if (!isMobile) {
