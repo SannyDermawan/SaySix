@@ -15,6 +15,7 @@ The buyer can also pay with a passkey: a fingerprint, face or screen lock, with 
 <a href="https://youtu.be/HbTuW6fHuzE"><strong>Demo video</strong></a>&nbsp;|&nbsp;
 <a href="https://stellar.expert/explorer/testnet/contract/CBPDTLSPEMNOLX4776OQCC2D4YFBVX3XVNH3KQCC6XQ55T7MCMIZLLH6"><strong>Contract on stellar.expert</strong></a>&nbsp;|&nbsp;
 <a href="#on-chain-proof"><strong>On-chain proof</strong></a>&nbsp;|&nbsp;
+<a href="#business-model"><strong>Business model</strong></a>&nbsp;|&nbsp;
 <a href="contracts/saysix/src/lib.rs"><strong>Contract source</strong></a>&nbsp;|&nbsp;
 <a href="#testing-guide-for-judges"><strong>Try it in two minutes</strong></a>
 </p>
@@ -120,7 +121,8 @@ SaySix is for a payment where the buyer already holds money on Stellar and showi
 
 **Cost.** Card payments typically cost a business 1.5% to 3.5% of each sale
 ([NerdWallet, updated 6 March 2026](https://www.nerdwallet.com/article/small-business/credit-card-processing-fees)).
-With SaySix the shop receives exactly the amount it charged, and the buyer pays the network fee. In the
+On testnet today the shop receives exactly the amount it charged, and the buyer pays the network fee. The planned
+mainnet version takes a 0.25% fee from the shop; see [Business model](#business-model). In the
 `npm run demo` run on 18 December 2026, the till received exactly 5 XLM, and the network fee for the buyer's approval,
 the step that moved the money, was 0.0011366 XLM. In the USDC part of the same run, the till received exactly 2 USDC,
 and the buyer's USDC went down by exactly 2, because the network fee is paid in XLM.
@@ -134,6 +136,57 @@ cheaper than that for local rupiah payments. It is for money that already lives 
 SEP-41 token, set once at deploy, so the USDC version is the same code deployed a second time with Circle's testnet
 USDC as its token. Real USDC would need a mainnet deployment and an audit first. The passkey wallet works on testnet,
 but in this demo a throwaway testnet account in the browser pays its network fees; a real version needs a fee relayer.
+
+## Business model
+
+This is a plan, not a running business. No shop uses SaySix yet, and the testnet contract takes no fee.
+
+| Who            | Pays                                   | What they get                                                                                                      |
+| -------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Buyer          | Nothing beyond the price               | Pays from a Stellar balance with six digits. A fee relayer covers the network fee, so no XLM is needed             |
+| Shop           | **0.25% per payment**, at most US$0.50 | Takes USDC with no card terminal and no camera. Network fees are included. 0.15% for shops above US$20,000 a month |
+| Shop, optional | **SaySix Pro, US$9 a month**           | A verified shop name on the phone, tills for several staff, sales export and refunds on record                     |
+| Wallet apps    | Nothing                                | A ready "pay at a shop" feature through the open TypeScript client. Wallets are how SaySix reaches buyers          |
+
+**How the fee would work.** On mainnet the contract would split each payment inside the buyer's `approve`: 99.75% to
+the shop and 0.25% to SaySix, in the same transaction. The rate is fixed when the contract is deployed, there is still
+no admin who could raise it, the contract still never holds money, and the phone shows the fee before the buyer says
+yes. A fee relayer, for example one built on [OpenZeppelin's fee abstraction for Stellar](https://docs.openzeppelin.com/stellar-contracts/fee-abstraction),
+pays the network fee out of that 0.25%, so neither side needs XLM.
+
+**Why shops would pay it.** Cards typically cost a business 1.5% to 3.5% of each sale (NerdWallet, above). A small shop
+taking 300 payments of US$10 a month, US$3,000 in all, would pay SaySix US$7.50 instead of US$75 at a 2.5% card rate.
+A payment above US$200 hits the US$0.50 cap.
+
+**What it could add up to.** 1,000 shops like that would move US$3 million a month and pay about US$7,500 in fees,
+plus about US$1,800 if one in five took Pro. These are targets to show scale, not tested projections.
+
+**Later, not counted.** Referring shops that want local cash to licensed Stellar anchors. No anchor has been asked yet.
+
+## Go-to-market
+
+**First market: Colombia and El Salvador.** MoneyGram's app keeps a USDC balance on Stellar there, with cash-out at
+MoneyGram locations ([Stellar press release](https://stellar.org/press/moneygram-and-stellar-extend-partnership-to-scale-real-world-stablecoin-utility-globally)).
+The release describes receiving, holding and cashing out dollars, not paying at a shop. SaySix would let that balance
+be spent at a counter, by phone or to a courier without cashing it out first.
+
+**Wallets first, then shops.** A shop only signs up when its buyers can pay, so SaySix starts with a wallet that already
+has users. The phone side is one TypeScript client, so a wallet can add "Pay with six digits" without new
+infrastructure. Shops near that wallet's users then get the till for free and pay only per payment.
+
+| Phase            | When                  | What                                                                                                                                                    | How we know it worked                                         |
+| ---------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| 0. Built         | December 2026         | Contract, till, phone page, USDC and passkey payments on testnet, open source, tests and demo                                                           | Done: demo 19 of 19, browser tests 19 of 19                   |
+| 1. Mainnet-ready | January to March 2027 | Independent audit, the 0.25% fee in the contract, fee relayer, verified shop names, passkey recovery. Apply to the Stellar Community Fund for the audit | An audit report, and the relayer running on testnet           |
+| 2. Pilot         | April to June 2027    | One wallet partner and 20 shops in one city, couriers and phone orders included                                                                         | Payments per shop each week, shops still active after 30 days |
+| 3. Grow          | July to December 2027 | Open Pro, add a second wallet and a second country                                                                                                      | Paying shops, cost to sign up a shop                          |
+
+**What we will measure.** Time from showing the code to paid, compared with scanning a QR code. Payments per shop each
+week. How many shops still use SaySix after 30 days. How many payments fail, and why.
+
+**Risks.** Buyers without a wallet: start through a wallet partner, and offer passkeys for people with no wallet app.
+Payment rules: SaySix never holds money, and cash-out goes through licensed anchors. No audit yet: nothing goes to
+mainnet before one.
 
 ## Screenshots
 
@@ -344,6 +397,7 @@ npm run test:contract  # contract tests (needs Rust)
 ## Limitations
 
 - Testnet only, with test XLM and test USDC that have no value. Not audited.
+- The 0.25% fee, the fee relayer and SaySix Pro are a plan. Nothing charges a fee today.
 - The shop name on a charge is whatever the till typed. It is not verified, and the phone says so.
 - Anyone can send a charge to a code that is open. It only moves money if the phone approves it, but a prank charge
   cannot be prevented yet.
@@ -375,14 +429,15 @@ Done during the hackathon:
 - The landing page with a live payment, three live cheats and a proof list, plus `/pay` and `/till` for two devices.
 - `npm run demo`, contract, unit and browser tests, and the demo video.
 
-Next:
+Next, by phase (see [Go-to-market](#go-to-market)):
 
-- Show a verified shop name, so the phone can tell a real shop from a typed label.
-- Let a payer limit who can charge their code, to stop prank charges.
-- A fee relayer, so a buyer needs no XLM beyond the amount they pay, also with a passkey.
-- Passkey recovery, such as a second passkey or a recovery key on the wallet contract.
-- Stable wallet app support once Stellar Wallets Kit leaves beta.
-- An independent audit before anything runs on mainnet.
+- **January to March 2027:** an independent audit; the 0.25% fee in the contract, fixed at deploy and shown on the
+  phone; a fee relayer, so a buyer needs no XLM, also with a passkey; a verified shop name, so the phone can tell a
+  real shop from a typed label; passkey recovery, such as a second passkey or a recovery key; a way for a payer to
+  limit who can charge their code, to stop prank charges.
+- **April to June 2027:** a pilot with one wallet partner and 20 shops in one city in Colombia or El Salvador.
+- **July to December 2027:** SaySix Pro for shops, a second wallet and a second country, and stable wallet app support
+  once Stellar Wallets Kit leaves beta.
 
 ## More
 
