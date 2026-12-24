@@ -63,6 +63,17 @@ about 2.9 billion transactions in 2025
 ([BLIK press release, 17 February 2026](https://www.blik.com/en/nearly-3-bn-blik-transactions-in-2025-and-over-2-m-new-users)).
 That is BLIK's figure, not ours, and SaySix has no link to BLIK.
 
+### In the news
+
+These are the stories shown in the first 40 seconds of the demo video. None of them is about SaySix.
+
+| Story                                                                                                                                                                     | The problem it reports                                                                                                                                          | How SaySix answers it                                                                              |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| [Katadata, 16 October 2025](https://katadata.co.id/digital/fintech/68efdcb9e8f66/viral-pedagang-di-bandung-jadi-korban-penipuan-qris-palsu-ini-ciri-cirinya) (Indonesian) | Merchants in Bandung suspect someone stuck fake QRIS codes over their real ones. Stall owners are estimated to have lost tens to hundreds of millions of rupiah | There is no printed code at the shop to cover. The buyer reads out six digits that last one minute |
+| [Which?, 25 June 2025](https://www.which.co.uk/news/article/quishing-scams-warning-how-to-spot-and-avoid-dodgy-qr-codes-asYsH0h6jjP1)                                     | £3.5m was lost to QR code scams in the UK in a year, according to Action Fraud data                                                                             | The buyer scans nothing, and checks the amount and the till's number before approving              |
+| [World Bank Blogs, 1 July 2026](https://blogs.worldbank.org/en/psd/cutting-the-cost-of-sending-money-home--fast-payment-systems--di)                                      | Sending money home costs around 4% on average for digital services and around 7% for cash-based ones                                                            | With Bayarin, family far away pays the shop directly, with no cash-out step                        |
+| [NBC News, 4 January 2025](https://www.nbcnews.com/business/business-news/fight-credit-card-swipe-fees-enters-new-year-no-end-sight-rcna184729)                           | A restaurant owner says 3% of all sales goes to credit card processing                                                                                          | The plan is a 0.25% fee for the shop. The testnet version takes no fee                             |
+
 ## The solution
 
 SaySix brings that habit to Stellar with one Soroban contract and no server.
