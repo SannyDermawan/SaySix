@@ -5,6 +5,7 @@ Notes for anyone, human or coding agent, working on SaySix.
 ## Setup
 
 - Node 22.12 or later. `npm install` at the root installs every workspace.
+- One line to run the demo: `git clone https://github.com/SannyDermawan/SaySix && cd SaySix && npm install && npm run demo`.
 - No environment variables are needed. There is no `.env`, backend, database or API key. The contract ID comes from
   `deployments/testnet.json`.
 - Rust and stellar-cli 30.0.1 are only needed to change or redeploy the contract.
@@ -17,7 +18,7 @@ Notes for anyone, human or coding agent, working on SaySix.
 | `npm run dev`            | Web app at http://localhost:5173                                            |
 | `npm run build`          | Static build of the web app into `apps/web/dist`                            |
 | `npm test`               | Client and web unit tests (vitest)                                          |
-| `npm run test:contract`  | Contract tests (`cargo test -p saysix`)                                     |
+| `npm run test:contract`  | Contract tests (`cargo test -p saysix -p passkey-account`)                  |
 | `npm run typecheck`      | TypeScript for client, scripts and web                                      |
 | `npm run lint`           | ESLint                                                                      |
 | `npm run format:check`   | Prettier                                                                    |

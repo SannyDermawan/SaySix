@@ -12,6 +12,10 @@ Built for Stellar Hacks: Full Orbit. It runs on Stellar testnet with test money,
 
 ![The SaySix landing page: the headline "Pay with six digits." beside a window that plays a payment from code to till to approval, above the log of the real testnet run](docs/media/saysix-hero.gif)
 
+## Contents
+
+[What works today](#what-works-today) · [For judges](#for-judges-where-each-criterion-lives) · [Try it in 4 clicks](#check-it-yourself-in-4-clicks-no-money-no-keys) · [How to run](#how-to-run) · [Demo video](#demo-video) · [On-chain proof](#on-chain-proof) · [What is new here](#what-is-new-here) · [The problem](#the-problem) · [Who it is for](#who-it-is-for) · [The solution](#the-solution) · [Bayarin](#bayarin-pay-a-code-from-far-away) · [How it works](#how-it-works) · [How Stellar is used](#how-stellar-is-used) · [Screenshots](#screenshots) · [Code quality](#code-quality) · [Safety and trust](#safety-and-trust) · [Tests](#tests) · [Testing guide for judges](#testing-guide-for-judges) · [Limitations](#limitations) · [Business model](#business-model) · [Go-to-market](#go-to-market) · [Roadmap](#roadmap) · [Architecture](#architecture) · [Deployment](#deployment) · [Contract interface](#contract-interface) · [Repository structure](#repository-structure)
+
 ## What works today
 
 |                                           |                                                            |
@@ -25,17 +29,15 @@ Built for Stellar Hacks: Full Orbit. It runs on Stellar testnet with test money,
 | `npm run demo` against the live contracts | 21 of 21 checks                                            |
 | Money the contract holds                  | None. It moves straight from buyer to shop                 |
 
-## For judges: where each part lives
+## For judges: where each criterion lives
 
-| What you want to check | Where it is                                                                                                                   |
-| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| It works, live         | [Live app](https://saysix.vercel.app), [demo video](https://youtu.be/xmfPmE90uLA), [testing guide](#testing-guide-for-judges) |
-| It runs on chain       | [On-chain proof](#on-chain-proof): every step has a testnet transaction                                                       |
-| What is new            | [The solution](#the-solution), [Bayarin](#bayarin-pay-a-code-from-far-away)                                                   |
-| Who it is for          | [Who it is for](#who-it-is-for), [Business model](#business-model), [Go-to-market](#go-to-market)                             |
-| How it stays safe      | [Safety and trust](#safety-and-trust), [Try to cheat](https://saysix.vercel.app/#cheat)                                       |
-| Tests                  | [Tests](#tests): contract 40/40, unit 33/33, browser 23/23, `npm run demo` 21/21                                              |
-| What is not done yet   | [Limitations](#limitations), [Roadmap](#roadmap)                                                                              |
+| Criterion            | Where it is                                                                                                                                                                                 |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Working product (30) | [Live app](https://saysix.vercel.app), [demo video](https://youtu.be/xmfPmE90uLA), [How to run](#how-to-run), [On-chain proof](#on-chain-proof), [testing guide](#testing-guide-for-judges) |
+| Innovation (25)      | [What is new here](#what-is-new-here), [The solution](#the-solution), [Bayarin](#bayarin-pay-a-code-from-far-away)                                                                          |
+| Market fit (25)      | [The problem](#the-problem), [Who it is for](#who-it-is-for), [Business model](#business-model), [Go-to-market](#go-to-market)                                                              |
+| Code quality (20)    | [Code quality](#code-quality), [Tests](#tests), [Safety and trust](#safety-and-trust), [Architecture](#architecture)                                                                        |
+| What is not done yet | [Limitations](#limitations), [Roadmap](#roadmap)                                                                                                                                            |
 
 ## Check it yourself in 4 clicks, no money, no keys
 
@@ -43,6 +45,90 @@ Built for Stellar Hacks: Full Orbit. It runs on Stellar testnet with test money,
 2. Open [saysix.vercel.app/till](https://saysix.vercel.app/till) on a laptop, type the six digits and an amount, and press **Charge**.
 3. On the phone, pick the number the till shows, then **Approve**.
 4. Press **View transaction** to see the payment on stellar.expert.
+
+## How to run
+
+You need Node 22.12 or later. No environment variables and no keys are needed: the demo makes its own testnet accounts
+with Friendbot. One command line starts the demo against the live testnet contracts:
+
+```bash
+git clone https://github.com/SannyDermawan/SaySix && cd SaySix && npm install && npm run demo
+```
+
+Other commands:
+
+```bash
+npm install
+npm run dev            # the site at http://localhost:5173, against the testnet contract
+npm run demo           # the full flow and six cheats in a terminal
+npm test               # unit tests
+npm run test:e2e       # browser tests (after: npx playwright install chromium)
+npm run test:contract  # contract tests (needs Rust)
+```
+
+`npm run deploy:testnet` deploys a fresh contract. It is for maintainers and needs Rust and stellar-cli 30.0.1.
+
+## Demo video
+
+<a href="https://youtu.be/xmfPmE90uLA"><img src="docs/media/video-thumbnail.jpg" alt="Demo video thumbnail: six digit tiles and the line 'This payment took six digits.'" width="100%"></a>
+
+The video opens with 40 seconds of real news about the problems SaySix works on, with a countdown to the real demo.
+Then it shows real recordings on Stellar testnet: a 5 XLM payment from the phone page to the till page with the check
+number, a Bayarin payment approved from a phone that is not at the shop, the four cheats on the landing page, a 2 USDC
+payment approved with a passkey, and `npm run demo` in a terminal. In the passkey part, Chrome's test authenticator
+stands in for the fingerprint, and the video says so. Waits are shortened and marked on screen. The payments in the video
+are [`bc431bf0…49f2`](https://stellar.expert/explorer/testnet/tx/bc431bf0d0409a42f6d589a324a740434dbba64438f4fa42056491b1266049f2) (XLM),
+[`f5aa0c81…9257`](https://stellar.expert/explorer/testnet/tx/f5aa0c816e1400f3f55c3b1f7cd221013e4215b01dee08786a889af0784c9257) (Bayarin) and
+[`fad1d5d1…d520`](https://stellar.expert/explorer/testnet/tx/fad1d5d150c20a7204da312eab92455e5f3a22a6f474b5e72e5d428c2e17d520) (passkey).
+
+## On-chain proof
+
+Every step in the demo is a real transaction on Stellar testnet that anyone can open.
+
+<details>
+<summary>Open the full list of testnet transactions</summary>
+
+Every row is a real transaction on Stellar testnet. Anyone can open it.
+
+| Action                                                                 | Proof                                                                                                                          |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Upload the contract code (24 Dec redeploy)                             | [`84ae694d…0b5e`](https://stellar.expert/explorer/testnet/tx/84ae694d1263ba9a0e8924c260fdb00c0f065ef58286888cf000cc79e3480b5e) |
+| Deploy the XLM contract                                                | [`2421a95c…d1e0`](https://stellar.expert/explorer/testnet/tx/2421a95caad083508678d08fb18fb55c6f12164b1fae5c4c6750f0192780d1e0) |
+| Keep it live on testnet for about 180 days                             | [`8891b016…b5a8`](https://stellar.expert/explorer/testnet/tx/8891b016a63df6a8f6357457992beb3cb8e9937bedeff7c46b6c670d986cb5a8) |
+| `npm run demo`: the phone opens a code                                 | [`418f4376…ca8b`](https://stellar.expert/explorer/testnet/tx/418f437690368f900899a73921e57abd35bd006766baaa2e72bc9b432f58ca8b) |
+| `npm run demo`: the till charges 5 XLM                                 | [`fc6aa613…a418`](https://stellar.expert/explorer/testnet/tx/fc6aa613d5e120c926b55117d2fc4b7cb9118c717cb9c82ffa2e57b271d9a418) |
+| `npm run demo`: the phone approves, XLM moves                          | [`3bc6f0f3…fe45`](https://stellar.expert/explorer/testnet/tx/3bc6f0f3b423bc323c4796f8b3f7cce67f7e10e71d38d8ddb87441b6875cfe45) |
+| `npm run demo`: the phone rejects a charge, so the code takes no other | [`ab9b5b2c…65de`](https://stellar.expert/explorer/testnet/tx/ab9b5b2c31948dfa9d03fc5c16aba9eb29cf1665178cd0f16c73fff56a0b65de) |
+| `npm run demo`: a Bayarin code opens for 5 minutes                     | [`c58caaee…02ca`](https://stellar.expert/explorer/testnet/tx/c58caaee2da4652d5411530629565e66dcb731c37d8fa9f6dd80c7121edd02ca) |
+| Deploy the USDC contract, same code                                    | [`490a8641…49c1`](https://stellar.expert/explorer/testnet/tx/490a8641b8be39b2e1255f09e9401d16f4d404b8a31f6d99350876ce8c8f49c1) |
+| `npm run demo`: the till charges 2 USDC                                | [`f1f97944…34af`](https://stellar.expert/explorer/testnet/tx/f1f97944f1327bec5167729ba629cb2190f83cb0706056c4a69538a2cd9534af) |
+| `npm run demo`: the phone approves, USDC moves                         | [`11cde753…819b`](https://stellar.expert/explorer/testnet/tx/11cde7533a11909a7862a1a98bd23ce35fd6547758d03772db7dd1ff23dc819b) |
+| Passkey wallet code uploaded                                           | [`da9945b4…c87b`](https://stellar.expert/explorer/testnet/tx/da9945b499b8edc7e54e6035a5b14b836b7c8421a168bfaa83cd7cb983ccc87b) |
+| `npm run demo`: a passkey wallet is deployed                           | [`07c99c32…d0be`](https://stellar.expert/explorer/testnet/tx/07c99c328013ee9e1430904e3ca7f246ff9ebdc19af08819e20c1df1fdd4d0be) |
+| `npm run demo`: the passkey approves, USDC moves                       | [`37bc3bab…2e25`](https://stellar.expert/explorer/testnet/tx/37bc3babf7bbf8120bf42e43d4837350de1e6801e7f396df52a8f3bfaeec2e25) |
+| Demo video: 5 XLM paid from `/pay` to `/till`                          | [`bc431bf0…49f2`](https://stellar.expert/explorer/testnet/tx/bc431bf0d0409a42f6d589a324a740434dbba64438f4fa42056491b1266049f2) |
+| Demo video: Bayarin, paid from a phone not at the shop                 | [`f5aa0c81…9257`](https://stellar.expert/explorer/testnet/tx/f5aa0c816e1400f3f55c3b1f7cd221013e4215b01dee08786a889af0784c9257) |
+
+The contract was redeployed on 24 December 2026 to add one charge per code, 60-second codes and Bayarin. The earlier
+deployments, [`CBPDTLSP…LLH6`](https://stellar.expert/explorer/testnet/contract/CBPDTLSPEMNOLX4776OQCC2D4YFBVX3XVNH3KQCC6XQ55T7MCMIZLLH6) (XLM) and
+[`CD6KWGMF…B5EZ`](https://stellar.expert/explorer/testnet/contract/CD6KWGMFSOPSAT4WLQBS4D7K677AYFGGJ5T4PRMIRHJZTKNXKLNTB5EZ) (USDC), stay on testnet with their
+own payments, including those in the earlier video.
+
+The deploy and demo hashes are also in [`deployments/testnet.json`](deployments/testnet.json),
+[`deployments/testnet-usdc.json`](deployments/testnet-usdc.json) and
+[`deployments/testnet-passkey.json`](deployments/testnet-passkey.json), and the landing page's
+**Proof** section lists them with links.
+
+</details>
+
+## What is new here
+
+Six-digit payment codes that you approve in an app are already a habit in Poland with BLIK, inside banking apps.
+SaySix brings the idea to Stellar with a public contract instead of a server, and adds:
+
+- **Bayarin:** the person who pays does not have to be at the shop.
+- **One charge per code:** once the buyer rejects a prank charge, that code is closed and no other charge can follow.
+- **A check number:** Approve stays off until the buyer picks the number the till shows.
 
 ## The problem
 
@@ -73,6 +159,37 @@ These are the stories shown in the first 40 seconds of the demo video. None of t
 | [Which?, 25 June 2025](https://www.which.co.uk/news/article/quishing-scams-warning-how-to-spot-and-avoid-dodgy-qr-codes-asYsH0h6jjP1)                                     | £3.5m was lost to QR code scams in the UK in a year, according to Action Fraud data                                                                             | The buyer scans nothing, and checks the amount and the till's number before approving              |
 | [World Bank Blogs, 1 July 2026](https://blogs.worldbank.org/en/psd/cutting-the-cost-of-sending-money-home--fast-payment-systems--di)                                      | Sending money home costs around 4% on average for digital services and around 7% for cash-based ones                                                            | With Bayarin, family far away pays the shop directly, with no cash-out step                        |
 | [NBC News, 4 January 2025](https://www.nbcnews.com/business/business-news/fight-credit-card-swipe-fees-enters-new-year-no-end-sight-rcna184729)                           | A restaurant owner says 3% of all sales goes to credit card processing                                                                                          | The plan is a 0.25% fee for the shop. The testnet version takes no fee                             |
+
+## Who it is for
+
+SaySix is for a payment where the buyer already holds money on Stellar and showing a QR code is awkward:
+
+- **A counter or market stall** with no screen facing the buyer. The buyer reads out six digits and the shop types
+  them.
+- **An order by phone or a courier at the door.** Six digits can be said out loud. A QR code or a 56-character
+  address cannot.
+- **People who keep dollars on Stellar.** MoneyGram's app holds a USDC balance on Stellar in Colombia and
+  El Salvador, with cash-out at MoneyGram's retail locations
+  ([Stellar press release](https://stellar.org/press/moneygram-and-stellar-extend-partnership-to-scale-real-world-stablecoin-utility-globally)).
+  SaySix is a way to spend a balance like that at a shop without cashing it out first.
+
+**Cost.** Card payments typically cost a business 1.5% to 3.5% of each sale
+([NerdWallet, updated 6 March 2026](https://www.nerdwallet.com/article/small-business/credit-card-processing-fees)).
+On testnet today the shop receives exactly the amount it charged, and the buyer pays the network fee. The planned
+mainnet version takes a 0.25% fee from the shop; see [Business model](#business-model). In the
+`npm run demo` run on 18 December 2026, the till received exactly 5 XLM, and the network fee for the buyer's approval,
+the step that moved the money, was 0.0011366 XLM. In the USDC part of the same run, the till received exactly 2 USDC,
+and the buyer's USDC went down by exactly 2, because the network fee is paid in XLM.
+
+**Where it does not try to compete.** In Indonesia, QRIS has been free for micro merchants on payments up to
+Rp500,000 since 1 October 2026, and free for other merchants up to Rp100,000
+([Bank Indonesia](https://www.bi.go.id/id/publikasi/ruang-media/cerita-bi/Pages/mdr-QRIS.aspx)). SaySix is not
+cheaper than that for local rupiah payments. It is for money that already lives on Stellar.
+
+**What is not proven yet.** No shop has used SaySix, and both deployments are on testnet only. The contract takes any
+SEP-41 token, set once at deploy, so the USDC version is the same code deployed a second time with Circle's testnet
+USDC as its token. Real USDC would need a mainnet deployment and an audit first. The passkey wallet works on testnet,
+but in this demo a throwaway testnet account in the browser pays its network fees; a real version needs a fee relayer.
 
 ## The solution
 
@@ -109,36 +226,6 @@ The money moves from the payer's Stellar balance straight to the shop in one tra
 **Safety.** A code sent by chat could be seen by other people. Seeing it does not move money. Money moves only if the payer approves on their own phone, and each code accepts only one charge.
 
 **Honest limits.** This runs on Stellar testnet only. It has no real users and has not been audited. A real payment across borders on mainnet would also need licensed on and off ramps (Stellar anchors) and must follow local rules in each country. SaySix never holds money.
-
-## Demo video
-
-<a href="https://youtu.be/xmfPmE90uLA"><img src="docs/media/video-thumbnail.jpg" alt="Demo video thumbnail: six digit tiles and the line 'This payment took six digits.'" width="100%"></a>
-
-The video opens with 40 seconds of real news about the problems SaySix works on, with a countdown to the real demo.
-Then it shows real recordings on Stellar testnet: a 5 XLM payment from the phone page to the till page with the check
-number, a Bayarin payment approved from a phone that is not at the shop, the four cheats on the landing page, a 2 USDC
-payment approved with a passkey, and `npm run demo` in a terminal. In the passkey part, Chrome's test authenticator
-stands in for the fingerprint, and the video says so. Waits are shortened and marked on screen. The payments in the video
-are [`bc431bf0…49f2`](https://stellar.expert/explorer/testnet/tx/bc431bf0d0409a42f6d589a324a740434dbba64438f4fa42056491b1266049f2) (XLM),
-[`f5aa0c81…9257`](https://stellar.expert/explorer/testnet/tx/f5aa0c816e1400f3f55c3b1f7cd221013e4215b01dee08786a889af0784c9257) (Bayarin) and
-[`fad1d5d1…d520`](https://stellar.expert/explorer/testnet/tx/fad1d5d150c20a7204da312eab92455e5f3a22a6f474b5e72e5d428c2e17d520) (passkey).
-
-## Screenshots
-
-| Landing page                                                                        | Live demo on testnet                                                                                                              |
-| ----------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| <img src="docs/media/screens/landing.jpg" alt="The landing page hero" width="100%"> | <img src="docs/media/screens/live-demo.jpg" alt="The live demo: a phone and a till paying on testnet on one screen" width="100%"> |
-| "Pay with six digits." and the payment flow at a glance                             | Two test wallets, the real contract, one payment                                                                                  |
-
-| Try to cheat                                                                                                        | Proof                                                                                                             |
-| ------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| <img src="docs/media/screens/try-to-cheat.jpg" alt="Cheat buttons that run against the live contract" width="100%"> | <img src="docs/media/screens/proof.jpg" alt="The list of every testnet transaction behind the demo" width="100%"> |
-| Each button sets up a real code and asks the live contract to accept a cheat                                        | Every testnet transaction behind the demo, each linked to the explorer                                            |
-
-**Till (shop, laptop) and Pay (buyer, phone).** The shop types the amount, its name and the buyer's six digits. The
-phone shows a code, then the charge to check and approve.
-
-<img src="docs/media/screens/till-and-pay.jpg" alt="The till page on a laptop beside the pay page on a phone" width="100%">
 
 ## How it works
 
@@ -182,76 +269,120 @@ time limits are checked against ledger time.
 - **Passkeys:** a small Soroban custom account checks WebAuthn P-256 signatures, so a buyer can pay with a fingerprint, face or screen lock.
 - **Friendbot and the testnet exchange:** the browser wallet is funded by Friendbot and buys test USDC on the testnet exchange.
 
-## On-chain proof
+## Screenshots
 
-Every step in the demo is a real transaction on Stellar testnet that anyone can open.
+| Landing page                                                                        | Live demo on testnet                                                                                                              |
+| ----------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| <img src="docs/media/screens/landing.jpg" alt="The landing page hero" width="100%"> | <img src="docs/media/screens/live-demo.jpg" alt="The live demo: a phone and a till paying on testnet on one screen" width="100%"> |
+| "Pay with six digits." and the payment flow at a glance                             | Two test wallets, the real contract, one payment                                                                                  |
+
+| Try to cheat                                                                                                        | Proof                                                                                                             |
+| ------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| <img src="docs/media/screens/try-to-cheat.jpg" alt="Cheat buttons that run against the live contract" width="100%"> | <img src="docs/media/screens/proof.jpg" alt="The list of every testnet transaction behind the demo" width="100%"> |
+| Each button sets up a real code and asks the live contract to accept a cheat                                        | Every testnet transaction behind the demo, each linked to the explorer                                            |
+
+**Till (shop, laptop) and Pay (buyer, phone).** The shop types the amount, its name and the buyer's six digits. The
+phone shows a code, then the charge to check and approve.
+
+<img src="docs/media/screens/till-and-pay.jpg" alt="The till page on a laptop beside the pay page on a phone" width="100%">
+
+## Code quality
+
+- **Tests:** 40 contract tests, 33 unit tests and 23 browser tests, 3 of them real testnet payments, plus `npm run demo`
+  with 21 checks against the live contracts. CI on GitHub runs format, lint, typecheck, unit and contract tests.
+- **No admin, no upgrade:** the contract has no admin and no upgrade function, and it never holds money.
+- **Open source** under the MIT license.
+
+## Safety and trust
+
+- The payer signs every step on their code (`open`, `approve`, `reject`, `cancel`) and the merchant signs `charge`,
+  checked with `require_auth` in the contract.
+- `charge_id` binds an approval to one exact charge: contract, code, payer, merchant, amount, label, reference and
+  ledger. Change any of them and the approval is refused.
+- One charge per code at a time, and a paid charge cannot be paid again.
+- No admin, no upgrade function, no fee, and the contract never holds a balance.
+- The code is public by design. Someone who overhears it can send a charge, but cannot make it move money.
+- A passkey wallet approves only a WebAuthn answer from its own passkey, over the exact authorization the contract
+  asked for, with the user-present flag set. Its 11 contract tests try another key, another payload, a tampered
+  answer, a creation answer instead of a sign-in answer, a high-S signature and a contract-deploy request.
+
+## Tests
+
+| Command                          | What it checks                                                                                                                       | Last result    |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | -------------- |
+| `npm run test:contract`          | 28 SaySix tests, a randomized property test, and 11 passkey wallet tests (needs Rust)                                                | 40 of 40 pass  |
+| `npm test`                       | Client and web unit tests                                                                                                            | 33 of 33 pass  |
+| `npm run demo`                   | The full flow and six cheats in XLM, a Bayarin code, the same payment in USDC, then USDC from a passkey wallet, on testnet           | 21 of 21 pass  |
+| `npm run verify:ttl`             | Instance and code TTL on testnet                                                                                                     | about 180 days |
+| `npm run test:e2e`               | The landing page, `/pay` and `/till` in a browser, desktop and phone, no network                                                     | 20 of 20 pass  |
+| `SAYSIX_LIVE=1 npm run test:e2e` | Also pays 5 XLM through the landing page, and 2 USDC from `/pay` to `/till` twice: once with the browser wallet, once with a passkey | 3 of 3 pass    |
+
+The browser tests need Chromium once: `npx playwright install chromium`. Add
+`E2E_BASE_URL=https://saysix.vercel.app` to run them against the live site instead of a local build.
+The passkey test uses Chrome's virtual authenticator, which makes a real P-256 passkey and signs real WebAuthn
+answers; the wallet contract checks them on chain.
+
+The contract tests cover expiry at exactly 60 and 300 seconds, one charge per code, a swapped `charge_id`, paying twice, someone other
+than the payer approving, reusing codes, and the property that balances only change on a successful approve, by
+exactly the amount, with the contract's own balance always zero.
+
+## Testing guide for judges
+
+Run the whole flow from a clone, with Node only: no Rust, wallet, `.env` or real money.
 
 <details>
-<summary>Open the full list of testnet transactions</summary>
+<summary>Open the step-by-step guide</summary>
 
-Every row is a real transaction on Stellar testnet. Anyone can open it.
+1. Clone and install as in [How to run](#how-to-run).
+2. `npm run demo` makes two Friendbot accounts, pays 5 XLM from one to the other with a six-digit code, then tries
+   six ways to cheat and shows the contract refusing each, and opens a 5-minute Bayarin code. It prints PASS or FAIL per check and an explorer link per
+   transaction. It takes about three minutes, most of it waiting for a charge to expire; `npm run demo -- --quick`
+   skips that wait. It then pays 2 USDC the same way, and 2 USDC more from a passkey wallet.
+3. `npm run dev` and open <http://localhost:5173>, or use <https://saysix.vercel.app>. Press **Try it live** in the
+   hero to run a real testnet payment between the phone and the till on one screen, or open `/pay` on a phone and
+   `/till` on a laptop to pay between two devices. Further down, **Try to cheat** runs four cheats against the live
+   contract from the page, and **Proof** lists every testnet transaction behind the demo. On `/pay`, press
+   **Pay with a passkey** to pay with your device's fingerprint, face or screen lock instead of the browser wallet.
 
-| Action                                                                 | Proof                                                                                                                          |
-| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| Upload the contract code (24 Dec redeploy)                             | [`84ae694d…0b5e`](https://stellar.expert/explorer/testnet/tx/84ae694d1263ba9a0e8924c260fdb00c0f065ef58286888cf000cc79e3480b5e) |
-| Deploy the XLM contract                                                | [`2421a95c…d1e0`](https://stellar.expert/explorer/testnet/tx/2421a95caad083508678d08fb18fb55c6f12164b1fae5c4c6750f0192780d1e0) |
-| Keep it live on testnet for about 180 days                             | [`8891b016…b5a8`](https://stellar.expert/explorer/testnet/tx/8891b016a63df6a8f6357457992beb3cb8e9937bedeff7c46b6c670d986cb5a8) |
-| `npm run demo`: the phone opens a code                                 | [`418f4376…ca8b`](https://stellar.expert/explorer/testnet/tx/418f437690368f900899a73921e57abd35bd006766baaa2e72bc9b432f58ca8b) |
-| `npm run demo`: the till charges 5 XLM                                 | [`fc6aa613…a418`](https://stellar.expert/explorer/testnet/tx/fc6aa613d5e120c926b55117d2fc4b7cb9118c717cb9c82ffa2e57b271d9a418) |
-| `npm run demo`: the phone approves, XLM moves                          | [`3bc6f0f3…fe45`](https://stellar.expert/explorer/testnet/tx/3bc6f0f3b423bc323c4796f8b3f7cce67f7e10e71d38d8ddb87441b6875cfe45) |
-| `npm run demo`: the phone rejects a charge, so the code takes no other | [`ab9b5b2c…65de`](https://stellar.expert/explorer/testnet/tx/ab9b5b2c31948dfa9d03fc5c16aba9eb29cf1665178cd0f16c73fff56a0b65de) |
-| `npm run demo`: a Bayarin code opens for 5 minutes                     | [`c58caaee…02ca`](https://stellar.expert/explorer/testnet/tx/c58caaee2da4652d5411530629565e66dcb731c37d8fa9f6dd80c7121edd02ca) |
-| Deploy the USDC contract, same code                                    | [`490a8641…49c1`](https://stellar.expert/explorer/testnet/tx/490a8641b8be39b2e1255f09e9401d16f4d404b8a31f6d99350876ce8c8f49c1) |
-| `npm run demo`: the till charges 2 USDC                                | [`f1f97944…34af`](https://stellar.expert/explorer/testnet/tx/f1f97944f1327bec5167729ba629cb2190f83cb0706056c4a69538a2cd9534af) |
-| `npm run demo`: the phone approves, USDC moves                         | [`11cde753…819b`](https://stellar.expert/explorer/testnet/tx/11cde7533a11909a7862a1a98bd23ce35fd6547758d03772db7dd1ff23dc819b) |
-| Passkey wallet code uploaded                                           | [`da9945b4…c87b`](https://stellar.expert/explorer/testnet/tx/da9945b499b8edc7e54e6035a5b14b836b7c8421a168bfaa83cd7cb983ccc87b) |
-| `npm run demo`: a passkey wallet is deployed                           | [`07c99c32…d0be`](https://stellar.expert/explorer/testnet/tx/07c99c328013ee9e1430904e3ca7f246ff9ebdc19af08819e20c1df1fdd4d0be) |
-| `npm run demo`: the passkey approves, USDC moves                       | [`37bc3bab…2e25`](https://stellar.expert/explorer/testnet/tx/37bc3babf7bbf8120bf42e43d4837350de1e6801e7f396df52a8f3bfaeec2e25) |
-| Demo video: 5 XLM paid from `/pay` to `/till`                          | [`bc431bf0…49f2`](https://stellar.expert/explorer/testnet/tx/bc431bf0d0409a42f6d589a324a740434dbba64438f4fa42056491b1266049f2) |
-| Demo video: Bayarin, paid from a phone not at the shop                 | [`f5aa0c81…9257`](https://stellar.expert/explorer/testnet/tx/f5aa0c816e1400f3f55c3b1f7cd221013e4215b01dee08786a889af0784c9257) |
+The six cheats in `npm run demo`, each checked against the live contract:
 
-The contract was redeployed on 24 December 2026 to add one charge per code, 60-second codes and Bayarin. The earlier
-deployments, [`CBPDTLSP…LLH6`](https://stellar.expert/explorer/testnet/contract/CBPDTLSPEMNOLX4776OQCC2D4YFBVX3XVNH3KQCC6XQ55T7MCMIZLLH6) (XLM) and
-[`CD6KWGMF…B5EZ`](https://stellar.expert/explorer/testnet/contract/CD6KWGMFSOPSAT4WLQBS4D7K677AYFGGJ5T4PRMIRHJZTKNXKLNTB5EZ) (USDC), stay on testnet with their
-own payments, including those in the earlier video.
+| Cheat                                                  | The contract answers |
+| ------------------------------------------------------ | -------------------- |
+| Pay the same charge twice                              | `AlreadyPaid`        |
+| Approve a charge with a different ID                   | `ChargeMismatch`     |
+| Someone other than the payer approves                  | `NotPayer`           |
+| Take a code that is still live                         | `CodeInUse`          |
+| Approve after 60 seconds                               | `ApprovalExpired`    |
+| Charge the same code again after the phone rejected it | `CodeUsed`           |
 
-The deploy and demo hashes are also in [`deployments/testnet.json`](deployments/testnet.json),
-[`deployments/testnet-usdc.json`](deployments/testnet-usdc.json) and
-[`deployments/testnet-passkey.json`](deployments/testnet-passkey.json), and the landing page's
-**Proof** section lists them with links.
+The script then checks that no cheat moved any XLM beyond network fees.
 
 </details>
 
-## Who it is for
+## Limitations
 
-SaySix is for a payment where the buyer already holds money on Stellar and showing a QR code is awkward:
-
-- **A counter or market stall** with no screen facing the buyer. The buyer reads out six digits and the shop types
-  them.
-- **An order by phone or a courier at the door.** Six digits can be said out loud. A QR code or a 56-character
-  address cannot.
-- **People who keep dollars on Stellar.** MoneyGram's app holds a USDC balance on Stellar in Colombia and
-  El Salvador, with cash-out at MoneyGram's retail locations
-  ([Stellar press release](https://stellar.org/press/moneygram-and-stellar-extend-partnership-to-scale-real-world-stablecoin-utility-globally)).
-  SaySix is a way to spend a balance like that at a shop without cashing it out first.
-
-**Cost.** Card payments typically cost a business 1.5% to 3.5% of each sale
-([NerdWallet, updated 6 March 2026](https://www.nerdwallet.com/article/small-business/credit-card-processing-fees)).
-On testnet today the shop receives exactly the amount it charged, and the buyer pays the network fee. The planned
-mainnet version takes a 0.25% fee from the shop; see [Business model](#business-model). In the
-`npm run demo` run on 18 December 2026, the till received exactly 5 XLM, and the network fee for the buyer's approval,
-the step that moved the money, was 0.0011366 XLM. In the USDC part of the same run, the till received exactly 2 USDC,
-and the buyer's USDC went down by exactly 2, because the network fee is paid in XLM.
-
-**Where it does not try to compete.** In Indonesia, QRIS has been free for micro merchants on payments up to
-Rp500,000 since 1 October 2026, and free for other merchants up to Rp100,000
-([Bank Indonesia](https://www.bi.go.id/id/publikasi/ruang-media/cerita-bi/Pages/mdr-QRIS.aspx)). SaySix is not
-cheaper than that for local rupiah payments. It is for money that already lives on Stellar.
-
-**What is not proven yet.** No shop has used SaySix, and both deployments are on testnet only. The contract takes any
-SEP-41 token, set once at deploy, so the USDC version is the same code deployed a second time with Circle's testnet
-USDC as its token. Real USDC would need a mainnet deployment and an audit first. The passkey wallet works on testnet,
-but in this demo a throwaway testnet account in the browser pays its network fees; a real version needs a fee relayer.
+- Testnet only, with test XLM and test USDC that have no value. Not audited.
+- The 0.25% fee, the fee relayer and SaySix Pro are a plan. Nothing charges a fee today.
+- The shop name on a charge is whatever the till typed. It is not verified, and the phone says so.
+- Someone who sees or guesses a live code can still send its first charge. It only moves money if the buyer picks the
+  till's number and approves, and after the buyer rejects it the code takes no other charge.
+- Bayarin is testnet only. A real payment across borders would also need licensed Stellar anchors and local rules.
+- Both sides need a little XLM for network fees, also when paying in USDC.
+- With a passkey, a throwaway testnet account made in the browser pays the network fees and tops the wallet up with
+  test money. A real version needs a fee relayer, and recovery if the device is lost. The passkey wallet is new code
+  and has not been audited.
+- The passkey is tied to the site's domain and the wallet's address is kept in that browser. Clearing site data
+  forgets the wallet, though the passkey stays on the device.
+- To take or pay USDC, a classic Stellar account needs a USDC trustline. The browser wallet adds one for you, and on
+  the phone it also buys 20 test USDC on the testnet exchange with free Friendbot XLM. A wallet app needs its own
+  trustline; the till checks for it before charging.
+- A code opened in USDC can only be charged in USDC, and the same for XLM, because they are two separate contracts.
+  The till says so if the currencies do not match.
+- The browser wallet the site makes is a testnet key stored in that browser's local storage. It is for trying the
+  demo, not for real funds. You can use a wallet app instead through Stellar Wallets Kit, which is still a beta
+  (3.0.0-beta.1).
+- The contract was deployed with the JavaScript SDK rather than stellar-cli because the build machine's network proxy
+  blocks the CLI; see [docs/RESEARCH.md](docs/RESEARCH.md).
 
 ## Business model
 
@@ -318,43 +449,27 @@ mainnet before one.
 
 </details>
 
-## Safety and trust
+## Roadmap
 
-- The payer signs every step on their code (`open`, `approve`, `reject`, `cancel`) and the merchant signs `charge`,
-  checked with `require_auth` in the contract.
-- `charge_id` binds an approval to one exact charge: contract, code, payer, merchant, amount, label, reference and
-  ledger. Change any of them and the approval is refused.
-- One charge per code at a time, and a paid charge cannot be paid again.
-- No admin, no upgrade function, no fee, and the contract never holds a balance.
-- The code is public by design. Someone who overhears it can send a charge, but cannot make it move money.
-- A passkey wallet approves only a WebAuthn answer from its own passkey, over the exact authorization the contract
-  asked for, with the user-present flag set. Its 11 contract tests try another key, another payload, a tampered
-  answer, a creation answer instead of a sign-in answer, a high-S signature and a contract-deploy request.
+Done during the hackathon:
 
-## Limitations
+- The contract with open, charge, approve, reject and cancel, deployed on testnet with no admin.
+- A second deployment of the same code for Circle's testnet USDC, with a USDC or XLM choice on `/pay` and `/till`.
+- A passkey wallet contract on testnet, with **Pay with a passkey** on `/pay`.
+- One charge per code, a check number the buyer must pick before approving, and a Shop name not verified badge.
+- Bayarin: a 5-minute code that family far away can approve, with a WhatsApp link on `/pay`.
+- One TypeScript client shared by the site and the demo script.
+- The landing page with a live payment, four live cheats and a proof list, plus `/pay` and `/till` for two devices.
+- `npm run demo`, contract, unit and browser tests, and the demo video.
 
-- Testnet only, with test XLM and test USDC that have no value. Not audited.
-- The 0.25% fee, the fee relayer and SaySix Pro are a plan. Nothing charges a fee today.
-- The shop name on a charge is whatever the till typed. It is not verified, and the phone says so.
-- Someone who sees or guesses a live code can still send its first charge. It only moves money if the buyer picks the
-  till's number and approves, and after the buyer rejects it the code takes no other charge.
-- Bayarin is testnet only. A real payment across borders would also need licensed Stellar anchors and local rules.
-- Both sides need a little XLM for network fees, also when paying in USDC.
-- With a passkey, a throwaway testnet account made in the browser pays the network fees and tops the wallet up with
-  test money. A real version needs a fee relayer, and recovery if the device is lost. The passkey wallet is new code
-  and has not been audited.
-- The passkey is tied to the site's domain and the wallet's address is kept in that browser. Clearing site data
-  forgets the wallet, though the passkey stays on the device.
-- To take or pay USDC, a classic Stellar account needs a USDC trustline. The browser wallet adds one for you, and on
-  the phone it also buys 20 test USDC on the testnet exchange with free Friendbot XLM. A wallet app needs its own
-  trustline; the till checks for it before charging.
-- A code opened in USDC can only be charged in USDC, and the same for XLM, because they are two separate contracts.
-  The till says so if the currencies do not match.
-- The browser wallet the site makes is a testnet key stored in that browser's local storage. It is for trying the
-  demo, not for real funds. You can use a wallet app instead through Stellar Wallets Kit, which is still a beta
-  (3.0.0-beta.1).
-- The contract was deployed with the JavaScript SDK rather than stellar-cli because the build machine's network proxy
-  blocks the CLI; see [docs/RESEARCH.md](docs/RESEARCH.md).
+Next, by phase (see [Go-to-market](#go-to-market)):
+
+- **January to March 2027:** an independent audit; the 0.25% fee in the contract, fixed at deploy and shown on the
+  phone; a fee relayer, so a buyer needs no XLM, also with a passkey; a verified shop name, so the phone can tell a
+  real shop from a typed label; passkey recovery, such as a second passkey or a recovery key.
+- **April to June 2027:** a pilot with one wallet partner and 20 shops in one city in Colombia or El Salvador.
+- **July to December 2027:** SaySix Pro for shops, a second wallet and a second country, and stable wallet app support
+  once Stellar Wallets Kit leaves beta.
 
 ## Architecture
 
@@ -428,74 +543,6 @@ are typed, from `CodeOutOfRange` to `InsufficientBalance`, so the app can say ex
 
 </details>
 
-## Testing guide for judges
-
-Run the whole flow from a clone, with Node only: no Rust, wallet, `.env` or real money.
-
-<details>
-<summary>Open the step-by-step guide</summary>
-
-You need Node 22.12 or later and an internet connection. No Rust, wallet, `.env` or real money.
-
-1. `git clone https://github.com/SannyDermawan/SaySix && cd SaySix && npm install`
-2. `npm run demo` makes two Friendbot accounts, pays 5 XLM from one to the other with a six-digit code, then tries
-   six ways to cheat and shows the contract refusing each, and opens a 5-minute Bayarin code. It prints PASS or FAIL per check and an explorer link per
-   transaction. It takes about three minutes, most of it waiting for a charge to expire; `npm run demo -- --quick`
-   skips that wait. It then pays 2 USDC the same way, and 2 USDC more from a passkey wallet.
-3. `npm run dev` and open <http://localhost:5173>, or use <https://saysix.vercel.app>. Press **Try it live** in the
-   hero to run a real testnet payment between the phone and the till on one screen, or open `/pay` on a phone and
-   `/till` on a laptop to pay between two devices. Further down, **Try to cheat** runs four cheats against the live
-   contract from the page, and **Proof** lists every testnet transaction behind the demo. On `/pay`, press
-   **Pay with a passkey** to pay with your device's fingerprint, face or screen lock instead of the browser wallet.
-
-The six cheats in `npm run demo`, each checked against the live contract:
-
-| Cheat                                                  | The contract answers |
-| ------------------------------------------------------ | -------------------- |
-| Pay the same charge twice                              | `AlreadyPaid`        |
-| Approve a charge with a different ID                   | `ChargeMismatch`     |
-| Someone other than the payer approves                  | `NotPayer`           |
-| Take a code that is still live                         | `CodeInUse`          |
-| Approve after 60 seconds                               | `ApprovalExpired`    |
-| Charge the same code again after the phone rejected it | `CodeUsed`           |
-
-The script then checks that no cheat moved any XLM beyond network fees.
-
-</details>
-
-## Tests
-
-| Command                          | What it checks                                                                                                                       | Last result    |
-| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | -------------- |
-| `npm run test:contract`          | 28 SaySix tests, a randomized property test, and 11 passkey wallet tests (needs Rust)                                                | 40 of 40 pass  |
-| `npm test`                       | Client and web unit tests                                                                                                            | 33 of 33 pass  |
-| `npm run demo`                   | The full flow and six cheats in XLM, a Bayarin code, the same payment in USDC, then USDC from a passkey wallet, on testnet           | 21 of 21 pass  |
-| `npm run verify:ttl`             | Instance and code TTL on testnet                                                                                                     | about 180 days |
-| `npm run test:e2e`               | The landing page, `/pay` and `/till` in a browser, desktop and phone, no network                                                     | 20 of 20 pass  |
-| `SAYSIX_LIVE=1 npm run test:e2e` | Also pays 5 XLM through the landing page, and 2 USDC from `/pay` to `/till` twice: once with the browser wallet, once with a passkey | 3 of 3 pass    |
-
-The browser tests need Chromium once: `npx playwright install chromium`. Add
-`E2E_BASE_URL=https://saysix.vercel.app` to run them against the live site instead of a local build.
-The passkey test uses Chrome's virtual authenticator, which makes a real P-256 passkey and signs real WebAuthn
-answers; the wallet contract checks them on chain.
-
-The contract tests cover expiry at exactly 60 and 300 seconds, one charge per code, a swapped `charge_id`, paying twice, someone other
-than the payer approving, reusing codes, and the property that balances only change on a successful approve, by
-exactly the amount, with the contract's own balance always zero.
-
-## Running locally
-
-```bash
-npm install
-npm run dev            # the site at http://localhost:5173, against the testnet contract
-npm run demo           # the full flow and six cheats in a terminal
-npm test               # unit tests
-npm run test:e2e       # browser tests (after: npx playwright install chromium)
-npm run test:contract  # contract tests (needs Rust)
-```
-
-`npm run deploy:testnet` deploys a fresh contract. It is for maintainers and needs Rust and stellar-cli 30.0.1.
-
 ## Repository structure
 
 The contract, the TypeScript client, the web app and the demo script.
@@ -516,28 +563,6 @@ The contract, the TypeScript client, the web app and the demo script.
 | `docs/`                     | Research notes, plus the screenshots and media in this README                 |
 
 </details>
-
-## Roadmap
-
-Done during the hackathon:
-
-- The contract with open, charge, approve, reject and cancel, deployed on testnet with no admin.
-- A second deployment of the same code for Circle's testnet USDC, with a USDC or XLM choice on `/pay` and `/till`.
-- A passkey wallet contract on testnet, with **Pay with a passkey** on `/pay`.
-- One charge per code, a check number the buyer must pick before approving, and a Shop name not verified badge.
-- Bayarin: a 5-minute code that family far away can approve, with a WhatsApp link on `/pay`.
-- One TypeScript client shared by the site and the demo script.
-- The landing page with a live payment, four live cheats and a proof list, plus `/pay` and `/till` for two devices.
-- `npm run demo`, contract, unit and browser tests, and the demo video.
-
-Next, by phase (see [Go-to-market](#go-to-market)):
-
-- **January to March 2027:** an independent audit; the 0.25% fee in the contract, fixed at deploy and shown on the
-  phone; a fee relayer, so a buyer needs no XLM, also with a passkey; a verified shop name, so the phone can tell a
-  real shop from a typed label; passkey recovery, such as a second passkey or a recovery key.
-- **April to June 2027:** a pilot with one wallet partner and 20 shops in one city in Colombia or El Salvador.
-- **July to December 2027:** SaySix Pro for shops, a second wallet and a second country, and stable wallet app support
-  once Stellar Wallets Kit leaves beta.
 
 ## More
 
