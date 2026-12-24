@@ -43,6 +43,32 @@ The buyer can also pay with a passkey: a fingerprint, face or screen lock, with 
 | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
 | The contract is [deployed on testnet](https://stellar.expert/explorer/testnet/contract/CAY5MKSBQYBTGBAV3QRUQANWJNG7JW3ZST5FTNIEI3HFJUWX4Y3PJJNV), and the site at <https://saysix.vercel.app> pays through it. | 40 contract tests, 33 unit tests, 23 browser tests and a 21-check script against the live contracts. | The code is public on purpose. Money only moves when the payer signs `approve` for the exact charge their phone showed. |
 
+## For judges: where each part lives
+
+| What you want to check | Where it is                                                                                                                   |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| It works, live         | [Live app](https://saysix.vercel.app), [demo video](https://youtu.be/xmfPmE90uLA), [testing guide](#testing-guide-for-judges) |
+| It runs on chain       | [On-chain proof](#on-chain-proof): every step has a testnet transaction                                                       |
+| What is new            | [The solution](#the-solution), [Bayarin](#bayarin-pay-a-code-from-far-away)                                                   |
+| Who it is for          | [Who it is for](#who-it-is-for), [Business model](#business-model), [Go-to-market](#go-to-market)                             |
+| How it stays safe      | [Safety and trust](#safety-and-trust), [Try to cheat](https://saysix.vercel.app/#cheat)                                       |
+| Tests                  | [Tests](#tests): contract 40/40, unit 33/33, browser 23/23, `npm run demo` 21/21                                              |
+| What is not done yet   | [Limitations](#limitations), [Roadmap](#roadmap)                                                                              |
+
+## Check it yourself in 4 clicks, no money, no keys
+
+1. Open [saysix.vercel.app/pay](https://saysix.vercel.app/pay) on your phone and tap **Show my code**. A free testnet wallet is made in the browser.
+2. Open [saysix.vercel.app/till](https://saysix.vercel.app/till) on a laptop, type the six digits and an amount, and press **Charge**.
+3. On the phone, pick the number the till shows, then **Approve**.
+4. Press **View transaction** to see the payment on stellar.expert.
+
+## How Stellar is used
+
+- **Soroban contract:** one contract holds the codes and charges, checks every rule, and moves the token from payer to shop inside `approve`. It has no admin and never holds money.
+- **Tokens:** native XLM and Circle's testnet USDC, through their Stellar Asset Contracts, with the same contract code deployed twice.
+- **Passkeys:** a small Soroban custom account checks WebAuthn P-256 signatures, so a buyer can pay with a fingerprint, face or screen lock.
+- **Friendbot and the testnet exchange:** the browser wallet is funded by Friendbot and buys test USDC on the testnet exchange.
+
 ## Deployment
 
 | Field               | Value                                                                                                                                                                                                                                                                                                                                |
