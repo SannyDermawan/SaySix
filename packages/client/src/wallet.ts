@@ -149,7 +149,7 @@ async function submitAndWait(server: rpc.Server, tx: Transaction, what: string):
       const got = await server.getTransaction(sent.hash);
       if (got.status === rpc.Api.GetTransactionStatus.SUCCESS) return;
       if (got.status === rpc.Api.GetTransactionStatus.FAILED) throw new Error(`${what} failed: ${sent.hash}`);
-      await new Promise((r) => setTimeout(r, 1000));
+      await new Promise((r) => setTimeout(r, 400));
     }
     throw new Error(`${what} timed out: ${sent.hash}`);
   } catch (e) {

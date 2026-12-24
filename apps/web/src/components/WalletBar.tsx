@@ -20,7 +20,7 @@ export function WalletBar({
 }: {
   wallet: Wallet | null;
   currency?: Currency;
-  /** Forget this wallet and pick again. Shown as Reset, or Switch wallet for a wallet app. */
+  /** Forget this wallet and pick again. Shown as Change wallet. */
   onReset?: () => void;
 }) {
   const reduced = useReducedMotion();
@@ -79,7 +79,7 @@ export function WalletBar({
         )}
         {wallet && onReset && (
           <BarButton key="reset" onClick={onReset} reduced={reduced}>
-            {wallet.kind === "extension" ? "Switch wallet" : "Reset"}
+            Change wallet
           </BarButton>
         )}
       </AnimatePresence>
@@ -88,7 +88,7 @@ export function WalletBar({
 }
 
 /**
- * An underlined text button in the bar. While it fades out it no longer takes
+ * A small outlined button in the bar. While it fades out it no longer takes
  * presses, so a late tap can't run an action that has just gone away.
  */
 function BarButton({
@@ -116,7 +116,7 @@ function BarButton({
       {...pressable(reduced)}
       transition={{ duration: DUR.tap, layout: reduced ? { duration: 0 } : SPRING }}
       style={present ? undefined : { pointerEvents: "none" }}
-      className="underline decoration-line-strong underline-offset-2 hover:text-text"
+      className="ml-1 shrink-0 rounded-full border border-line-strong px-2.5 py-0.5 font-medium text-text transition-colors hover:bg-white/[0.06]"
     >
       {children}
     </motion.button>

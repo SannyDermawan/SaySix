@@ -6,8 +6,18 @@ import { useReducedMotion } from "../../lib/clock.ts";
 import { DUR, EASE_OUT, SPRING } from "../../lib/motion.ts";
 import type { SetupDetail, SetupProgress, SetupReason, SetupStep, WalletKind } from "../../lib/wallets.ts";
 
-/** After this long on one try, a step says that testnet is slow but still working. */
-export const SLOW_MS = 8000;
+/**
+ * How long a demo wallet usually takes, from real testnet runs: 6 to 11 seconds
+ * of faucet and ledger time, plus reading the balance back. Shown from the start
+ * of the loader so nobody thinks it is stuck.
+ */
+export const EXPECTED_TEXT = "This usually takes 10 to 20 seconds on testnet.";
+
+/**
+ * After this long on one try, a step says that testnet is slow but still working.
+ * Longer than any one step takes inside the expected range above.
+ */
+export const SLOW_MS = 15000;
 
 const STEPS: SetupStep[] = ["make", "fund", "ready"];
 
@@ -91,6 +101,8 @@ export function SetupLoader({
 }) {
   const reduced = useReducedMotion();
   const slow = useSlow(state.phase === "working" ? state.since : null);
+  const [startedAt] = useState(() => Date.now());
+  const elapsed = useElapsed(state.phase === "working" ? startedAt : null);
 
   const stateOf = (s: SetupStep): "done" | "active" | "failed" | "pending" => {
     if (state.phase === "ready") return "done";
@@ -116,6 +128,12 @@ export function SetupLoader({
         <Spinner spinning={state.phase === "working"} failed={state.phase === "failed"} reduced={reduced} />
         <p className="text-small font-medium">{title}</p>
       </div>
+      {state.phase === "working" && (
+        <p data-testid="wallet-setup-expected" className="mt-1.5 text-micro text-faint">
+          {EXPECTED_TEXT}
+          <span className="font-mono tabular"> {elapsed} s</span>
+        </p>
+      )}
       <ol aria-label="Wallet setup" className="mt-3 space-y-2.5">
         {STEPS.map((s) => {
           const at = stateOf(s);
@@ -176,6 +194,17 @@ export function SetupLoader({
       </ol>
     </div>
   );
+}
+
+/** Whole seconds since `start`, ticking while it is set. */
+function useElapsed(start: number | null): number {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (start === null) return;
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, [start]);
+  return start === null ? 0 : Math.max(0, Math.floor((now - start) / 1000));
 }
 
 /** True once `since` is more than SLOW_MS ago. */

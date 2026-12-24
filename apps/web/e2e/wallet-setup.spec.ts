@@ -51,8 +51,8 @@ test("return visit: the remembered wallet lands straight on paying", async ({ pa
   await expect(page.getByText("· 20 test USDC")).toBeVisible();
   expect(net.friendbotCalls()).toBe(0);
 
-  // Reset forgets it and goes back to the choices.
-  await page.getByRole("button", { name: "Reset" }).click();
+  // Change wallet forgets it and goes back to the choices.
+  await page.getByRole("button", { name: "Change wallet" }).click();
   await expect(page.getByRole("button", { name: "Use a demo wallet" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Show my code" })).toHaveCount(0);
 });
@@ -63,6 +63,9 @@ test("a slow faucet is tried again by itself, saying which try it is", async ({ 
   await page.goto("/pay");
   await page.getByRole("button", { name: "Use a demo wallet" }).click();
   await expect(page.getByText("The testnet faucet is slow. Trying again (2 of 3)…")).toBeVisible();
+  await expect(page.getByTestId("wallet-setup-expected")).toContainText(
+    "This usually takes 10 to 20 seconds on testnet.",
+  );
   await expect(page.getByTestId("wallet-spinner")).toBeVisible();
   await expect(page.getByText("The testnet faucet is slow. Trying again (3 of 3)…")).toBeVisible({
     timeout: 10_000,
