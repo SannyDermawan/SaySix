@@ -276,10 +276,10 @@ time limits are checked against ledger time.
 | <img src="docs/media/screens/landing.jpg" alt="The landing page hero" width="100%"> | <img src="docs/media/screens/live-demo.jpg" alt="The live demo: a phone and a till paying on testnet on one screen" width="100%"> |
 | "Pay with six digits." and the payment flow at a glance                             | Two test wallets, the real contract, one payment                                                                                  |
 
-| Try to cheat                                                                                                        | Proof                                                                                                             |
-| ------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| <img src="docs/media/screens/try-to-cheat.jpg" alt="Cheat buttons that run against the live contract" width="100%"> | <img src="docs/media/screens/proof.jpg" alt="The list of every testnet transaction behind the demo" width="100%"> |
-| Each button sets up a real code and asks the live contract to accept a cheat                                        | Every testnet transaction behind the demo, each linked to the explorer                                            |
+| Try to cheat                                                                                                                                                                              | Proof                                                                                                             |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| <img src="docs/media/screens/try-to-cheat.jpg" alt="All four cheats refused by the live contract: swap the charge, pay twice, approve too late, charge the same code again" width="100%"> | <img src="docs/media/screens/proof.jpg" alt="The list of every testnet transaction behind the demo" width="100%"> |
+| Each button sets up a real code and asks the live contract to accept a cheat                                                                                                              | Every testnet transaction behind the demo, each linked to the explorer                                            |
 
 **Till (shop, laptop) and Pay (buyer, phone).** The shop types the amount, its name and the buyer's six digits. The
 phone shows a code, then the charge to check and approve.
