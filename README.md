@@ -308,10 +308,11 @@ time limits are checked against ledger time.
 | <img src="docs/media/screens/try-to-cheat.jpg" alt="All four cheats refused by the live contract: swap the charge, pay twice, approve too late, charge the same code again" width="100%"> | <img src="docs/media/screens/proof.jpg" alt="The list of every testnet transaction behind the demo" width="100%"> |
 | Each button sets up a real code and asks the live contract to accept a cheat                                                                                                              | Every testnet transaction behind the demo, each linked to the explorer                                            |
 
-**Till (shop, laptop) and Pay (buyer, phone).** The shop types the amount, its name and the buyer's six digits. The
-phone shows a code, then the charge to check and approve.
+**Till (shop, laptop) and Pay (buyer, phone), on a first visit.** Each side picks a wallet first: Connect wallet or
+Use a demo wallet, and on the phone also Pay with a passkey. Then the shop types the amount, its name and the buyer's
+six digits, and the phone shows a code, then the charge to check and approve.
 
-<img src="docs/media/screens/till-and-pay.jpg" alt="The till page on a laptop beside the pay page on a phone" width="100%">
+<img src="docs/media/screens/till-and-pay.jpg" alt="The till page on a laptop and the pay page on a phone, each asking to pick a wallet first" width="100%">
 
 ## Code quality
 
