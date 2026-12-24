@@ -12,7 +12,7 @@ The buyer can also pay with a passkey: a fingerprint, face or screen lock, with 
 
 <p>
 <a href="https://saysix.vercel.app"><strong>Live app</strong></a>&nbsp;|&nbsp;
-<a href="https://youtu.be/HbTuW6fHuzE"><strong>Demo video</strong></a>&nbsp;|&nbsp;
+<a href="https://youtu.be/xmfPmE90uLA"><strong>Demo video</strong></a>&nbsp;|&nbsp;
 <a href="https://stellar.expert/explorer/testnet/contract/CAY5MKSBQYBTGBAV3QRUQANWJNG7JW3ZST5FTNIEI3HFJUWX4Y3PJJNV"><strong>Contract on stellar.expert</strong></a>&nbsp;|&nbsp;
 <a href="#on-chain-proof"><strong>On-chain proof</strong></a>&nbsp;|&nbsp;
 <a href="#business-model"><strong>Business model</strong></a>&nbsp;|&nbsp;
@@ -48,7 +48,7 @@ The buyer can also pay with a passkey: a fingerprint, face or screen lock, with 
 | Field               | Value                                                                                                                                                                                                                                                                                                                                |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Live app            | <https://saysix.vercel.app> · phone: [/pay](https://saysix.vercel.app/pay) · shop: [/till](https://saysix.vercel.app/till)                                                                                                                                                                                                           |
-| Demo video          | <https://youtu.be/HbTuW6fHuzE> (2 min 56 s)                                                                                                                                                                                                                                                                                          |
+| Demo video          | <https://youtu.be/xmfPmE90uLA> (2 min 49 s)                                                                                                                                                                                                                                                                                          |
 | USDC contract       | [`CBFGOJEVPCG6YINJTXZDQ4VFZI2PJYZODO2V2CLZ4UU5QAD7M62WSV7G`](https://stellar.expert/explorer/testnet/contract/CBFGOJEVPCG6YINJTXZDQ4VFZI2PJYZODO2V2CLZ4UU5QAD7M62WSV7G), paid in Circle's testnet USDC, [`CBIELTK6…DAMA`](https://stellar.expert/explorer/testnet/contract/CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA) |
 | Contract            | [`CAY5MKSBQYBTGBAV3QRUQANWJNG7JW3ZST5FTNIEI3HFJUWX4Y3PJJNV`](https://stellar.expert/explorer/testnet/contract/CAY5MKSBQYBTGBAV3QRUQANWJNG7JW3ZST5FTNIEI3HFJUWX4Y3PJJNV)                                                                                                                                                              |
 | Network             | Stellar testnet, protocol 30                                                                                                                                                                                                                                                                                                         |
@@ -62,15 +62,16 @@ The buyer can also pay with a passkey: a fingerprint, face or screen lock, with 
 
 ## Demo video
 
-<a href="https://youtu.be/HbTuW6fHuzE"><img src="docs/media/video-thumbnail.jpg" alt="Demo video thumbnail: six digit tiles and the line 'This payment took six digits.'" width="100%"></a>
+<a href="https://youtu.be/xmfPmE90uLA"><img src="docs/media/video-thumbnail.jpg" alt="Demo video thumbnail: six digit tiles and the line 'This payment took six digits.'" width="100%"></a>
 
-After a short animated opening, the video shows a real 5 XLM payment on testnet from the phone page to the till page,
-that payment on stellar.expert, three cheats the contract refuses, a 2 USDC payment approved with a passkey, and
-`npm run demo` in a terminal. In the passkey part, Chrome's test authenticator stands in for the fingerprint, and the
-video says so. The parts where we waited for a timer are shortened and marked on screen. The XLM payment in the video is
-[`5c084fe0…83e4`](https://stellar.expert/explorer/testnet/tx/5c084fe0e9ad3808735ed119fb61643fb39bcc69ad91367bd0c07d37d9fe83e4),
-and the passkey payment is
-[`ed064638…eba3f`](https://stellar.expert/explorer/testnet/tx/ed06463862b9f262e1a3e2655a1d7b85db50e08f2e421a12a6f399bc017eba3f).
+The video opens with 40 seconds of real news about the problems SaySix works on, with a countdown to the real demo.
+Then it shows real recordings on Stellar testnet: a 5 XLM payment from the phone page to the till page with the check
+number, a Bayarin payment approved from a phone that is not at the shop, the four cheats on the landing page, a 2 USDC
+payment approved with a passkey, and `npm run demo` in a terminal. In the passkey part, Chrome's test authenticator
+stands in for the fingerprint, and the video says so. Waits are shortened and marked on screen. The payments in the video
+are [`bc431bf0…49f2`](https://stellar.expert/explorer/testnet/tx/bc431bf0d0409a42f6d589a324a740434dbba64438f4fa42056491b1266049f2) (XLM),
+[`f5aa0c81…9257`](https://stellar.expert/explorer/testnet/tx/f5aa0c816e1400f3f55c3b1f7cd221013e4215b01dee08786a889af0784c9257) (Bayarin) and
+[`fad1d5d1…d520`](https://stellar.expert/explorer/testnet/tx/fad1d5d150c20a7204da312eab92455e5f3a22a6f474b5e72e5d428c2e17d520) (passkey).
 
 ## The problem
 
@@ -280,28 +281,29 @@ are typed, from `CodeOutOfRange` to `InsufficientBalance`, so the app can say ex
 
 Every row is a real transaction on Stellar testnet. Anyone can open it.
 
-| Action                                                                      | Proof                                                                                                                                          |
-| --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| Upload the contract code (24 Dec redeploy)                                  | [`84ae694d…0b5e`](https://stellar.expert/explorer/testnet/tx/84ae694d1263ba9a0e8924c260fdb00c0f065ef58286888cf000cc79e3480b5e)                 |
-| Deploy the XLM contract                                                     | [`2421a95c…d1e0`](https://stellar.expert/explorer/testnet/tx/2421a95caad083508678d08fb18fb55c6f12164b1fae5c4c6750f0192780d1e0)                 |
-| Keep it live on testnet for about 180 days                                  | [`8891b016…b5a8`](https://stellar.expert/explorer/testnet/tx/8891b016a63df6a8f6357457992beb3cb8e9937bedeff7c46b6c670d986cb5a8)                 |
-| `npm run demo`: the phone opens a code                                      | [`418f4376…ca8b`](https://stellar.expert/explorer/testnet/tx/418f437690368f900899a73921e57abd35bd006766baaa2e72bc9b432f58ca8b)                 |
-| `npm run demo`: the till charges 5 XLM                                      | [`fc6aa613…a418`](https://stellar.expert/explorer/testnet/tx/fc6aa613d5e120c926b55117d2fc4b7cb9118c717cb9c82ffa2e57b271d9a418)                 |
-| `npm run demo`: the phone approves, XLM moves                               | [`3bc6f0f3…fe45`](https://stellar.expert/explorer/testnet/tx/3bc6f0f3b423bc323c4796f8b3f7cce67f7e10e71d38d8ddb87441b6875cfe45)                 |
-| `npm run demo`: the phone rejects a charge, so the code takes no other      | [`ab9b5b2c…65de`](https://stellar.expert/explorer/testnet/tx/ab9b5b2c31948dfa9d03fc5c16aba9eb29cf1665178cd0f16c73fff56a0b65de)                 |
-| `npm run demo`: a Bayarin code opens for 5 minutes                          | [`c58caaee…02ca`](https://stellar.expert/explorer/testnet/tx/c58caaee2da4652d5411530629565e66dcb731c37d8fa9f6dd80c7121edd02ca)                 |
-| Deploy the USDC contract, same code                                         | [`490a8641…49c1`](https://stellar.expert/explorer/testnet/tx/490a8641b8be39b2e1255f09e9401d16f4d404b8a31f6d99350876ce8c8f49c1)                 |
-| `npm run demo`: the till charges 2 USDC                                     | [`f1f97944…34af`](https://stellar.expert/explorer/testnet/tx/f1f97944f1327bec5167729ba629cb2190f83cb0706056c4a69538a2cd9534af)                 |
-| `npm run demo`: the phone approves, USDC moves                              | [`11cde753…819b`](https://stellar.expert/explorer/testnet/tx/11cde7533a11909a7862a1a98bd23ce35fd6547758d03772db7dd1ff23dc819b)                 |
-| Passkey wallet code uploaded                                                | [`da9945b4…c87b`](https://stellar.expert/explorer/testnet/tx/da9945b499b8edc7e54e6035a5b14b836b7c8421a168bfaa83cd7cb983ccc87b)                 |
-| `npm run demo`: a passkey wallet is deployed                                | [`07c99c32…d0be`](https://stellar.expert/explorer/testnet/tx/07c99c328013ee9e1430904e3ca7f246ff9ebdc19af08819e20c1df1fdd4d0be)                 |
-| `npm run demo`: the passkey approves, USDC moves                            | [`37bc3bab…2e25`](https://stellar.expert/explorer/testnet/tx/37bc3babf7bbf8120bf42e43d4837350de1e6801e7f396df52a8f3bfaeec2e25)                 |
-| Current video, on the earlier deployment: 5 XLM paid from `/pay` to `/till` | [`5c084fe0…83e4`](https://stellar.expert/explorer/testnet/tx/5c084fe0e9ad3808735ed119fb61643fb39bcc69ad91367bd0c07d37d9fe83e4), ledger 6293742 |
+| Action                                                                 | Proof                                                                                                                          |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Upload the contract code (24 Dec redeploy)                             | [`84ae694d…0b5e`](https://stellar.expert/explorer/testnet/tx/84ae694d1263ba9a0e8924c260fdb00c0f065ef58286888cf000cc79e3480b5e) |
+| Deploy the XLM contract                                                | [`2421a95c…d1e0`](https://stellar.expert/explorer/testnet/tx/2421a95caad083508678d08fb18fb55c6f12164b1fae5c4c6750f0192780d1e0) |
+| Keep it live on testnet for about 180 days                             | [`8891b016…b5a8`](https://stellar.expert/explorer/testnet/tx/8891b016a63df6a8f6357457992beb3cb8e9937bedeff7c46b6c670d986cb5a8) |
+| `npm run demo`: the phone opens a code                                 | [`418f4376…ca8b`](https://stellar.expert/explorer/testnet/tx/418f437690368f900899a73921e57abd35bd006766baaa2e72bc9b432f58ca8b) |
+| `npm run demo`: the till charges 5 XLM                                 | [`fc6aa613…a418`](https://stellar.expert/explorer/testnet/tx/fc6aa613d5e120c926b55117d2fc4b7cb9118c717cb9c82ffa2e57b271d9a418) |
+| `npm run demo`: the phone approves, XLM moves                          | [`3bc6f0f3…fe45`](https://stellar.expert/explorer/testnet/tx/3bc6f0f3b423bc323c4796f8b3f7cce67f7e10e71d38d8ddb87441b6875cfe45) |
+| `npm run demo`: the phone rejects a charge, so the code takes no other | [`ab9b5b2c…65de`](https://stellar.expert/explorer/testnet/tx/ab9b5b2c31948dfa9d03fc5c16aba9eb29cf1665178cd0f16c73fff56a0b65de) |
+| `npm run demo`: a Bayarin code opens for 5 minutes                     | [`c58caaee…02ca`](https://stellar.expert/explorer/testnet/tx/c58caaee2da4652d5411530629565e66dcb731c37d8fa9f6dd80c7121edd02ca) |
+| Deploy the USDC contract, same code                                    | [`490a8641…49c1`](https://stellar.expert/explorer/testnet/tx/490a8641b8be39b2e1255f09e9401d16f4d404b8a31f6d99350876ce8c8f49c1) |
+| `npm run demo`: the till charges 2 USDC                                | [`f1f97944…34af`](https://stellar.expert/explorer/testnet/tx/f1f97944f1327bec5167729ba629cb2190f83cb0706056c4a69538a2cd9534af) |
+| `npm run demo`: the phone approves, USDC moves                         | [`11cde753…819b`](https://stellar.expert/explorer/testnet/tx/11cde7533a11909a7862a1a98bd23ce35fd6547758d03772db7dd1ff23dc819b) |
+| Passkey wallet code uploaded                                           | [`da9945b4…c87b`](https://stellar.expert/explorer/testnet/tx/da9945b499b8edc7e54e6035a5b14b836b7c8421a168bfaa83cd7cb983ccc87b) |
+| `npm run demo`: a passkey wallet is deployed                           | [`07c99c32…d0be`](https://stellar.expert/explorer/testnet/tx/07c99c328013ee9e1430904e3ca7f246ff9ebdc19af08819e20c1df1fdd4d0be) |
+| `npm run demo`: the passkey approves, USDC moves                       | [`37bc3bab…2e25`](https://stellar.expert/explorer/testnet/tx/37bc3babf7bbf8120bf42e43d4837350de1e6801e7f396df52a8f3bfaeec2e25) |
+| Demo video: 5 XLM paid from `/pay` to `/till`                          | [`bc431bf0…49f2`](https://stellar.expert/explorer/testnet/tx/bc431bf0d0409a42f6d589a324a740434dbba64438f4fa42056491b1266049f2) |
+| Demo video: Bayarin, paid from a phone not at the shop                 | [`f5aa0c81…9257`](https://stellar.expert/explorer/testnet/tx/f5aa0c816e1400f3f55c3b1f7cd221013e4215b01dee08786a889af0784c9257) |
 
 The contract was redeployed on 24 December 2026 to add one charge per code, 60-second codes and Bayarin. The earlier
 deployments, [`CBPDTLSP…LLH6`](https://stellar.expert/explorer/testnet/contract/CBPDTLSPEMNOLX4776OQCC2D4YFBVX3XVNH3KQCC6XQ55T7MCMIZLLH6) (XLM) and
 [`CD6KWGMF…B5EZ`](https://stellar.expert/explorer/testnet/contract/CD6KWGMFSOPSAT4WLQBS4D7K677AYFGGJ5T4PRMIRHJZTKNXKLNTB5EZ) (USDC), stay on testnet with their
-own payments, including the one in the current video.
+own payments, including those in the earlier video.
 
 The deploy and demo hashes are also in [`deployments/testnet.json`](deployments/testnet.json),
 [`deployments/testnet-usdc.json`](deployments/testnet-usdc.json) and
