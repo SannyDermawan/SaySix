@@ -7,5 +7,18 @@
   "deployTx": "2421a95caad083508678d08fb18fb55c6f12164b1fae5c4c6750f0192780d1e0",
   "extendTx": "8891b016a63df6a8f6357457992beb3cb8e9937bedeff7c46b6c670d986cb5a8",
   "deployedAt": "2026-12-24T15:52:59.613Z",
-  "demoTxs": []
+  "demoTxs": [
+    {
+      "label": "Phone opens a code",
+      "hash": "418f437690368f900899a73921e57abd35bd006766baaa2e72bc9b432f58ca8b"
+    },
+    {
+      "label": "Till charges 5 XLM",
+      "hash": "fc6aa613d5e120c926b55117d2fc4b7cb9118c717cb9c82ffa2e57b271d9a418"
+    },
+    {
+      "label": "Phone approves, XLM moves",
+      "hash": "3bc6f0f3b423bc323c4796f8b3f7cce67f7e10e71d38d8ddb87441b6875cfe45"
+    }
+  ]
 }

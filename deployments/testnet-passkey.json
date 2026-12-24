@@ -7,15 +7,15 @@
   "demoTxs": [
     {
       "label": "Deploy a passkey wallet",
-      "hash": "a26c9ad96cc70f41e874615e8a9a9a08776a87d0ca639ab79dcb48a9c99e5c18"
+      "hash": "07c99c328013ee9e1430904e3ca7f246ff9ebdc19af08819e20c1df1fdd4d0be"
     },
     {
       "label": "Passkey wallet opens a code",
-      "hash": "9262d7006638d21d4dfd4656dca40e897d28f6af319d320be46cdee111833dc8"
+      "hash": "414fb7ac6577274fb031bf889d9aab2f5b20fd46c5019735064d128d16c546f3"
     },
     {
       "label": "Passkey approves, USDC moves",
-      "hash": "f7cf45221c7188de7b7bb4a93ac3bd16453ba3d22d6033e6571739a1fd42488b"
+      "hash": "37bc3babf7bbf8120bf42e43d4837350de1e6801e7f396df52a8f3bfaeec2e25"
     }
   ]
 }

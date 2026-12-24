@@ -7,5 +7,18 @@
   "deployTx": "490a8641b8be39b2e1255f09e9401d16f4d404b8a31f6d99350876ce8c8f49c1",
   "extendTx": "40e8fadb156fc982e8a427226cdd91e86708c1aa507ddfa8c14386d01167a4a5",
   "deployedAt": "2026-12-24T15:53:20.278Z",
-  "demoTxs": []
+  "demoTxs": [
+    {
+      "label": "Phone opens a code",
+      "hash": "3b8c6000eca47706b0648fe1d437bbea181a65cfd43fc9b04ccbbc5dd3719963"
+    },
+    {
+      "label": "Till charges 2 USDC",
+      "hash": "f1f97944f1327bec5167729ba629cb2190f83cb0706056c4a69538a2cd9534af"
+    },
+    {
+      "label": "Phone approves, USDC moves",
+      "hash": "11cde7533a11909a7862a1a98bd23ce35fd6547758d03772db7dd1ff23dc819b"
+    }
+  ]
 }
