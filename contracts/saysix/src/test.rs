@@ -126,7 +126,7 @@ fn calls_without_auth_fail() {
 }
 
 #[test]
-fn code_expires_exactly_at_120_seconds() {
+fn code_expires_exactly_at_60_seconds() {
     let s = setup();
     s.client.open(&s.payer, &111);
     advance(&s.env, CODE_TTL_SECS - 1);
@@ -148,7 +148,7 @@ fn charge_one_second_before_expiry_still_lands() {
     let id = s
         .client
         .charge(&s.merchant, &112, &10, &label(&s.env, "x"), &0);
-    // The payer still gets the full 60 seconds, even past the code's 120.
+    // The payer still gets the full 60 seconds, even past the code's own 60.
     advance(&s.env, APPROVE_TTL_SECS - 1);
     s.client.approve(&s.payer, &112, &id);
 }
@@ -165,14 +165,12 @@ fn approval_expires_exactly_at_60_seconds() {
         s.client.try_approve(&s.payer, &222, &id),
         Err(Ok(Error::ApprovalExpired))
     );
-    // The code itself still has 60 seconds left, so it is open again.
-    assert_eq!(s.client.session(&222).unwrap().state, State::Open);
-    // After the code's own 120 seconds it is expired.
-    advance(&s.env, CODE_TTL_SECS - APPROVE_TTL_SECS);
+    // The voided charge closes the code: it reads as expired and takes no new charge.
     assert_eq!(s.client.session(&222).unwrap().state, State::Expired);
     assert_eq!(
-        s.client.try_approve(&s.payer, &222, &id),
-        Err(Ok(Error::ApprovalExpired))
+        s.client
+            .try_charge(&s.merchant, &222, &10, &label(&s.env, "x"), &1),
+        Err(Ok(Error::CodeUsed))
     );
     assert_eq!(s.token.balance(&s.merchant), 0);
 }
@@ -192,26 +190,69 @@ fn wrong_charge_id_fails() {
 }
 
 #[test]
-fn swapped_charge_after_reject_has_new_id() {
-    // The payer saw charge A, rejected it, and an attacker charged B. Approving
-    // with A's id must not pay B.
+fn no_second_charge_after_reject() {
+    // The payer saw charge A and rejected it. Nobody can send another charge to
+    // the same code, so a prank or swapped charge cannot follow on it.
     let s = setup();
     s.client.open(&s.payer, &334);
     let a = s
         .client
         .charge(&s.merchant, &334, &10, &label(&s.env, "Shop"), &0);
     s.client.reject(&s.payer, &334);
+    assert_eq!(s.client.session(&334).unwrap().state, State::Cancelled);
     let attacker = Address::generate(&s.env);
     advance(&s.env, 5);
-    let b = s
-        .client
-        .charge(&attacker, &334, &10, &label(&s.env, "Shop"), &0);
-    assert_ne!(a, b);
+    assert_eq!(
+        s.client
+            .try_charge(&attacker, &334, &10, &label(&s.env, "Shop"), &0),
+        Err(Ok(Error::CodeUsed))
+    );
+    assert_eq!(
+        s.client
+            .try_charge(&s.merchant, &334, &100, &label(&s.env, "Shop"), &0),
+        Err(Ok(Error::CodeUsed))
+    );
     assert_eq!(
         s.client.try_approve(&s.payer, &334, &a),
-        Err(Ok(Error::ChargeMismatch))
+        Err(Ok(Error::SessionClosed))
     );
     assert_eq!(s.token.balance(&attacker), 0);
+    assert_eq!(s.token.balance(&s.merchant), 0);
+}
+
+#[test]
+fn bayarin_code_lasts_300_seconds() {
+    let s = setup();
+    let expires = s.client.open_remote(&s.payer, &335);
+    assert_eq!(expires, s.env.ledger().timestamp() + REMOTE_CODE_TTL_SECS);
+    advance(&s.env, REMOTE_CODE_TTL_SECS - 1);
+    assert_eq!(s.client.session(&335).unwrap().state, State::Open);
+    let id = s
+        .client
+        .charge(&s.merchant, &335, &10, &label(&s.env, "Warung"), &0);
+    advance(&s.env, APPROVE_TTL_SECS - 1);
+    s.client.approve(&s.payer, &335, &id);
+    assert_eq!(s.token.balance(&s.merchant), 10);
+}
+
+#[test]
+fn bayarin_code_expires_at_300_seconds() {
+    let s = setup();
+    s.client.open_remote(&s.payer, &336);
+    advance(&s.env, REMOTE_CODE_TTL_SECS);
+    assert_eq!(s.client.session(&336).unwrap().state, State::Expired);
+    assert_eq!(
+        s.client
+            .try_charge(&s.merchant, &336, &10, &label(&s.env, "x"), &0),
+        Err(Ok(Error::CodeExpired))
+    );
+}
+
+#[test]
+fn a_normal_code_lasts_60_seconds() {
+    let s = setup();
+    let expires = s.client.open(&s.payer, &337);
+    assert_eq!(expires, s.env.ledger().timestamp() + 60);
 }
 
 #[test]
@@ -285,18 +326,20 @@ fn code_can_be_reused_after_paid_cancelled_or_expired() {
 }
 
 #[test]
-fn reject_then_charge_again() {
+fn reject_closes_the_code_and_a_new_code_works() {
     let s = setup();
     s.client.open(&s.payer, &777);
     let first = s
         .client
         .charge(&s.merchant, &777, &99, &label(&s.env, "x"), &1);
     s.client.reject(&s.payer, &777);
-    assert_eq!(s.client.session(&777).unwrap().state, State::Open);
+    assert_eq!(s.client.session(&777).unwrap().state, State::Cancelled);
     assert_eq!(
         s.client.try_approve(&s.payer, &777, &first),
-        Err(Ok(Error::NotCharged))
+        Err(Ok(Error::SessionClosed))
     );
+    // The payer opens the same code again and pays the right amount.
+    s.client.open(&s.payer, &777);
     advance(&s.env, 5);
     let second = s
         .client

@@ -27,7 +27,10 @@ mod test;
 /// Highest code a payer can open. Codes are shown as six digits with leading zeros.
 pub const MAX_CODE: u32 = 999_999;
 /// A code can be charged for this many seconds after it is opened.
-pub const CODE_TTL_SECS: u64 = 120;
+pub const CODE_TTL_SECS: u64 = 60;
+/// A Bayarin code, opened by someone who is not at the shop, lasts longer so
+/// the six digits can be sent by chat to the person at the till.
+pub const REMOTE_CODE_TTL_SECS: u64 = 300;
 /// After a charge lands, the payer has this many seconds to approve it.
 pub const APPROVE_TTL_SECS: u64 = 60;
 /// Longest label, in bytes.
@@ -51,7 +54,7 @@ pub enum Error {
     CodeInUse = 2,
     /// Nobody has opened this code.
     SessionNotFound = 3,
-    /// The code is older than 120 seconds.
+    /// The code is past its time (60 seconds, or 300 for a Bayarin code).
     CodeExpired = 4,
     /// Only the payer who opened the code can do this.
     NotPayer = 5,
@@ -75,6 +78,8 @@ pub enum Error {
     SessionClosed = 14,
     /// The payer's balance is lower than the amount.
     InsufficientBalance = 15,
+    /// The code already took a charge. A code takes one charge only.
+    CodeUsed = 16,
 }
 
 /// What is stored.
@@ -101,7 +106,7 @@ pub enum State {
     Paid = 3,
     /// The payer cancelled. Final.
     Cancelled = 4,
-    /// Time ran out. The code can be opened again.
+    /// Time ran out, or its one charge was voided. The code can be opened again.
     Expired = 5,
 }
 
@@ -226,35 +231,16 @@ impl SaySix {
         read_token(&env)
     }
 
-    /// Open `code` for `payer`. Fails while the code is live for anyone.
+    /// Open `code` for `payer` for 60 seconds. Fails while the code is live for anyone.
     /// Returns the ledger time at which the code stops accepting charges.
     pub fn open(env: Env, payer: Address, code: u32) -> Result<u64, Error> {
-        payer.require_auth();
-        check_code(code)?;
-        let now = env.ledger().timestamp();
-        if let Some(existing) = load(&env, code) {
-            match state_of(&existing, now) {
-                State::Open | State::Charged => return Err(Error::CodeInUse),
-                State::Paid | State::Cancelled | State::Expired => {}
-            }
-        }
-        let expires_at = now + CODE_TTL_SECS;
-        let session = Session {
-            payer: payer.clone(),
-            status: Status::Open,
-            opened_at: now,
-            expires_at,
-            charge: MaybeCharge::None,
-        };
-        save(&env, code, &session);
-        bump_instance(&env);
-        Opened {
-            code,
-            payer,
-            expires_at,
-        }
-        .publish(&env);
-        Ok(expires_at)
+        open_for(env, payer, code, CODE_TTL_SECS)
+    }
+
+    /// Bayarin: open `code` for 300 seconds, for a payer who is not at the shop
+    /// and gets the shop's details by chat. Everything else works as with `open`.
+    pub fn open_remote(env: Env, payer: Address, code: u32) -> Result<u64, Error> {
+        open_for(env, payer, code, REMOTE_CODE_TTL_SECS)
     }
 
     /// Send a charge to an open code. Returns the `charge_id` the payer must approve.
@@ -280,6 +266,8 @@ impl SaySix {
             State::Open => {}
             State::Charged => return Err(Error::AlreadyCharged),
             State::Paid => return Err(Error::AlreadyPaid),
+            // A code that already took a charge (rejected or voided) takes no other.
+            _ if session.charge.get().is_some() => return Err(Error::CodeUsed),
             State::Cancelled => return Err(Error::SessionClosed),
             State::Expired => return Err(Error::CodeExpired),
         }
@@ -360,7 +348,7 @@ impl SaySix {
         Ok(())
     }
 
-    /// Throw away the waiting charge. The code stays open until it expires.
+    /// Refuse the waiting charge. The code is closed: a code takes one charge only.
     pub fn reject(env: Env, payer: Address, code: u32) -> Result<(), Error> {
         payer.require_auth();
         check_code(code)?;
@@ -377,8 +365,7 @@ impl SaySix {
             State::Expired => return Err(Error::CodeExpired),
         }
         let charge = session.charge.get().cloned().ok_or(Error::NotCharged)?;
-        session.status = Status::Open;
-        session.charge = MaybeCharge::None;
+        session.status = Status::Cancelled;
         save(&env, code, &session);
         Rejected {
             code,
@@ -441,6 +428,35 @@ fn check_code(code: u32) -> Result<(), Error> {
     }
 }
 
+fn open_for(env: Env, payer: Address, code: u32, ttl: u64) -> Result<u64, Error> {
+    payer.require_auth();
+    check_code(code)?;
+    let now = env.ledger().timestamp();
+    if let Some(existing) = load(&env, code) {
+        match state_of(&existing, now) {
+            State::Open | State::Charged => return Err(Error::CodeInUse),
+            State::Paid | State::Cancelled | State::Expired => {}
+        }
+    }
+    let expires_at = now + ttl;
+    let session = Session {
+        payer: payer.clone(),
+        status: Status::Open,
+        opened_at: now,
+        expires_at,
+        charge: MaybeCharge::None,
+    };
+    save(&env, code, &session);
+    bump_instance(&env);
+    Opened {
+        code,
+        payer,
+        expires_at,
+    }
+    .publish(&env);
+    Ok(expires_at)
+}
+
 fn read_token(env: &Env) -> Address {
     env.storage().instance().get(&DataKey::Token).unwrap()
 }
@@ -464,8 +480,8 @@ fn bump_instance(env: &Env) {
 
 /// The state a reader should act on at ledger time `now`.
 ///
-/// A charge whose 60 seconds have passed is void: the code goes back to `Open`
-/// if its own 120 seconds are not over, otherwise it is `Expired`.
+/// A charge whose 60 seconds have passed is void, and so is its code: a code
+/// takes one charge only, so it reads as `Expired` and can be opened again.
 pub fn state_of(session: &Session, now: u64) -> State {
     match session.status {
         Status::Paid => State::Paid,
@@ -474,8 +490,6 @@ pub fn state_of(session: &Session, now: u64) -> State {
             let approve_by = session.charge.get().map(|c| c.approve_by).unwrap_or(0);
             if now < approve_by {
                 State::Charged
-            } else if now < session.expires_at {
-                State::Open
             } else {
                 State::Expired
             }
