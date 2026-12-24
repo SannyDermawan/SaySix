@@ -295,7 +295,7 @@ time limits are checked against ledger time.
 | `open(payer, code) -> u64`                                       | Payer     | Reserves the code for 60 seconds and returns when it stops taking charges       |
 | `charge(merchant, code, amount, label, reference) -> BytesN<32>` | Merchant  | Attaches one charge to an open code and returns its `charge_id`                 |
 | `approve(payer, code, charge_id)`                                | Payer     | Within 60 seconds of the charge, moves the amount from payer to merchant        |
-| `reject(payer, code)`                                            | Payer     | Throws the waiting charge away. The code stays open until it expires            |
+| `reject(payer, code)`                                            | Payer     | Refuses the waiting charge and closes the code. It takes no other charge       |
 | `cancel(payer, code)`                                            | Payer     | Closes the code. Nothing can be charged or paid on it afterwards                |
 | `session(code)`                                                  | Nobody    | Reads a code's state (Open, Charged, Paid, Cancelled or Expired) at ledger time |
 | `token()`                                                        | Nobody    | The token contract set at deploy time (native XLM on testnet)                   |
