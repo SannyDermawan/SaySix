@@ -33,14 +33,19 @@ test("a customer pays 2 USDC with a passkey, no wallet app", async ({ context })
 
   await phone.goto("/pay");
   await phone.getByRole("button", { name: "Pay with a passkey" }).click();
-  await phone.getByRole("button", { name: "Show my code" }).click();
+  await expect(phone.getByRole("list", { name: "Wallet setup" })).toBeVisible();
+  const showCode = phone.getByRole("button", { name: "Show my code" });
+  await expect(showCode).toBeEnabled({ timeout: 240_000 });
+  await showCode.click();
   const shown = phone.getByRole("group", { name: /^Your code is/ });
-  await expect(shown).toBeVisible({ timeout: 240_000 });
+  await expect(shown).toBeVisible({ timeout: 150_000 });
   await expect(phone.getByText(/Passkey wallet/)).toBeVisible();
   const code = ((await shown.getAttribute("aria-label")) ?? "").replace(/\D/g, "");
   expect(code).toMatch(/^\d{6}$/);
 
   await till.goto("/till");
+  await till.getByRole("button", { name: "Use a demo wallet" }).click();
+  await expect(till.getByLabel("Amount (USDC)")).toBeVisible({ timeout: 150_000 });
   await till.getByLabel("Amount (USDC)").fill("2");
   const pad = till.getByRole("group", { name: "Number pad" });
   for (const d of code) await pad.getByRole("button", { name: d, exact: true }).click();

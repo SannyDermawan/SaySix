@@ -1,4 +1,5 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+import { fakeTestnet, newKey, rememberWallet } from "./fake-testnet.ts";
 
 // These never touch the network beyond the local preview server: every request to
 // Stellar is refused, so they show what the site does before any wallet exists.
@@ -34,14 +35,32 @@ test("an unknown path falls back to the landing page", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toContainText("six digits.");
 });
 
-test("phone page starts at Show my code, on testnet", async ({ page }) => {
+/** A wallet this browser made before, with test money on a fake testnet: a return visit. */
+async function returning(page: Page, slot: "pay" | "till") {
+  const net = await fakeTestnet(page);
+  const key = newKey();
+  net.setAccount(key.address, 9000, 20);
+  await rememberWallet(page, slot, key.secret);
+}
+
+test("phone page starts with a wallet choice, on testnet", async ({ page }) => {
   await page.goto("/pay");
-  await expect(page.getByRole("button", { name: "Show my code" })).toBeVisible();
+  const choices = ["Connect wallet", "Use a demo wallet", "Pay with a passkey"];
+  for (const name of choices) await expect(page.getByRole("button", { name })).toBeVisible();
+  const order = await page
+    .getByRole("button")
+    .filter({ hasText: /^(Connect wallet|Use a demo wallet|Pay with a passkey)/ })
+    .evaluateAll((els) => els.map((el) => el.getAttribute("aria-label")));
+  expect(order).toEqual(choices);
+  await expect(page.getByText("testnet only")).toBeVisible();
+  await expect(page.getByText(/create wallet/i)).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Show my code" })).toHaveCount(0);
   await expect(page.getByText("testnet").first()).toBeVisible();
   await expect(page.getByRole("link", { name: "Open the till" })).toHaveAttribute("href", "/till");
 });
 
 test("phone page offers Bayarin, a code to pay for someone else", async ({ page }) => {
+  await returning(page, "pay");
   await page.goto("/pay");
   const remote = page.getByRole("button", { name: /Pay for someone else/ });
   await expect(remote).toBeVisible();
@@ -59,7 +78,16 @@ test("landing page explains Bayarin with a sourced remittance cost", async ({ pa
   );
 });
 
+test("till asks where the money arrives before the first sale", async ({ page }) => {
+  await page.goto("/till");
+  await expect(page.getByText("This is where the money arrives, and it signs each charge.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Connect wallet" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Use a demo wallet" })).toBeVisible();
+  await expect(page.getByLabel("Amount (USDC)")).toHaveCount(0);
+});
+
 test("till takes six digits and an amount before it will charge", async ({ page }) => {
+  await returning(page, "till");
   await page.goto("/till");
   const charge = page.getByRole("button", { name: /^Charge/ });
   const pad = page.getByRole("group", { name: "Number pad" });
@@ -88,12 +116,14 @@ test("till takes six digits and an amount before it will charge", async ({ page 
 });
 
 test("till fills the sale from a link and says which values it ignored", async ({ page }) => {
+  await returning(page, "till");
   await page.goto("/till?amount=2.5&label=Corner%20Cafe&ref=abc");
   await expect(page.getByLabel("Amount (USDC)")).toHaveValue("2.5");
   await expect(page.getByRole("status")).toContainText("Ignored a link value that was not valid: ref");
 });
 
 test("till and phone default to USDC and can switch to XLM", async ({ page }) => {
+  await returning(page, "till");
   await page.goto("/till");
   const picker = page.getByRole("radiogroup", { name: "Charge in" });
   await expect(picker.getByRole("radio", { name: /USDC/ })).toHaveAttribute("aria-checked", "true");
@@ -109,8 +139,7 @@ test("till and phone default to USDC and can switch to XLM", async ({ page }) =>
 
 test("phone page offers a passkey and says what it will ask for", async ({ page }) => {
   await page.goto("/pay");
-  await page.getByRole("button", { name: "Pay with a passkey" }).click();
-  await expect(page.getByText(/fingerprint, face or screen lock/)).toBeVisible();
-  await expect(page.getByRole("button", { name: "Pay with a passkey" })).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Show my code" })).toBeEnabled();
+  const passkey = page.getByRole("button", { name: "Pay with a passkey" });
+  await expect(passkey).toBeVisible();
+  await expect(passkey).toHaveAccessibleDescription(/fingerprint, face or screen lock/);
 });

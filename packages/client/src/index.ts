@@ -63,3 +63,4 @@ export {
   type PasskeyRecord,
   type PasskeySign,
 } from "./passkey.ts";
+export { loadBrowserWallet, makeBrowserWallet, testnetAccountExists, topUpTestnetXlm } from "./wallet.ts";

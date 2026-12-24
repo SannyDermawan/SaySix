@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
-import { motion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { RULES } from "@saysix/client";
 import { durationText, useReducedMotion } from "../../lib/clock.ts";
 import type { Currency } from "../../lib/client.ts";
 import { Button } from "../Button.tsx";
+import { revealProps } from "../till/motion.ts";
 import { SwapText, rise } from "./motionBits.tsx";
 
 /** The first screen: what SaySix does, and the buttons that open a code. */
@@ -16,7 +17,7 @@ export function StartView({
   onStartRemote,
   tab,
 }: {
-  /** True while the testnet wallet is being made. */
+  /** True while the wallet is being fetched for the first code. */
   busy: boolean;
   preview: boolean;
   currency: Currency;
@@ -27,6 +28,9 @@ export function StartView({
 }) {
   const reduced = useReducedMotion();
   const up = rise(reduced);
+  // Outside a preview, no onStart means no wallet is ready yet: `startExtra` holds the
+  // wallet step instead, and the buttons appear once it is done.
+  const ready = preview || onStart !== undefined;
   return (
     <div className="flex flex-1 flex-col">
       <motion.p variants={up} className="text-[22px] font-semibold leading-7 tracking-[-0.3px] text-balance">
@@ -54,27 +58,33 @@ export function StartView({
       )}
       <motion.div variants={up} className="mt-auto pt-6">
         {startExtra}
-        <Button size="lg" className="w-full" onClick={onStart} disabled={busy} tabIndex={tab}>
-          <SwapText text={busy ? "Making a testnet wallet…" : "Show my code"} reduced={reduced} />
-        </Button>
-        {onStartRemote && (
-          <>
-            <Button
-              variant="secondary"
-              size="lg"
-              className="mt-2 w-full"
-              onClick={onStartRemote}
-              disabled={busy}
-              tabIndex={tab}
-            >
-              Pay for someone else (Bayarin)
-            </Button>
-            <p className="mt-2 text-center text-micro text-faint">
-              A code that lasts {durationText(RULES.remoteCodeSeconds)}, sent by chat to someone at a shop.
-              You approve from here.
-            </p>
-          </>
-        )}
+        <AnimatePresence initial={false}>
+          {ready && (
+            <motion.div key="buttons" {...revealProps(reduced)}>
+              <Button size="lg" className="w-full" onClick={onStart} disabled={busy} tabIndex={tab}>
+                <SwapText text={busy ? "Getting your wallet…" : "Show my code"} reduced={reduced} />
+              </Button>
+              {onStartRemote && (
+                <>
+                  <Button
+                    variant="secondary"
+                    size="lg"
+                    className="mt-2 w-full"
+                    onClick={onStartRemote}
+                    disabled={busy}
+                    tabIndex={tab}
+                  >
+                    Pay for someone else (Bayarin)
+                  </Button>
+                  <p className="mt-2 text-center text-micro text-faint">
+                    A code that lasts {durationText(RULES.remoteCodeSeconds)}, sent by chat to someone at a
+                    shop. You approve from here.
+                  </p>
+                </>
+              )}
+            </motion.div>
+          )}
+        </AnimatePresence>
       </motion.div>
     </div>
   );

@@ -7,7 +7,7 @@ import { DUR, SPRING, fadeVariants, pressable } from "../lib/motion.ts";
 import type { Wallet } from "../lib/wallets.ts";
 
 const WALLET_LABEL: Record<Wallet["kind"], string> = {
-  browser: "Testnet wallet, made in this browser",
+  browser: "Demo wallet, testnet only",
   extension: "Wallet app",
   passkey: "Passkey wallet",
 };
@@ -17,14 +17,11 @@ export function WalletBar({
   wallet,
   currency = "XLM",
   onReset,
-  onConnect,
-  onPasskey,
 }: {
   wallet: Wallet | null;
   currency?: Currency;
+  /** Forget this wallet and pick again. Shown as Reset, or Switch wallet for a wallet app. */
   onReset?: () => void;
-  onConnect?: () => void;
-  onPasskey?: () => void;
 }) {
   const reduced = useReducedMotion();
   const [balance, setBalance] = useState<bigint | null>(null);
@@ -70,29 +67,19 @@ export function WalletBar({
                   animate={{ opacity: 1 }}
                   transition={{ duration: reduced ? 0.12 : DUR.quick }}
                 >
-                  · {formatAmount((balance / 100_000n) * 100_000n)} {currency}
+                  · {formatAmount((balance / 100_000n) * 100_000n)} test {currency}
                 </motion.span>
               </>
             )}
           </motion.span>
         ) : (
           <motion.span key="no-wallet" {...piece} transition={{ layout }}>
-            A free testnet wallet is made in this browser when you start.
+            No wallet yet. Everything here runs on Stellar testnet, with test money.
           </motion.span>
         )}
-        {wallet && wallet.kind !== "extension" && onReset && (
+        {wallet && onReset && (
           <BarButton key="reset" onClick={onReset} reduced={reduced}>
-            Reset
-          </BarButton>
-        )}
-        {onPasskey && !wallet && (
-          <BarButton key="passkey" onClick={onPasskey} reduced={reduced}>
-            Pay with a passkey
-          </BarButton>
-        )}
-        {onConnect && !wallet && (
-          <BarButton key="connect" onClick={onConnect} reduced={reduced}>
-            Use a wallet app instead
+            {wallet.kind === "extension" ? "Switch wallet" : "Reset"}
           </BarButton>
         )}
       </AnimatePresence>

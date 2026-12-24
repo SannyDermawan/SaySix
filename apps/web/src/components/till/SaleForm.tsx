@@ -159,7 +159,7 @@ export function SaleForm({
                       transition={reduced ? { duration: 0 } : { duration: DUR.quick, ease: EASE_OUT }}
                     >
                       {view.step === "wallet"
-                        ? "Making a testnet wallet…"
+                        ? "Getting your wallet…"
                         : `Charge ${formatSafe(amount)} ${currency}`}
                     </motion.span>
                   </Button>

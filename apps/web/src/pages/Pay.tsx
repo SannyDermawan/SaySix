@@ -1,44 +1,43 @@
-import { useCallback, useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { motion } from "motion/react";
+import { SaySixError } from "@saysix/client";
 
 import { AppNav, NavPill } from "../components/AppNav.tsx";
 import { CurrencyPicker } from "../components/CurrencyPicker.tsx";
 import { PayScreen } from "../components/PayScreen.tsx";
 import { WalletBar } from "../components/WalletBar.tsx";
+import { WalletStep, useReadyHold } from "../components/wallet/WalletStep.tsx";
+import { useWalletSetup } from "../components/wallet/useWalletSetup.ts";
 import { BarTag, Window } from "../components/Window.tsx";
 import { usePayFlow } from "../flows/usePayFlow.ts";
 import { isDeployed, type Currency } from "../lib/client.ts";
 import { useReducedMotion } from "../lib/clock.ts";
-import { collapseVariants, pageStagger, pageVariants } from "../lib/motion.ts";
-import {
-  browserWallet,
-  extensionWallet,
-  passkeyWallet,
-  resetBrowserWallet,
-  resetPasskeyWallet,
-  type Wallet,
-} from "../lib/wallets.ts";
+import { pageStagger, pageVariants } from "../lib/motion.ts";
+import type { Wallet } from "../lib/wallets.ts";
 
-type WalletChoice = "browser" | "app" | "passkey";
-
-/** /pay: the customer's phone. Mobile first. */
+/** /pay: the customer's phone. Mobile first. Pick a wallet, then pay with it. */
 export function PayPage() {
-  const [choice, setChoice] = useState<WalletChoice>("browser");
   const [currency, setCurrency] = useState<Currency>("USDC");
+  const wallets = useWalletSetup("pay", currency);
+  const holding = useReadyHold(wallets.setup);
+  const ready = wallets.wallet !== null && !holding ? wallets.wallet : null;
   const getWallet = useCallback(
-    (): Promise<Wallet> =>
-      choice === "app"
-        ? extensionWallet()
-        : choice === "passkey"
-          ? passkeyWallet(currency)
-          : browserWallet("pay", currency),
-    [choice, currency],
+    (): Promise<Wallet> => (ready ? Promise.resolve(ready) : Promise.reject(new SaySixError("Network"))),
+    [ready],
   );
   const flow = usePayFlow("pay", getWallet, currency);
   const reduced = useReducedMotion();
   const item = pageVariants(reduced);
-  // What the next press of Show my code will ask for, while no wallet is in use yet.
-  const hint = flow.wallet ? null : choice === "app" ? "app" : choice === "passkey" ? "passkey" : null;
+  const atStart = flow.view.step === "start";
+
+  // Back at the start after a code (paid, closed or reset): check the balance again,
+  // so a demo wallet that ran low is topped up before the next payment.
+  const { refresh } = wallets;
+  const wasAtStart = useRef(true);
+  useEffect(() => {
+    if (atStart && !wasAtStart.current) refresh();
+    wasAtStart.current = atStart;
+  }, [atStart, refresh]);
 
   return (
     <motion.main
@@ -66,8 +65,8 @@ export function PayPage() {
             <PayScreen
               view={flow.view}
               error={flow.error}
-              onStart={flow.start}
-              onStartRemote={flow.startRemote}
+              onStart={ready ? flow.start : undefined}
+              onStartRemote={ready ? flow.startRemote : undefined}
               onNewCode={flow.newCode}
               onApprove={flow.approve}
               onReject={flow.reject}
@@ -76,12 +75,23 @@ export function PayPage() {
               header={false}
               currency={currency}
               startExtra={
-                <CurrencyPicker
-                  value={currency}
-                  onChange={setCurrency}
-                  label="Pay in"
-                  disabled={flow.view.step !== "start"}
-                />
+                <>
+                  <CurrencyPicker
+                    value={currency}
+                    onChange={setCurrency}
+                    label="Pay in"
+                    disabled={
+                      !atStart || wallets.setup.status === "working" || wallets.setup.status === "checking"
+                    }
+                  />
+                  <WalletStep
+                    slot="pay"
+                    api={wallets}
+                    currency={currency}
+                    onCurrency={setCurrency}
+                    holding={holding}
+                  />
+                </>
               }
             />
           ) : (
@@ -91,43 +101,17 @@ export function PayPage() {
       </motion.div>
       <motion.div variants={item} className="mt-3 px-2">
         <WalletBar
-          wallet={flow.wallet}
+          wallet={wallets.wallet ?? flow.wallet}
           currency={currency}
           onReset={
-            flow.view.step === "start" || flow.view.step === "ended"
+            wallets.setup.status !== "choose" && (atStart || flow.view.step === "ended")
               ? () => {
-                  if (flow.wallet?.kind === "passkey") resetPasskeyWallet();
-                  else resetBrowserWallet("pay");
-                  window.location.reload();
+                  flow.reset();
+                  wallets.reset();
                 }
               : undefined
           }
-          onConnect={choice === "app" ? undefined : () => setChoice("app")}
-          onPasskey={choice === "passkey" ? undefined : () => setChoice("passkey")}
         />
-        <AnimatePresence initial={false} mode="wait">
-          {hint && (
-            <motion.div
-              key={hint}
-              variants={collapseVariants(reduced)}
-              initial="initial"
-              animate="animate"
-              exit="exit"
-              className="overflow-hidden"
-            >
-              {hint === "app" ? (
-                <p className="mt-1 text-micro text-faint">
-                  Your wallet app will open when you press Show my code. It must be set to testnet.
-                </p>
-              ) : (
-                <p className="mt-1 text-micro text-faint">
-                  Your device will ask for your fingerprint, face or screen lock when you press Show my code.
-                  The first time, it makes a passkey and a wallet contract on testnet.
-                </p>
-              )}
-            </motion.div>
-          )}
-        </AnimatePresence>
       </motion.div>
     </motion.main>
   );
