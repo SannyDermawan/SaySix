@@ -2,7 +2,8 @@ import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { motion, useInView, useMotionValue, useSpring } from "motion/react";
 import { Reveal } from "../components/Reveal.tsx";
 import { SectionHead } from "../components/SectionHead.tsx";
-import { useReducedMotion } from "../lib/clock.ts";
+import { RULES } from "@saysix/client";
+import { durationText, useReducedMotion } from "../lib/clock.ts";
 import { Phone, STAGES, Terminal, stageOf, useScene, type Scene } from "./heroScene.tsx";
 
 const DeviceScene = lazy(() => import("./DeviceScene.tsx"));
@@ -10,7 +11,7 @@ const DeviceScene = lazy(() => import("./DeviceScene.tsx"));
 const STEPS = [
   {
     title: "Your phone opens a code",
-    body: "Six random digits, claimed on the contract for two minutes. Only your phone can use them.",
+    body: `Six random digits, claimed on the contract for ${durationText(RULES.codeSeconds)}. Only your phone can use them, and only for one charge.`,
   },
   {
     title: "The till types it in",
@@ -18,7 +19,7 @@ const STEPS = [
   },
   {
     title: "You check, then say yes",
-    body: "Both screens show the same match mark. You have 60 seconds to approve, or you reject.",
+    body: `You pick the number the till shows, then have ${RULES.approveSeconds} seconds to approve, or you reject.`,
   },
   {
     title: "The money moves",

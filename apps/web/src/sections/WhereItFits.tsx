@@ -1,3 +1,4 @@
+import { RULES } from "@saysix/client";
 import { CountUp } from "../components/CountUp.tsx";
 import { Reveal } from "../components/Reveal.tsx";
 import { SectionHead } from "../components/SectionHead.tsx";
@@ -46,8 +47,18 @@ const NUMBERS = [
     suffix: "",
     label: "possible codes, each one claimed by one phone at a time",
   },
-  { value: 120, decimals: 0, suffix: " s", label: "a code stays open before it is free again" },
-  { value: 60, decimals: 0, suffix: " s", label: "to look at the charge and say yes, or nothing moves" },
+  {
+    value: RULES.codeSeconds,
+    decimals: 0,
+    suffix: " s",
+    label: "a code stays open, for one charge only",
+  },
+  {
+    value: RULES.approveSeconds,
+    decimals: 0,
+    suffix: " s",
+    label: "to look at the charge and say yes, or nothing moves",
+  },
   {
     value: 2.9,
     decimals: 1,

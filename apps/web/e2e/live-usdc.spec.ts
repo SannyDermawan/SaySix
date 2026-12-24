@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { pickTillNumber } from "./check-number.ts";
 import { viaNode } from "./via-node.ts";
 
 // One real USDC payment on Stellar testnet, through the separate /pay and /till pages.
@@ -30,6 +31,7 @@ test("a customer pays 2 USDC from the phone page to the till page", async ({ con
   const approve = phone.getByRole("button", { name: /^Approve/ });
   await expect(approve).toBeVisible({ timeout: 150_000 });
   await expect(phone.getByText(/USDC/).first()).toBeVisible();
+  await pickTillNumber(phone.locator("body"), till.locator("body"));
   await approve.click();
 
   await expect(phone.getByText("Paid", { exact: true })).toBeVisible({ timeout: 120_000 });

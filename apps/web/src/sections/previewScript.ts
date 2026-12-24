@@ -36,6 +36,8 @@ export interface PreviewFrame {
   tillCode: string;
   /** Which device the eye should be on, for a subtle highlight. */
   focus: "pay" | "till" | "both";
+  /** The check number the buyer has picked on the phone, once they have read it off the till. */
+  payPick?: string;
   /** Seconds shown on the visible countdown, ticking with the loop. */
   seconds: number;
 }
@@ -54,7 +56,7 @@ export function previewFrame(t: number): PreviewFrame {
 
 function frameAt(t: number): Omit<PreviewFrame, "seconds"> {
   const code = "428913";
-  const open: PayView = { step: "open", code: CODE, expiresAt: NOW + 120, now: NOW };
+  const open: PayView = { step: "open", code: CODE, expiresAt: NOW + RULES.codeSeconds, now: NOW };
   const form: TillView = { step: "form" };
   if (t < 1200) return { pay: { step: "start" }, payLit: 0, till: form, tillCode: "", focus: "pay" };
   if (t < 2000)
@@ -75,9 +77,12 @@ function frameAt(t: number): Omit<PreviewFrame, "seconds"> {
   }
   if (t < 7000)
     return { pay: open, payLit: 6, till: { step: "charging", tx: "sent" }, tillCode: code, focus: "till" };
+  // The buyer reads the number off the till and picks it (8.2 s), then approves.
+  const pick = t >= 8200 ? tillCharge.mark.number : undefined;
   if (t < 9400)
     return {
       pay: { step: "charged", code: CODE, charge, now: NOW + 2 },
+      ...(pick ? { payPick: pick } : {}),
       payLit: 6,
       till: { step: "waiting", charge: tillCharge, now: NOW + 2 },
       tillCode: code,
@@ -86,6 +91,7 @@ function frameAt(t: number): Omit<PreviewFrame, "seconds"> {
   if (t < 10_400)
     return {
       pay: { step: "approving", code: CODE, charge, tx: "sent" },
+      payPick: tillCharge.mark.number,
       payLit: 6,
       till: { step: "waiting", charge: tillCharge, now: NOW + 5 },
       tillCode: code,

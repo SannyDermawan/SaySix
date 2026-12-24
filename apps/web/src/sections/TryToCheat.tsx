@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { nativeToScVal } from "@stellar/stellar-sdk";
 import {
   MESSAGES,
   RULES,
@@ -15,7 +16,7 @@ import { SectionHead } from "../components/SectionHead.tsx";
 import { getClient, isDeployed } from "../lib/client.ts";
 import { browserWallet } from "../lib/wallets.ts";
 
-type Attempt = "swap" | "twice" | "late";
+type Attempt = "swap" | "twice" | "late" | "again";
 
 interface Result {
   state: "idle" | "running" | "done" | "failed";
@@ -44,6 +45,12 @@ const ATTEMPTS: { id: Attempt; title: string; body: string; expect: ErrorKind }[
     body: "Let a charge sit for 60 seconds, then try to approve it.",
     expect: "ApprovalExpired",
   },
+  {
+    id: "again",
+    title: "Charge the same code again",
+    body: "The till charges your code, you reject it, then the till charges the same code again for ten times as much.",
+    expect: "CodeUsed",
+  },
 ];
 
 const SMALL = 1_000_000n; // 0.1 test XLM
@@ -53,6 +60,7 @@ export function TryToCheat() {
     swap: { state: "idle", setup: [] },
     twice: { state: "idle", setup: [] },
     late: { state: "idle", setup: [] },
+    again: { state: "idle", setup: [] },
   });
   const busy = Object.values(results).some((r) => r.state === "running");
 
@@ -87,6 +95,11 @@ export function TryToCheat() {
         const paid = await client.approve(payer.signer, code, chargeId);
         setup.push({ label: "approve", hash: paid.hash });
         update(id, { setup: [...setup] });
+      } else if (id === "again") {
+        update(id, { line: "Phone rejects it…" });
+        const rejected = await client.reject(payer.signer, code);
+        setup.push({ label: "reject", hash: rejected.hash });
+        update(id, { setup: [...setup] });
       } else {
         const session = await client.readSession(code);
         let left = Math.max(1, (session?.charge?.approveBy ?? 0) - (session?.now ?? 0)) + 6;
@@ -100,7 +113,18 @@ export function TryToCheat() {
 
       update(id, { line: "Asking the contract…" });
       try {
-        await client.dryRun(payer.address, "approve", [addr(payer.address), u32(code), bytes32(chargeId)]);
+        if (id === "again") {
+          // The till tries a second, bigger charge on the code the payer turned down.
+          await client.dryRun(till.address, "charge", [
+            addr(till.address),
+            u32(code),
+            nativeToScVal(SMALL * 10n, { type: "i128" }),
+            nativeToScVal("Cheat test", { type: "string" }),
+            nativeToScVal(0n, { type: "u64" }),
+          ]);
+        } else {
+          await client.dryRun(payer.address, "approve", [addr(payer.address), u32(code), bytes32(chargeId)]);
+        }
         update(id, {
           state: "done",
           line: undefined,
@@ -127,7 +151,7 @@ export function TryToCheat() {
         accent="try to cheat."
         lead="Each button sets up a real code and charge on testnet, then asks the live contract to accept a cheat. This page does not decide. The contract does."
       />
-      <ul className="mt-12 grid gap-4 lg:grid-cols-3">
+      <ul className="mt-12 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         {ATTEMPTS.map((a, i) => {
           const r = results[a.id];
           return (
@@ -207,8 +231,8 @@ export function TryToCheat() {
         })}
       </ul>
       <p className="mt-5 max-w-[760px] font-mono text-[11.5px] leading-[19px] text-faint">
-        Codes last {RULES.codeSeconds} s, charges {RULES.approveSeconds} s. The setup is real; the cheat
-        itself is simulated against the live contract and never submitted.
+        Codes last {RULES.codeSeconds} s and take one charge; charges last {RULES.approveSeconds} s. The setup
+        is real; the cheat itself is simulated against the live contract and never submitted.
       </p>
     </section>
   );

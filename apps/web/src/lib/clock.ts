@@ -32,3 +32,10 @@ export function useReducedMotion(): boolean {
   }, []);
   return reduced;
 }
+
+/** "1 minute", "5 minutes", "90 seconds": a rule's length in words. */
+export function durationText(seconds: number): string {
+  if (seconds % 60 !== 0) return `${seconds} seconds`;
+  const m = seconds / 60;
+  return m === 1 ? "1 minute" : `${m} minutes`;
+}

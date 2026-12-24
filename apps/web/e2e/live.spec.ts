@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { pickTillNumber } from "./check-number.ts";
 
 // One real payment on Stellar testnet, through the "Buy a coffee" panel on the landing
 // page: it makes two Friendbot wallets, shows a code, types it at the till, charges
@@ -42,6 +43,7 @@ test("a customer pays 5 XLM with six digits on testnet", async ({ page }) => {
 
   const approve = panel.getByRole("button", { name: /^Approve/ });
   await expect(approve).toBeVisible({ timeout: 90_000 });
+  await pickTillNumber(panel, panel);
   await approve.click();
 
   await expect(panel.getByText(/Paid on chain/)).toBeVisible({ timeout: 120_000 });

@@ -129,9 +129,11 @@ export function useTillFlow(
             return;
           }
           stop();
+          // The payer turning the charge down (reject, or cancel while charged) closes
+          // the code: a code takes one charge only.
           const reason =
             s?.state === "Cancelled"
-              ? "cancelled"
+              ? "rejected"
               : s && s.now >= charge.approveBy
                 ? "timeout"
                 : !s || s.state === "Expired"

@@ -197,7 +197,16 @@ function PreviewPanes({ onTouch, starting }: { onTouch: () => void; starting: bo
     >
       <div inert>
         <Panes
-          phone={<PayScreen view={f.pay} lit={f.payLit} preview previewSeconds={f.seconds} header={false} />}
+          phone={
+            <PayScreen
+              view={f.pay}
+              lit={f.payLit}
+              preview
+              previewSeconds={f.seconds}
+              previewPick={f.payPick}
+              header={false}
+            />
+          }
           till={
             <TillScreen
               view={f.till}
@@ -229,6 +238,7 @@ function LivePanes({ wallets }: { wallets: Promise<[Wallet, Wallet]> }) {
           view={pay.view}
           error={pay.error}
           onStart={pay.start}
+          onNewCode={pay.newCode}
           onApprove={pay.approve}
           onReject={pay.reject}
           onCancel={pay.cancel}

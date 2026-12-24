@@ -12,7 +12,7 @@ test("landing page says what SaySix is and links to every section", async ({ pag
   await expect(page.getByRole("heading", { level: 1 })).toContainText("six digits.");
   await expect(page.getByRole("button", { name: "Try it live" })).toBeVisible();
 
-  for (const id of ["how", "try", "cheat", "fits", "plan", "proof"]) {
+  for (const id of ["how", "try", "cheat", "fits", "bayarin", "plan", "proof"]) {
     await expect(page.locator(`#${id}`)).toBeAttached();
   }
   if (!isMobile) {
@@ -39,6 +39,24 @@ test("phone page starts at Show my code, on testnet", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Show my code" })).toBeVisible();
   await expect(page.getByText("testnet").first()).toBeVisible();
   await expect(page.getByRole("link", { name: "Open the till" })).toHaveAttribute("href", "/till");
+});
+
+test("phone page offers Bayarin, a code to pay for someone else", async ({ page }) => {
+  await page.goto("/pay");
+  const remote = page.getByRole("button", { name: /Pay for someone else/ });
+  await expect(remote).toBeVisible();
+  await expect(remote).toBeEnabled();
+  await expect(page.getByText(/A code that lasts 5 minutes, sent by chat/)).toBeVisible();
+  await expect(page.getByText(/The code lasts 1 minute\./)).toBeVisible();
+});
+
+test("landing page explains Bayarin with a sourced remittance cost", async ({ page }) => {
+  await page.goto("/");
+  const section = page.locator("#bayarin");
+  await expect(section.getByRole("heading", { level: 2 })).toContainText("Family far away pays the shop,");
+  await expect(section.locator('a[href*="remittanceprices.worldbank.org"]')).toHaveText(
+    "source: World Bank ↗",
+  );
 });
 
 test("till takes six digits and an amount before it will charge", async ({ page }) => {

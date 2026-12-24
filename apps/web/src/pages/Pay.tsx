@@ -52,6 +52,8 @@ export function PayPage() {
             view={flow.view}
             error={flow.error}
             onStart={flow.start}
+            onStartRemote={flow.startRemote}
+            onNewCode={flow.newCode}
             onApprove={flow.approve}
             onReject={flow.reject}
             onCancel={flow.cancel}

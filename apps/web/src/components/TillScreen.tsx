@@ -169,7 +169,7 @@ export function TillScreen({
           <p className="truncate text-body text-muted">{view.charge.label}</p>
           <div className="mt-4 flex items-center gap-3">
             <MatchMarkIcon mark={view.charge.mark} size={compact ? "md" : "lg"} />
-            <span className="text-small text-muted">Ask them to check this mark</span>
+            <span className="text-small text-muted">Ask them to pick this number on their phone</span>
           </div>
           <div className="mt-auto">
             <Countdown secondsLeft={secondsLeft} total={RULES.approveSeconds} label="Phone can approve for" />
@@ -226,7 +226,9 @@ export function TillScreen({
                 ? "The customer cancelled the code."
                 : "Not approved in time."}
           </p>
-          <p className="mt-2 text-small text-muted">Nothing was paid.</p>
+          <p className="mt-2 text-small text-muted">
+            Nothing was paid. A code takes one charge only, so ask the customer for a new code.
+          </p>
           <div className="mt-auto">
             <Button size="lg" className="w-full" onClick={onNewSale} tabIndex={tab}>
               New sale

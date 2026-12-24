@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { pickTillNumber } from "./check-number.ts";
 import { viaNode } from "./via-node.ts";
 
 // One real USDC payment on Stellar testnet from a passkey wallet. Chrome's virtual
@@ -47,6 +48,7 @@ test("a customer pays 2 USDC with a passkey, no wallet app", async ({ context })
 
   const approve = phone.getByRole("button", { name: /^Approve/ });
   await expect(approve).toBeVisible({ timeout: 150_000 });
+  await pickTillNumber(phone.locator("body"), till.locator("body"));
   await approve.click();
 
   await expect(phone.getByText("Paid", { exact: true })).toBeVisible({ timeout: 120_000 });

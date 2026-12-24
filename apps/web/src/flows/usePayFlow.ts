@@ -13,19 +13,30 @@ import { browserWallet, type Wallet, type WalletSlot } from "../lib/wallets.ts";
 export type PayView =
   | { step: "start" }
   | { step: "wallet" }
-  | { step: "opening"; code: number; tx: TxStatus }
-  | { step: "open"; code: number; expiresAt: number; now: number; notice?: string }
+  | { step: "opening"; code: number; tx: TxStatus; remote?: boolean }
+  | { step: "open"; code: number; expiresAt: number; now: number; notice?: string; remote?: boolean }
   | { step: "charged"; code: number; charge: Charge; now: number }
   | { step: "approving"; code: number; charge: Charge; tx: TxStatus; hash?: string }
   | { step: "rejecting"; code: number; charge: Charge }
   | { step: "paid"; code: number; charge: Charge; hash: string }
-  | { step: "ended"; reason: "expired" | "cancelled" };
+  | { step: "ended"; reason: EndReason };
+
+/**
+ * Why a code closed. A code takes one charge only: after a reject or a voided
+ * charge it is closed for good, and the phone offers a new code.
+ */
+export type EndReason = "expired" | "cancelled" | "rejected" | "voided";
 
 export interface PayFlow {
   view: PayView;
   error: SaySixError | null;
   wallet: Wallet | null;
+  /** Open a normal code, for paying at the till yourself. */
   start: () => void;
+  /** Open a Bayarin code: five minutes, for someone else at a shop to read to the till. */
+  startRemote: () => void;
+  /** Open another code of the same kind as the last one. */
+  newCode: () => void;
   approve: () => void;
   reject: () => void;
   cancel: () => void;
@@ -34,6 +45,8 @@ export interface PayFlow {
 
 /**
  * The phone's side: open a code, wait for a charge, approve or reject it.
+ * A Bayarin code (`startRemote`) is the same flow with a five-minute code, for
+ * someone far away who approves from their own phone.
  * Every state comes from the contract; "paid" only after the approve
  * transaction is confirmed.
  */
@@ -50,6 +63,7 @@ export function usePayFlow(
   const stopWatch = useRef<(() => void) | null>(null);
   const viewRef = useRef(view);
   viewRef.current = view;
+  const lastRemote = useRef(false);
 
   const stop = () => {
     stopWatch.current?.();
@@ -68,12 +82,13 @@ export function usePayFlow(
           if (current.step === "approving" || current.step === "rejecting") return;
           if (!session || session.state === "Expired") {
             stop();
-            setView({ step: "ended", reason: "expired" });
+            // A charge that waited past its 60 seconds is voided, and closes the code.
+            setView({ step: "ended", reason: current.step === "charged" ? "voided" : "expired" });
             return;
           }
           if (session.state === "Cancelled") {
             stop();
-            setView({ step: "ended", reason: "cancelled" });
+            setView({ step: "ended", reason: current.step === "charged" ? "rejected" : "cancelled" });
             return;
           }
           if (session.state === "Charged" && session.charge) {
@@ -81,14 +96,7 @@ export function usePayFlow(
             return;
           }
           if (session.state === "Open") {
-            const timedOut = current.step === "charged";
-            setView({
-              step: "open",
-              code,
-              expiresAt,
-              now: session.now,
-              ...(timedOut ? { notice: "The charge waited 60 seconds and was voided." } : {}),
-            });
+            setView({ step: "open", code, expiresAt, now: session.now, remote: lastRemote.current });
           }
         },
         { intervalMs: 1000, onError: () => undefined },
@@ -97,39 +105,47 @@ export function usePayFlow(
     [currency],
   );
 
-  const start = useCallback(() => {
-    setError(null);
-    void (async () => {
-      try {
-        let w = wallet;
-        if (!w) {
-          setView({ step: "wallet" });
-          w = await (getWallet ? getWallet() : browserWallet(slot, currency));
-          setWallet(w);
-        }
-        for (let attempt = 0; ; attempt++) {
-          const code = randomCode();
-          setView({ step: "opening", code, tx: "preparing" });
-          try {
-            const res = await getClient(currency).openCode(w.signer, code, {
-              onStatus: (tx) => setView({ step: "opening", code, tx }),
-            });
-            setView({ step: "open", code, expiresAt: res.value, now: Date.now() / 1000 });
-            watch(code, res.value);
-            return;
-          } catch (e) {
-            const err = toSaySixError(e);
-            // Someone else holds this code right now: pick another.
-            if (err.kind === "CodeInUse" && attempt < 3) continue;
-            throw err;
+  const open = useCallback(
+    (remote: boolean) => {
+      lastRemote.current = remote;
+      setError(null);
+      void (async () => {
+        try {
+          let w = wallet;
+          if (!w) {
+            setView({ step: "wallet" });
+            w = await (getWallet ? getWallet() : browserWallet(slot, currency));
+            setWallet(w);
           }
+          for (let attempt = 0; ; attempt++) {
+            const code = randomCode();
+            setView({ step: "opening", code, tx: "preparing", remote });
+            try {
+              const res = await getClient(currency).openCode(w.signer, code, {
+                remote,
+                onStatus: (tx) => setView({ step: "opening", code, tx, remote }),
+              });
+              setView({ step: "open", code, expiresAt: res.value, now: Date.now() / 1000, remote });
+              watch(code, res.value);
+              return;
+            } catch (e) {
+              const err = toSaySixError(e);
+              // Someone else holds this code right now: pick another.
+              if (err.kind === "CodeInUse" && attempt < 3) continue;
+              throw err;
+            }
+          }
+        } catch (e) {
+          setError(toSaySixError(e));
+          setView({ step: "start" });
         }
-      } catch (e) {
-        setError(toSaySixError(e));
-        setView({ step: "start" });
-      }
-    })();
-  }, [wallet, slot, getWallet, watch, currency]);
+      })();
+    },
+    [wallet, slot, getWallet, watch, currency],
+  );
+  const start = useCallback(() => open(false), [open]);
+  const startRemote = useCallback(() => open(true), [open]);
+  const newCode = useCallback(() => open(lastRemote.current), [open]);
 
   const approve = useCallback(() => {
     const v = viewRef.current;
@@ -148,14 +164,9 @@ export function usePayFlow(
         const err = toSaySixError(e);
         setError(err);
         if (err.kind === "ApprovalExpired") {
-          const session = await getClient(currency)
-            .readSession(code)
-            .catch(() => null);
-          setView(
-            session?.state === "Open"
-              ? { step: "open", code, expiresAt: session.expiresAt, now: session.now }
-              : { step: "ended", reason: "expired" },
-          );
+          // The charge was voided, and a voided charge closes the code.
+          stop();
+          setView({ step: "ended", reason: "voided" });
         } else {
           setView({ step: "charged", code, charge, now: Date.now() / 1000 });
         }
@@ -172,12 +183,9 @@ export function usePayFlow(
     void (async () => {
       try {
         await getClient(currency).reject(wallet.signer, code);
-        const session = await getClient(currency).readSession(code);
-        if (session?.state === "Open") {
-          setView({ step: "open", code, expiresAt: session.expiresAt, now: session.now });
-        } else {
-          setView({ step: "ended", reason: "expired" });
-        }
+        // A code takes one charge only, so a rejected charge closes it for good.
+        stop();
+        setView({ step: "ended", reason: "rejected" });
       } catch (e) {
         setError(toSaySixError(e));
         setView({ step: "charged", code, charge, now: Date.now() / 1000 });
@@ -210,5 +218,5 @@ export function usePayFlow(
     setView({ step: "start" });
   }, []);
 
-  return { view, error, wallet, start, approve, reject, cancel, reset };
+  return { view, error, wallet, start, startRemote, newCode, approve, reject, cancel, reset };
 }

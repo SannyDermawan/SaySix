@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { matchMark } from "@saysix/client";
+import { RULES, matchMark } from "@saysix/client";
 import { PREVIEW_LENGTH, previewFrame } from "./previewScript.ts";
 
 describe("hero preview loop", () => {
@@ -24,6 +24,22 @@ describe("hero preview loop", () => {
     const firstCharged = frames.findIndex((f) => f.pay.step === "charged");
     expect(firstCharged).toBeGreaterThan(-1);
     expect(firstPaid).toBeGreaterThan(firstCharged);
+  });
+
+  it("picks the till's check number before it approves", () => {
+    const approving = frames.filter((f) => f.pay.step === "approving");
+    expect(approving.length).toBeGreaterThan(0);
+    for (const f of approving) {
+      if (f.pay.step === "approving") expect(f.payPick).toBe(matchMark(f.pay.charge.id).number);
+    }
+    const firstCharged = frames.find((f) => f.pay.step === "charged");
+    expect(firstCharged?.payPick).toBeUndefined();
+  });
+
+  it("counts the code down from the contract's rule", () => {
+    const open = frames.find((f) => f.pay.step === "open");
+    expect(open?.seconds).toBeLessThanOrEqual(RULES.codeSeconds);
+    if (open?.pay.step === "open") expect(open.pay.expiresAt - open.pay.now).toBe(RULES.codeSeconds);
   });
 
   it("shows the same match mark on both devices", () => {

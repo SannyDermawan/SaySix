@@ -9,6 +9,7 @@ const NAV = [
   { label: "How it works", id: "how", icon: FlowIcon },
   { label: "Try to cheat", id: "cheat", icon: ShieldIcon },
   { label: "Where it fits", id: "fits", icon: GridIcon },
+  { label: "Bayarin", id: "bayarin", icon: GlobeIcon },
   { label: "Business", id: "plan", icon: CoinIcon },
   { label: "Proof", id: "proof", icon: CheckIcon },
 ] as const;
@@ -103,13 +104,14 @@ export function Header() {
                 }}
                 href={`#${id}`}
                 aria-current={active ? "location" : undefined}
-                className={`relative flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2 text-[13.5px] transition-colors duration-300 ${
+                className={`relative flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-2 text-[13.5px] transition-colors duration-300 xl:px-3.5 ${
                   active
                     ? `font-medium ${scrolled ? "text-on-primary" : "text-text"}`
                     : "text-muted hover:text-text"
                 }`}
               >
-                <Icon className="size-3.5" />
+                {/* Icons only where six links still fit on one line beside the logo and the till button. */}
+                <Icon className="hidden size-3.5 xl:block" />
                 {label}
               </a>
             );
@@ -156,6 +158,16 @@ function CoinIcon({ className }: IconProps) {
       <circle cx="8" cy="8" r="6" />
       <path d="M10 5.8H7.2a1.2 1.2 0 0 0 0 2.4h1.6a1.2 1.2 0 0 1 0 2.4H6" />
       <path d="M8 4.4v1.4M8 10.6V12" />
+    </svg>
+  );
+}
+
+function GlobeIcon({ className }: IconProps) {
+  return (
+    <svg viewBox="0 0 16 16" {...LINE} className={className} aria-hidden="true">
+      <circle cx="8" cy="8" r="6.2" />
+      <path d="M1.8 8h12.4" />
+      <path d="M8 1.8c1.7 1.8 2.5 3.9 2.5 6.2S9.7 12.4 8 14.2C6.3 12.4 5.5 10.3 5.5 8S6.3 3.6 8 1.8Z" />
     </svg>
   );
 }

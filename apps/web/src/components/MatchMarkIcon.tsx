@@ -17,7 +17,16 @@ const PATHS: Record<Shape, React.ReactNode> = {
 };
 
 /** The shape and two digits both screens show for the same charge. */
-export function MatchMarkIcon({ mark, size = "md" }: { mark: MatchMark; size?: "sm" | "md" | "lg" }) {
+export function MatchMarkIcon({
+  mark,
+  size = "md",
+  hideNumber = false,
+}: {
+  mark: MatchMark;
+  size?: "sm" | "md" | "lg";
+  /** Show the shape only, so the buyer has to read the number off the till. */
+  hideNumber?: boolean;
+}) {
   const box = size === "lg" ? "h-14 px-4 gap-2.5" : size === "sm" ? "h-8 px-2.5 gap-1.5" : "h-10 px-3 gap-2";
   const icon = size === "lg" ? "size-7" : size === "sm" ? "size-4" : "size-5";
   const text = size === "lg" ? "text-[28px]" : size === "sm" ? "text-[15px]" : "text-[18px]";
@@ -25,14 +34,16 @@ export function MatchMarkIcon({ mark, size = "md" }: { mark: MatchMark; size?: "
     <span
       className={`inline-flex items-center rounded-full border border-accent/30 bg-accent/[0.08] text-accent ${box}`}
       role="img"
-      aria-label={`Match mark: ${mark.shape} ${mark.number}`}
+      aria-label={hideNumber ? `Match shape: ${mark.shape}` : `Match mark: ${mark.shape} ${mark.number}`}
     >
       <svg viewBox="0 0 24 24" className={icon} fill="currentColor" aria-hidden="true">
         {PATHS[mark.shape]}
       </svg>
-      <span className={`font-mono font-semibold tabular leading-none ${text}`} aria-hidden="true">
-        {mark.number}
-      </span>
+      {!hideNumber && (
+        <span className={`font-mono font-semibold tabular leading-none ${text}`} aria-hidden="true">
+          {mark.number}
+        </span>
+      )}
     </span>
   );
 }
