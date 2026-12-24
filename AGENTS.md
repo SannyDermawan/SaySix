@@ -29,7 +29,7 @@ Behind a corporate proxy, Node needs `NODE_USE_ENV_PROXY=1` for the network scri
 
 ## Layout
 
-- `contracts/saysix/src/lib.rs`: the contract. Errors are numbered 1 to 15; `packages/client/src/errors.ts` must list
+- `contracts/saysix/src/lib.rs`: the contract. Errors are numbered 1 to 16; `packages/client/src/errors.ts` must list
   the same numbers (a unit test enforces this).
 - `packages/client`: the only code that talks to Stellar. Pages and scripts import from `@saysix/client`; the package
   exports its TypeScript source directly, so there is no build step.
@@ -39,7 +39,8 @@ Behind a corporate proxy, Node needs `NODE_USE_ENV_PROXY=1` for the network scri
 ## Rules that must not break
 
 - The contract never holds funds, has no admin and no upgrade. `approve` must take the `charge_id` the buyer saw.
-- Codes last 120 seconds and approval is allowed for 60 seconds after a charge, both by ledger time.
+- Codes last 60 seconds (300 seconds for a Bayarin code), a code takes one charge, and approval is allowed for 60
+  seconds after a charge, all by ledger time.
 - The UI never shows "Paid" before the approve transaction is confirmed, and never mixes preview data with live data.
 - Testnet only. Never commit keys; the deployer key lives in `~/.config/saysix/`, outside the repository.
 - Keep UI copy plain English. Follow [DESIGN.md](DESIGN.md) for tokens and motion.
