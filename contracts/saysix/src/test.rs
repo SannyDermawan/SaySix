@@ -528,4 +528,5 @@ fn constructor_sets_token_forever() {
     assert_eq!(s.client.token(), s.token.address);
 }
 
+mod fuzz;
 mod props;
