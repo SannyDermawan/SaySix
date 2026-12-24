@@ -1,24 +1,11 @@
 {
   "network": "testnet",
-  "contractId": "CD6KWGMFSOPSAT4WLQBS4D7K677AYFGGJ5T4PRMIRHJZTKNXKLNTB5EZ",
-  "wasmHash": "7dad88788f8e8d59f98f2cc58924d9c87bf8e6e3d1a1c542595a176f63da953e",
+  "contractId": "CBFGOJEVPCG6YINJTXZDQ4VFZI2PJYZODO2V2CLZ4UU5QAD7M62WSV7G",
+  "wasmHash": "eb892a32b3d3c5183170f6522757261ee268f21e28adf0f8e2b8e08f7fae1174",
   "token": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
-  "uploadTx": "ef43c7ba58cdae72881214e01a12baeb07b6a7b00ebb2d1d0ca84c926f185da4",
-  "deployTx": "33259f28fb12b65bcc46ed09dff92e1af6b18006a0d0c145da1546038ad04386",
-  "extendTx": "df52c1bbafd8ba3b0cc1916b64453ed5425911ad2c21346fc6443baa9b42a38f",
-  "deployedAt": "2026-12-18T02:43:45.405Z",
-  "demoTxs": [
-    {
-      "label": "Phone opens a code",
-      "hash": "3b19a525d6d4d22d38852cb0b61227c82d9f1178dc9a782ad83656c7405e69a7"
-    },
-    {
-      "label": "Till charges 2 USDC",
-      "hash": "28f12fafdbe7037650ae0fad1016a977913729d3ed41a91188a980600b5fea5e"
-    },
-    {
-      "label": "Phone approves, USDC moves",
-      "hash": "3e263cc69bc2f6a6fb0dd2d5697e47bf862950155d222303150d3e4343ab2a18"
-    }
-  ]
+  "uploadTx": "70e01f545a95ee709ae6483906bcf6ce5b15926354a1d4b949dc0a2b0d0288df",
+  "deployTx": "490a8641b8be39b2e1255f09e9401d16f4d404b8a31f6d99350876ce8c8f49c1",
+  "extendTx": "40e8fadb156fc982e8a427226cdd91e86708c1aa507ddfa8c14386d01167a4a5",
+  "deployedAt": "2026-12-24T15:53:20.278Z",
+  "demoTxs": []
 }

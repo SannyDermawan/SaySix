@@ -15,6 +15,7 @@ export const CONTRACT_ERRORS = {
   13: "AlreadyPaid",
   14: "SessionClosed",
   15: "InsufficientBalance",
+  16: "CodeUsed",
 } as const;
 
 export type ContractErrorName = (typeof CONTRACT_ERRORS)[keyof typeof CONTRACT_ERRORS];
@@ -48,8 +49,9 @@ export const MESSAGES: Record<ErrorKind, string> = {
   ApprovalExpired: "The charge waited more than 60 seconds, so it was voided.",
   ChargeMismatch: "This is not the charge you saw. Nothing was paid.",
   AlreadyPaid: "This charge is already paid. It cannot be paid twice.",
-  SessionClosed: "This code was cancelled.",
+  SessionClosed: "This code is closed. Ask for a new code.",
   InsufficientBalance: "Not enough in this wallet to pay.",
+  CodeUsed: "This code already had a charge. A code takes one charge only. Ask for a new code.",
   Network: "Could not reach the Stellar testnet. Try again in a moment.",
   NotDeployed: "The contract is not deployed yet.",
   WrongCurrency: "That code was opened for the other currency. Switch the till, or ask for a new code.",

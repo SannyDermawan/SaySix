@@ -1,24 +1,11 @@
 {
   "network": "testnet",
-  "contractId": "CBPDTLSPEMNOLX4776OQCC2D4YFBVX3XVNH3KQCC6XQ55T7MCMIZLLH6",
-  "wasmHash": "7dad88788f8e8d59f98f2cc58924d9c87bf8e6e3d1a1c542595a176f63da953e",
+  "contractId": "CAY5MKSBQYBTGBAV3QRUQANWJNG7JW3ZST5FTNIEI3HFJUWX4Y3PJJNV",
+  "wasmHash": "eb892a32b3d3c5183170f6522757261ee268f21e28adf0f8e2b8e08f7fae1174",
   "token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
-  "uploadTx": "cfa2105f4e8cfce8405fade6bfb94eaf5b55ec9914ef676d3e915e30b7d9bb71",
-  "deployTx": "80282dc889a4c0cafcccf3a094c45e2f418ccebc17a470f8b476ff8fc1b243a4",
-  "extendTx": "23bcb7e645652dc40516df58541d34a924d70f34ef2bd0abcdcd02cb1d92c419",
-  "deployedAt": "2026-12-16T16:08:10.118Z",
-  "demoTxs": [
-    {
-      "label": "Phone opens a code",
-      "hash": "0db3a7395aa050e6f39c5ff48b1580e2c8eb9518a00a4e718f65eb781449678f"
-    },
-    {
-      "label": "Till charges 5 XLM",
-      "hash": "5fcc2da5d19673eda362779df41348186790007f9a1f71b939d189ef465d1def"
-    },
-    {
-      "label": "Phone approves, XLM moves",
-      "hash": "4f5a8e5437591c243720496e7a253ca7365f9117d35e8681c3e99badb4128a92"
-    }
-  ]
+  "uploadTx": "84ae694d1263ba9a0e8924c260fdb00c0f065ef58286888cf000cc79e3480b5e",
+  "deployTx": "2421a95caad083508678d08fb18fb55c6f12164b1fae5c4c6750f0192780d1e0",
+  "extendTx": "8891b016a63df6a8f6357457992beb3cb8e9937bedeff7c46b6c670d986cb5a8",
+  "deployedAt": "2026-12-24T15:52:59.613Z",
+  "demoTxs": []
 }

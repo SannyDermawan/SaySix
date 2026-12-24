@@ -56,7 +56,9 @@ export function txUrl(hash: string, config: NetworkConfig = TESTNET): string {
 
 /** Contract rules mirrored from the contract, for countdowns in the UI. */
 export const RULES = {
-  codeSeconds: 120,
+  codeSeconds: 60,
+  /** A Bayarin code, paid by someone far away, stays open longer. */
+  remoteCodeSeconds: 300,
   approveSeconds: 60,
   maxCode: 999_999,
   maxLabelBytes: 32,

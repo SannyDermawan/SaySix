@@ -32,3 +32,20 @@ export function hexToBytes(hex: string): Uint8Array {
 export function bytesToHex(bytes: Uint8Array): string {
   return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
 }
+
+/**
+ * Three two-digit numbers for the phone to offer, one of them the charge's
+ * check number. The buyer picks the one the till shows before approving.
+ * The order and the two decoys come from the charge_id, so they are stable.
+ */
+export function checkChoices(chargeId: Uint8Array | string): string[] {
+  const bytes = typeof chargeId === "string" ? hexToBytes(chargeId) : chargeId;
+  const real = matchMark(bytes).number;
+  const n = Number(real);
+  const a = (n + 11 + (bytes[5]! % 37)) % 100;
+  let b = (n + 52 + (bytes[6]! % 37)) % 100;
+  if (b === a) b = (b + 1) % 100;
+  const all = [real, a.toString().padStart(2, "0"), b.toString().padStart(2, "0")];
+  const rot = bytes[7]! % 3;
+  return [...all.slice(rot), ...all.slice(0, rot)];
+}

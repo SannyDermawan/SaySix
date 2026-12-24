@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, test } from "vitest";
 import {
   CONTRACT_ERRORS,
   MESSAGES,
@@ -6,6 +6,7 @@ import {
   cleanLabel,
   formatAmount,
   formatCode,
+  checkChoices,
   matchMark,
   parseAmount,
   parseCode,
@@ -154,4 +155,15 @@ describe("txUrl", () => {
     expect(txUrl("a".repeat(64))).toBe("https://stellar.expert/explorer/testnet/tx/" + "a".repeat(64));
     expect(() => txUrl("javascript:alert(1)")).toThrow();
   });
+});
+
+test("checkChoices offers three different numbers, one of them the check number", () => {
+  for (let i = 0; i < 200; i++) {
+    const id = new Uint8Array(32).map((_, j) => (i * 31 + j * 17 + (i >> 2)) & 0xff);
+    const choices = checkChoices(id);
+    expect(choices).toHaveLength(3);
+    expect(new Set(choices).size).toBe(3);
+    expect(choices).toContain(matchMark(id).number);
+    expect(checkChoices(id)).toEqual(choices);
+  }
 });

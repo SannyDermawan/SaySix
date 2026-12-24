@@ -2,7 +2,15 @@ export { TESTNET, USDC_TESTNET, TESTNET_USDC_ASSET, RULES, txUrl, type NetworkCo
 export { randomCode, formatCode, parseCode, isCode } from "./codes.ts";
 export { parseAmount, formatAmount, STROOPS, MAX_AMOUNT_XLM } from "./amount.ts";
 export { cleanLabel } from "./label.ts";
-export { matchMark, SHAPES, hexToBytes, bytesToHex, type MatchMark, type Shape } from "./match.ts";
+export {
+  matchMark,
+  checkChoices,
+  SHAPES,
+  hexToBytes,
+  bytesToHex,
+  type MatchMark,
+  type Shape,
+} from "./match.ts";
 export {
   SaySixError,
   MESSAGES,

@@ -109,10 +109,18 @@ export class SaySixClient {
     this.contract = new Contract(config.contractId);
   }
 
-  /** Payer: claim a code for 120 seconds. Returns when it expires (unix seconds). */
-  openCode(payer: Signer, code: number, options?: TxOptions): Promise<TxResult<number>> {
+  /**
+   * Payer: claim a code for 60 seconds, or 300 seconds with `remote` (Bayarin,
+   * when someone far away pays). Returns when it expires (unix seconds).
+   */
+  openCode(
+    payer: Signer,
+    code: number,
+    options?: TxOptions & { remote?: boolean },
+  ): Promise<TxResult<number>> {
     assertCode(code);
-    return this.send(payer, "open", [addr(payer.address), u32(code)], options).then((r) => ({
+    const method = options?.remote ? "open_remote" : "open";
+    return this.send(payer, method, [addr(payer.address), u32(code)], options).then((r) => ({
       ...r,
       value: Number(r.value as bigint),
     }));

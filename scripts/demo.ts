@@ -224,6 +224,24 @@ async function main() {
     `fees ${formatAmount(opened2.fee)} + ${formatAmount(charged2.fee)} XLM`,
   );
 
+  // A prank or a swapped charge cannot follow a rejected one: a code takes one charge only.
+  const prankCode = randomCode();
+  link("open", (await client.openCode(payer, prankCode)).hash);
+  link("charge", (await client.charge(merchant, { code: prankCode, amount, label, reference: 44n })).hash);
+  link("reject", (await client.reject(payer, prankCode)).hash);
+  await expectError("Charge the same code again after the phone rejected it", "CodeUsed", () =>
+    client.charge(merchant, { code: prankCode, amount: amount * 10n, label, reference: 45n }),
+  );
+
+  // Bayarin: a code paid by someone far away lasts 5 minutes instead of 1.
+  const remoteCode = randomCode();
+  const remoteOpened = await client.openCode(payer, remoteCode, { remote: true });
+  link("open_remote", remoteOpened.hash);
+  const remoteSession = await client.readSession(remoteCode);
+  const remoteLeft = (remoteSession?.expiresAt ?? 0) - (remoteSession?.openedAt ?? 0);
+  check("Bayarin code stays open 5 minutes", remoteLeft === 300, `valid ${remoteLeft}s`);
+  link("cancel", (await client.cancel(payer, remoteCode)).hash);
+
   console.log(bold("\n4. The same payment in testnet USDC"));
   const usdc = new SaySixClient(USDC_TESTNET);
   console.log(`  Contract ${USDC_TESTNET.contractId}`);
