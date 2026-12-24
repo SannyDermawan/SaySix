@@ -130,10 +130,10 @@ are [`bc431bf0…49f2`](https://stellar.expert/explorer/testnet/tx/bc431bf0d0409
 | <img src="docs/media/screens/landing.jpg" alt="The landing page hero" width="100%"> | <img src="docs/media/screens/live-demo.jpg" alt="The live demo: a phone and a till paying on testnet on one screen" width="100%"> |
 | "Pay with six digits." and the payment flow at a glance                             | Two test wallets, the real contract, one payment                                                                                  |
 
-| Try to cheat                                                                                                              | Proof                                                                                                             |
-| ------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| <img src="docs/media/screens/try-to-cheat.jpg" alt="Three cheat buttons that run against the live contract" width="100%"> | <img src="docs/media/screens/proof.jpg" alt="The list of every testnet transaction behind the demo" width="100%"> |
-| Each button sets up a real code and asks the live contract to accept a cheat                                              | Every testnet transaction behind the demo, each linked to the explorer                                            |
+| Try to cheat                                                                                                        | Proof                                                                                                             |
+| ------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| <img src="docs/media/screens/try-to-cheat.jpg" alt="Cheat buttons that run against the live contract" width="100%"> | <img src="docs/media/screens/proof.jpg" alt="The list of every testnet transaction behind the demo" width="100%"> |
+| Each button sets up a real code and asks the live contract to accept a cheat                                        | Every testnet transaction behind the demo, each linked to the explorer                                            |
 
 **Till (shop, laptop) and Pay (buyer, phone).** The shop types the amount, its name and the buyer's six digits. The
 phone shows a code, then the charge to check and approve.
@@ -439,24 +439,25 @@ You need Node 22.12 or later and an internet connection. No Rust, wallet, `.env`
 
 1. `git clone https://github.com/SannyDermawan/SaySix && cd SaySix && npm install`
 2. `npm run demo` makes two Friendbot accounts, pays 5 XLM from one to the other with a six-digit code, then tries
-   five ways to cheat and shows the contract refusing each. It prints PASS or FAIL per check and an explorer link per
-   transaction. It takes about two minutes, most of it waiting for a charge to expire; `npm run demo -- --quick`
+   six ways to cheat and shows the contract refusing each, and opens a 5-minute Bayarin code. It prints PASS or FAIL per check and an explorer link per
+   transaction. It takes about three minutes, most of it waiting for a charge to expire; `npm run demo -- --quick`
    skips that wait. It then pays 2 USDC the same way, and 2 USDC more from a passkey wallet.
 3. `npm run dev` and open <http://localhost:5173>, or use <https://saysix.vercel.app>. Press **Try it live** in the
    hero to run a real testnet payment between the phone and the till on one screen, or open `/pay` on a phone and
-   `/till` on a laptop to pay between two devices. Further down, **Try to cheat** runs three cheats against the live
+   `/till` on a laptop to pay between two devices. Further down, **Try to cheat** runs four cheats against the live
    contract from the page, and **Proof** lists every testnet transaction behind the demo. On `/pay`, press
    **Pay with a passkey** to pay with your device's fingerprint, face or screen lock instead of the browser wallet.
 
-The five cheats in `npm run demo`, each checked against the live contract:
+The six cheats in `npm run demo`, each checked against the live contract:
 
-| Cheat                                 | The contract answers |
-| ------------------------------------- | -------------------- |
-| Pay the same charge twice             | `AlreadyPaid`        |
-| Approve a charge with a different ID  | `ChargeMismatch`     |
-| Someone other than the payer approves | `NotPayer`           |
-| Take a code that is still live        | `CodeInUse`          |
-| Approve after 60 seconds              | `ApprovalExpired`    |
+| Cheat                                                  | The contract answers |
+| ------------------------------------------------------ | -------------------- |
+| Pay the same charge twice                              | `AlreadyPaid`        |
+| Approve a charge with a different ID                   | `ChargeMismatch`     |
+| Someone other than the payer approves                  | `NotPayer`           |
+| Take a code that is still live                         | `CodeInUse`          |
+| Approve after 60 seconds                               | `ApprovalExpired`    |
+| Charge the same code again after the phone rejected it | `CodeUsed`           |
 
 The script then checks that no cheat moved any XLM beyond network fees.
 
@@ -487,7 +488,7 @@ exactly the amount, with the contract's own balance always zero.
 ```bash
 npm install
 npm run dev            # the site at http://localhost:5173, against the testnet contract
-npm run demo           # the full flow and five cheats in a terminal
+npm run demo           # the full flow and six cheats in a terminal
 npm test               # unit tests
 npm run test:e2e       # browser tests (after: npx playwright install chromium)
 npm run test:contract  # contract tests (needs Rust)
@@ -526,7 +527,7 @@ Done during the hackathon:
 - One charge per code, a check number the buyer must pick before approving, and a Shop name not verified badge.
 - Bayarin: a 5-minute code that family far away can approve, with a WhatsApp link on `/pay`.
 - One TypeScript client shared by the site and the demo script.
-- The landing page with a live payment, three live cheats and a proof list, plus `/pay` and `/till` for two devices.
+- The landing page with a live payment, four live cheats and a proof list, plus `/pay` and `/till` for two devices.
 - `npm run demo`, contract, unit and browser tests, and the demo video.
 
 Next, by phase (see [Go-to-market](#go-to-market)):
