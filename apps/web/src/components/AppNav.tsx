@@ -1,5 +1,10 @@
+import { motion } from "motion/react";
 import { Link } from "react-router-dom";
+import { useReducedMotion } from "../lib/clock.ts";
+import { pressable } from "../lib/motion.ts";
 import { Logo } from "./Logo";
+
+const MotionLink = motion.create(Link);
 
 /** The pill bar on /pay and /till, in the same materials as the landing nav. */
 export function AppNav({ children }: { children?: React.ReactNode }) {
@@ -14,14 +19,16 @@ export function AppNav({ children }: { children?: React.ReactNode }) {
   );
 }
 
-/** A small light pill link, like the landing nav's call to action. */
+/** A small light pill link, like the landing nav's call to action. Gives a little when pressed. */
 export function NavPill({ to, children }: { to: string; children: React.ReactNode }) {
+  const reduced = useReducedMotion();
   return (
-    <Link
+    <MotionLink
       to={to}
+      {...pressable(reduced)}
       className="inline-flex h-9 items-center rounded-full bg-text px-4 text-[13px] font-medium text-on-primary transition-colors duration-[160ms] hover:bg-white"
     >
       {children}
-    </Link>
+    </MotionLink>
   );
 }

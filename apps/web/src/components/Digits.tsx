@@ -1,11 +1,13 @@
 import { motion } from "motion/react";
+import { useState } from "react";
 import { useReducedMotion } from "../lib/clock.ts";
 
 /**
  * The six-digit code, in two groups of three.
  *
  * - "lg" (the phone): large numerals with no boxes, like a code in a bank app.
- *   Digits rise in one by one as they light.
+ *   Digits rise in one by one as they light; a code shown all at once still rises
+ *   digit by digit, left to right.
  * - "md" and "xl" (the till): one segmented field, "xl" for the full-size till. The next cell to type in shows a caret.
  */
 export function Digits({
@@ -23,6 +25,9 @@ export function Digits({
   label: string;
 }) {
   const reduced = useReducedMotion();
+  // Digits already lit when the code first shows rise in turn; ones lit later (the
+  // landing page lights them one by one itself) rise straight away.
+  const [litAtMount] = useState(lit);
   const cells = value.padEnd(6, " ").slice(0, 6).split("");
   const groups = [cells.slice(0, 3), cells.slice(3)];
 
@@ -49,7 +54,11 @@ export function Digits({
                         className="absolute inset-0 grid place-items-center text-text"
                         initial={reduced ? false : { y: "55%", opacity: 0 }}
                         animate={{ y: 0, opacity: 1 }}
-                        transition={{ duration: 0.36, ease: [0.23, 1, 0.32, 1] }}
+                        transition={{
+                          duration: 0.36,
+                          ease: [0.23, 1, 0.32, 1],
+                          delay: i < litAtMount ? 0.06 + i * 0.05 : 0,
+                        }}
                       >
                         {ch}
                       </motion.span>
