@@ -8,13 +8,15 @@ SaySix is a payment app on Stellar. The buyer's phone shows a six-digit code, th
 
 **Demo video (2:49):** https://youtu.be/xmfPmE90uLA · **Live app:** https://saysix.vercel.app · **Phone:** [/pay](https://saysix.vercel.app/pay) · **Till:** [/till](https://saysix.vercel.app/till) · **Try to cheat:** [/#cheat](https://saysix.vercel.app/#cheat) · **Proof:** [On-chain proof](#on-chain-proof) · **Contract source:** [lib.rs](contracts/saysix/src/lib.rs)
 
+**Contracts on testnet:** XLM [`CAY5MKSB…JJNV`](https://stellar.expert/explorer/testnet/contract/CAY5MKSBQYBTGBAV3QRUQANWJNG7JW3ZST5FTNIEI3HFJUWX4Y3PJJNV) · USDC [`CBFGOJEV…SV7G`](https://stellar.expert/explorer/testnet/contract/CBFGOJEVPCG6YINJTXZDQ4VFZI2PJYZODO2V2CLZ4UU5QAD7M62WSV7G) · a paid approve: [`3bc6f0f3…fe45`](https://stellar.expert/explorer/testnet/tx/3bc6f0f3b423bc323c4796f8b3f7cce67f7e10e71d38d8ddb87441b6875cfe45)
+
 Built for Stellar Hacks: Full Orbit. It runs on Stellar testnet with test money, has not been audited and has no real shops yet.
 
 ![The SaySix landing page: the headline "Pay with six digits." beside a window that plays a payment from code to till to approval, above the log of the real testnet run](docs/media/saysix-hero.gif)
 
 ## Contents
 
-[What works today](#what-works-today) · [For judges](#for-judges-where-each-criterion-lives) · [Try it in 4 steps](#check-it-yourself-in-4-steps-no-money-no-keys) · [How to run](#how-to-run) · [Demo video](#demo-video) · [On-chain proof](#on-chain-proof) · [What is new here](#what-is-new-here) · [The problem](#the-problem) · [Who it is for](#who-it-is-for) · [The solution](#the-solution) · [Why not just send to an address?](#why-not-just-send-to-an-address) · [Bayarin](#bayarin-pay-a-code-from-far-away) · [How it works](#how-it-works) · [How Stellar is used](#how-stellar-is-used) · [Screenshots](#screenshots) · [Code quality](#code-quality) · [Safety and trust](#safety-and-trust) · [Tests](#tests) · [Testing guide for judges](#testing-guide-for-judges) · [Limitations](#limitations) · [Business model](#business-model) · [Go-to-market](#go-to-market) · [Roadmap](#roadmap) · [Architecture](#architecture) · [Deployment](#deployment) · [Contract interface](#contract-interface) · [Repository structure](#repository-structure)
+[What works today](#what-works-today) · [For judges](#for-judges-where-each-criterion-lives) · [Try it in 4 steps](#check-it-yourself-in-4-steps-no-money-no-keys) · [How to run](#how-to-run) · [Demo video](#demo-video) · [On-chain proof](#on-chain-proof) · [The problem](#the-problem) · [Who it is for](#who-it-is-for) · [The solution](#the-solution) · [What is new here](#what-is-new-here) · [Why not just send to an address?](#why-not-just-send-to-an-address) · [Bayarin](#bayarin-pay-a-code-from-far-away) · [How it works](#how-it-works) · [Screenshots](#screenshots) · [How Stellar is used](#how-stellar-is-used) · [Architecture](#architecture) · [Contract interface](#contract-interface) · [Deployment](#deployment) · [Safety and trust](#safety-and-trust) · [Code quality](#code-quality) · [Tests](#tests) · [Testing guide for judges](#testing-guide-for-judges) · [Limitations](#limitations) · [Business model](#business-model) · [Go-to-market](#go-to-market) · [Roadmap](#roadmap) · [Repository structure](#repository-structure)
 
 ## What works today
 
@@ -113,6 +115,7 @@ Every row is a real transaction on Stellar testnet. Anyone can open it.
 | `npm run demo`: the passkey approves, USDC moves                       | [`37bc3bab…2e25`](https://stellar.expert/explorer/testnet/tx/37bc3babf7bbf8120bf42e43d4837350de1e6801e7f396df52a8f3bfaeec2e25) |
 | Demo video: 5 XLM paid from `/pay` to `/till`                          | [`bc431bf0…49f2`](https://stellar.expert/explorer/testnet/tx/bc431bf0d0409a42f6d589a324a740434dbba64438f4fa42056491b1266049f2) |
 | Demo video: Bayarin, paid from a phone not at the shop                 | [`f5aa0c81…9257`](https://stellar.expert/explorer/testnet/tx/f5aa0c816e1400f3f55c3b1f7cd221013e4215b01dee08786a889af0784c9257) |
+| Demo video: 2 USDC approved with a passkey                             | [`fad1d5d1…d520`](https://stellar.expert/explorer/testnet/tx/fad1d5d150c20a7204da312eab92455e5f3a22a6f474b5e72e5d428c2e17d520) |
 
 The contract was redeployed on 24 December 2026 to add one charge per code, 60-second codes and Bayarin. The earlier
 deployments, [`CBPDTLSP…LLH6`](https://stellar.expert/explorer/testnet/contract/CBPDTLSPEMNOLX4776OQCC2D4YFBVX3XVNH3KQCC6XQ55T7MCMIZLLH6) (XLM) and
@@ -125,20 +128,6 @@ The deploy and demo hashes are also in [`deployments/testnet.json`](deployments/
 **Proof** section lists them with links.
 
 </details>
-
-## What is new here
-
-Six-digit payment codes that you approve in an app are already a habit in Poland with BLIK, inside banking apps.
-SaySix brings the idea to Stellar with a public contract instead of a server, and adds:
-
-- **Bayarin:** the person who pays does not have to be at the shop.
-- **One charge per code:** once the buyer rejects a prank charge, that code is closed and no other charge can follow.
-- **A check number:** Approve stays off until the buyer picks the number the till shows.
-
-**SaySix is not a wallet.** It is a payment flow that works with Stellar wallets: **Connect wallet** links a wallet app
-through Stellar Wallets Kit. **Use a demo wallet** exists only so anyone can try it on testnet with no setup, and
-**Pay with a passkey** is for buyers with no wallet app. Wallet apps are how SaySix plans to reach buyers, through the
-open TypeScript client; see [Business model](#business-model).
 
 ## The problem
 
@@ -203,22 +192,36 @@ but in this demo a throwaway testnet account in the browser pays its network fee
 
 ## The solution
 
-SaySix brings that habit to Stellar with one Soroban contract and no server.
+SaySix brings six-digit codes to Stellar with one Soroban contract and no server.
 
-| Problem                                       | How SaySix handles it                                                                                           |
-| --------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| A QR code needs a camera and a screen         | The buyer reads out six digits and the till types them in                                                       |
-| A Stellar address is 56 characters            | A code that lasts 60 seconds stands in for the address                                                          |
-| A public code could be abused                 | The code alone moves nothing. Only the payer's signature on `approve` does                                      |
-| The shop could swap the charge after you look | `approve` must carry the exact `charge_id` the phone showed, or the contract refuses with `ChargeMismatch`      |
-| The same charge could be paid twice           | The second `approve` is refused with `AlreadyPaid`                                                              |
-| A charge could be approved much later         | After 60 seconds of ledger time, `approve` is refused with `ApprovalExpired`                                    |
-| Money could get stuck in a contract           | The contract moves XLM straight from payer to shop and never holds any. The tests check its balance stays zero  |
-| The buyer has no wallet app                   | **Pay with a passkey** makes a small wallet contract that only the device's passkey can approve                 |
-| Someone sends a prank charge to a live code   | A code takes **one charge only**. After the buyer rejects it, any new charge fails with `CodeUsed`              |
-| A buyer approves the wrong charge in a hurry  | The phone asks **which number the till shows**, and Approve stays off until the buyer picks it                  |
-| The shop name could be made up                | The phone marks it **Shop name not verified**                                                                   |
-| The person paying is not at the shop          | **Bayarin**: a 5-minute code that family far away can approve; see [Bayarin](#bayarin-pay-a-code-from-far-away) |
+| Problem                                       | How SaySix handles it                                                                                                              |
+| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| A QR code needs a camera and a screen         | The buyer reads out six digits and the till types them in                                                                          |
+| A Stellar address is 56 characters            | A code that lasts 60 seconds stands in for the address                                                                             |
+| A public code could be abused                 | The code alone moves nothing. Only the payer's signature on `approve` does                                                         |
+| The shop could swap the charge after you look | `approve` must carry the exact `charge_id` the phone showed, or the contract refuses with `ChargeMismatch`                         |
+| The same charge could be paid twice           | The second `approve` is refused with `AlreadyPaid`                                                                                 |
+| A charge could be approved much later         | After 60 seconds of ledger time, `approve` is refused with `ApprovalExpired`                                                       |
+| Money could get stuck in a contract           | The contract moves the token (XLM or USDC) straight from payer to shop and never holds any. The tests check its balance stays zero |
+| The buyer has no wallet app                   | **Pay with a passkey** makes a small wallet contract that only the device's passkey can approve                                    |
+| Someone sends a prank charge to a live code   | A code takes **one charge only**. After the buyer rejects it, any new charge fails with `CodeUsed`                                 |
+| A buyer approves the wrong charge in a hurry  | The phone asks **which number the till shows**, and Approve stays off until the buyer picks it                                     |
+| The shop name could be made up                | The phone marks it **Shop name not verified**                                                                                      |
+| The person paying is not at the shop          | **Bayarin**: a 5-minute code that family far away can approve; see [Bayarin](#bayarin-pay-a-code-from-far-away)                    |
+
+## What is new here
+
+Six-digit payment codes that you approve in an app are already a habit in Poland with BLIK, inside banking apps.
+SaySix brings the idea to Stellar with a public contract instead of a server, and adds:
+
+- **Bayarin:** the person who pays does not have to be at the shop.
+- **One charge per code:** once the buyer rejects a prank charge, that code is closed and no other charge can follow.
+- **A check number:** Approve stays off until the buyer picks the number the till shows.
+
+**SaySix is not a wallet.** It is a payment flow that works with Stellar wallets: **Connect wallet** links a wallet app
+through Stellar Wallets Kit. **Use a demo wallet** exists only so anyone can try it on testnet with no setup, and
+**Pay with a passkey** is for buyers with no wallet app. Wallet apps are how SaySix plans to reach buyers, through the
+open TypeScript client; see [Business model](#business-model).
 
 ## Why not just send to an address?
 
@@ -247,7 +250,7 @@ Bayarin lets a family member far away pay at a shop back home, like a migrant wo
 
 The money moves from the payer's Stellar balance straight to the shop in one transaction. Nobody has to send money first and then cash it out.
 
-**Why it matters.** the World Bank puts the global average cost of sending US$200 home at [6.36 percent in Q3 2025](https://remittanceprices.worldbank.org/sites/default/files/2026-04/RPW_main_report_and_annex_Q325.pdf). The same report gives 5.13 percent for sending to Indonesia, and a UN and G20 target of 3 percent by 2030.
+**Why it matters.** The World Bank puts the global average cost of sending US$200 home at [6.36 percent in Q3 2025](https://remittanceprices.worldbank.org/sites/default/files/2026-04/RPW_main_report_and_annex_Q325.pdf). The same report gives 5.13 percent for sending to Indonesia, and a UN and G20 target of 3 percent by 2030.
 
 **Safety.** A code sent by chat could be seen by other people. Seeing it does not move money. Money moves only if the payer approves on their own phone, and each code accepts only one charge.
 
@@ -263,15 +266,15 @@ The money moves from the payer's Stellar balance straight to the shop in one tra
 3. **Both screens show the same match mark**, a shape and a number derived from the `charge_id`. If they match, both
    sides are looking at the same charge.
 4. **The phone approves.** `approve(payer, code, charge_id)` must be signed by the payer and must carry the exact
-   `charge_id` the phone showed, within 60 seconds of the charge. Only then does the contract call the XLM token to
-   move the amount from the payer to the merchant. The phone can also `reject` the charge or `cancel` the code.
+   `charge_id` the phone showed, within 60 seconds of the charge. Only then does the contract call the token (XLM or USDC)
+   to move the amount from the payer to the merchant. The phone can also `reject` the charge or `cancel` the code.
 
 ```mermaid
 sequenceDiagram
     participant Phone as Buyer's phone (/pay)
     participant C as SaySix contract
     participant Till as Shop's till (/till)
-    participant XLM as XLM token contract
+    participant Token as Token contract (XLM or USDC)
     Phone->>C: open(payer, code)
     Note over Phone,Till: The buyer reads out the six digits
     Till->>C: charge(merchant, code, amount, label, reference)
@@ -280,21 +283,13 @@ sequenceDiagram
     C-->>Phone: shop name, amount, charge_id
     Note over Phone,Till: Both screens show the same match mark
     Phone->>C: approve(payer, code, charge_id)
-    C->>XLM: transfer(payer, merchant, amount)
+    C->>Token: transfer(payer, merchant, amount)
     Till->>C: session(code)
     C-->>Till: Paid
 ```
 
 The phone and the till never talk to each other. Each one only talks to the contract, and the contract decides. All
 time limits are checked against ledger time.
-
-## How Stellar is used
-
-- **Soroban contract:** one contract holds the codes and charges, checks every rule, and moves the token from payer to shop inside `approve`. It has no admin and never holds money.
-- **Tokens:** native XLM and Circle's testnet USDC, through their Stellar Asset Contracts, with the same contract code deployed twice.
-- **Passkeys:** a small Soroban custom account checks WebAuthn P-256 signatures, so a buyer can pay with a fingerprint, face or screen lock. It is custom and does one job in about 170 lines with comments, with no dependency beyond soroban-sdk: it stores one passkey's public key and checks one WebAuthn P-256 signature over the exact authorization. Each check in it has its own test among its 11 contract tests here. It is not audited, and a mainnet version should use an audited smart account library instead.
-- **Wallets:** **Connect wallet** works with Stellar wallet apps through Stellar Wallets Kit.
-- **Friendbot and the testnet exchange:** the demo wallet is funded by Friendbot and buys test USDC on the testnet exchange.
 
 ## Screenshots
 
@@ -314,12 +309,86 @@ six digits, and the phone shows a code, then the charge to check and approve.
 
 <img src="docs/media/screens/till-and-pay.jpg" alt="The till page on a laptop and the pay page on a phone, each asking to pick a wallet first" width="100%">
 
-## Code quality
+## How Stellar is used
 
-- **Tests:** 41 contract tests, including a fuzz test of random call sequences, 33 unit tests and 39 browser tests, 3 of them real testnet payments, plus `npm run demo`
-  with 21 checks against the live contracts. CI on GitHub runs format, lint, typecheck, unit and contract tests.
-- **No admin, no upgrade:** the contract has no admin and no upgrade function, and it never holds money.
-- **Open source** under the MIT license.
+- **Soroban contract:** one contract holds the codes and charges, checks every rule, and moves the token from payer to shop inside `approve`. It has no admin and never holds money.
+- **Tokens:** native XLM and Circle's testnet USDC, through their Stellar Asset Contracts, with the same contract code deployed twice.
+- **Passkeys:** a small Soroban custom account checks WebAuthn P-256 signatures, so a buyer can pay with a fingerprint, face or screen lock. It is custom and does one job in about 170 lines with comments, with no dependency beyond soroban-sdk: it stores one passkey's public key and checks one WebAuthn P-256 signature over the exact authorization. Each check in it has its own test among its 11 contract tests here. It is not audited, and a mainnet version should use an audited smart account library instead.
+- **Wallets:** **Connect wallet** works with Stellar wallet apps through Stellar Wallets Kit.
+- **Friendbot and the testnet exchange:** the demo wallet is funded by Friendbot and buys test USDC on the testnet exchange.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    subgraph Site["Static site on Vercel, no backend"]
+        Pay["/pay<br>buyer's phone"]
+        Till["/till<br>shop's laptop"]
+        Landing["Landing page<br>live demo, cheats, proof"]
+    end
+    Client["packages/client<br>one TypeScript client"]
+    Demo["scripts/demo.ts<br>npm run demo"]
+    RPC["Stellar testnet RPC"]
+    Contract["SaySix contract<br>Soroban, Rust"]
+    Token["Token contract<br>XLM or USDC"]
+    Wallet["Passkey wallet<br>optional, Soroban custom account"]
+    Pay --> Client
+    Till --> Client
+    Landing --> Client
+    Demo --> Client
+    Client --> RPC --> Contract --> Token
+    Contract -. "require_auth checks the passkey" .-> Wallet
+```
+
+There is no server, database, API key or login. The pages and the demo script use the same client, which builds,
+simulates, signs and sends each call over Stellar RPC.
+
+## Contract interface
+
+The buyer signs `open`, `approve`, `reject` and `cancel`. The shop signs `charge`.
+
+<details>
+<summary>Open every contract function</summary>
+
+| Function                                                         | Who signs | What it does                                                                    |
+| ---------------------------------------------------------------- | --------- | ------------------------------------------------------------------------------- |
+| `open(payer, code) -> u64`                                       | Payer     | Reserves the code for 60 seconds and returns when it stops taking charges       |
+| `open_remote(payer, code) -> u64`                                | Payer     | Bayarin: reserves the code for 300 seconds, so someone far away can approve     |
+| `charge(merchant, code, amount, label, reference) -> BytesN<32>` | Merchant  | Attaches one charge to an open code and returns its `charge_id`                 |
+| `approve(payer, code, charge_id)`                                | Payer     | Within 60 seconds of the charge, moves the amount from payer to merchant        |
+| `reject(payer, code)`                                            | Payer     | Refuses the waiting charge and closes the code. It takes no other charge        |
+| `cancel(payer, code)`                                            | Payer     | Closes the code. Nothing can be charged or paid on it afterwards                |
+| `session(code)`                                                  | Nobody    | Reads a code's state (Open, Charged, Paid, Cancelled or Expired) at ledger time |
+| `token()`                                                        | Nobody    | The token set at deploy time: native XLM or Circle's testnet USDC               |
+
+Every change emits an event under the `saysix` topic: `opened`, `charged`, `rejected`, `cancelled` and `paid`. Errors
+are typed, from `CodeOutOfRange` to `InsufficientBalance`, so the app can say exactly why a step was refused.
+
+</details>
+
+## Deployment
+
+Two contracts on Stellar testnet, with no admin and no upgrade function.
+
+<details>
+<summary>Open contract addresses, hashes and deploy transactions</summary>
+
+| Field               | Value                                                                                                                                                                                                                                                                                                                                |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Live app            | <https://saysix.vercel.app> · phone: [/pay](https://saysix.vercel.app/pay) · shop: [/till](https://saysix.vercel.app/till)                                                                                                                                                                                                           |
+| Demo video          | <https://youtu.be/xmfPmE90uLA> (2 min 49 s)                                                                                                                                                                                                                                                                                          |
+| XLM contract        | [`CAY5MKSBQYBTGBAV3QRUQANWJNG7JW3ZST5FTNIEI3HFJUWX4Y3PJJNV`](https://stellar.expert/explorer/testnet/contract/CAY5MKSBQYBTGBAV3QRUQANWJNG7JW3ZST5FTNIEI3HFJUWX4Y3PJJNV)                                                                                                                                                              |
+| USDC contract       | [`CBFGOJEVPCG6YINJTXZDQ4VFZI2PJYZODO2V2CLZ4UU5QAD7M62WSV7G`](https://stellar.expert/explorer/testnet/contract/CBFGOJEVPCG6YINJTXZDQ4VFZI2PJYZODO2V2CLZ4UU5QAD7M62WSV7G), paid in Circle's testnet USDC, [`CBIELTK6…DAMA`](https://stellar.expert/explorer/testnet/contract/CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA) |
+| Network             | Stellar testnet, protocol 30                                                                                                                                                                                                                                                                                                         |
+| Token               | Native XLM through its Stellar Asset Contract, [`CDLZFC3S…CYSC`](https://stellar.expert/explorer/testnet/contract/CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC)                                                                                                                                                          |
+| Wasm hash           | `eb892a32b3d3c5183170f6522757261ee268f21e28adf0f8e2b8e08f7fae1174`                                                                                                                                                                                                                                                                   |
+| Deploy tx           | [`2421a95c…d1e0`](https://stellar.expert/explorer/testnet/tx/2421a95caad083508678d08fb18fb55c6f12164b1fae5c4c6750f0192780d1e0), 24 December 2026, 15:52 UTC                                                                                                                                                                          |
+| Contract SDK        | Rust, soroban-sdk 30                                                                                                                                                                                                                                                                                                                 |
+| Admin               | None. No admin, no upgrade function, and the contract never holds money                                                                                                                                                                                                                                                              |
+| Passkey wallet code | Wasm hash `786a807bc1416a1138fb01682871952bc989152a81940f9de08be6d7119a0651`, uploaded in [`da9945b4…c87b`](https://stellar.expert/explorer/testnet/tx/da9945b499b8edc7e54e6035a5b14b836b7c8421a168bfaa83cd7cb983ccc87b). Each buyer's wallet is deployed from it with their own passkey's public key                                |
+| Record files        | [`deployments/testnet.json`](deployments/testnet.json) (XLM), [`deployments/testnet-usdc.json`](deployments/testnet-usdc.json) (USDC), [`deployments/testnet-passkey.json`](deployments/testnet-passkey.json) (passkey wallet)                                                                                                       |
+
+</details>
 
 ## Safety and trust
 
@@ -333,6 +402,13 @@ six digits, and the phone shows a code, then the charge to check and approve.
 - A passkey wallet approves only a WebAuthn answer from its own passkey, over the exact authorization the contract
   asked for, with the user-present flag set. Its 11 contract tests try another key, another payload, a tampered
   answer, a creation answer instead of a sign-in answer, a high-S signature and a contract-deploy request.
+
+## Code quality
+
+- **Tests:** 41 contract tests, including a fuzz test of random call sequences, 33 unit tests and 39 browser tests, 3 of them real testnet payments, plus `npm run demo`
+  with 21 checks against the live contracts. CI on GitHub runs format, lint, typecheck, unit and contract tests.
+- **No admin, no upgrade:** the contract has no admin and no upgrade function, and it never holds money.
+- **Open source** under the MIT license.
 
 ## Tests
 
@@ -415,8 +491,8 @@ The script then checks that no cheat moved any XLM beyond network fees.
 - The demo wallet is a testnet key kept in that browser. It is for trying SaySix, not for real funds, and it is
   offered on testnet only. **Connect wallet** uses a wallet app through Stellar Wallets Kit, which is still a beta
   (3.0.0-beta.1).
-- The contract was deployed with the JavaScript SDK rather than stellar-cli because the build machine's network proxy
-  blocks the CLI; see [docs/RESEARCH.md](docs/RESEARCH.md).
+- The contracts are built with stellar-cli 30.0.1, then uploaded and deployed with the Stellar JavaScript SDK; see
+  [docs/RESEARCH.md](docs/RESEARCH.md).
 
 ## Business model
 
@@ -504,78 +580,6 @@ Next, by phase (see [Go-to-market](#go-to-market)):
 - **April to June 2027:** a pilot with one wallet partner and 20 shops in one city in Colombia or El Salvador.
 - **July to December 2027:** SaySix Pro for shops, a second wallet and a second country, and stable wallet app support
   once Stellar Wallets Kit leaves beta.
-
-## Architecture
-
-```mermaid
-flowchart LR
-    subgraph Site["Static site on Vercel, no backend"]
-        Pay["/pay<br>buyer's phone"]
-        Till["/till<br>shop's laptop"]
-        Landing["Landing page<br>live demo, cheats, proof"]
-    end
-    Client["packages/client<br>one TypeScript client"]
-    Demo["scripts/demo.ts<br>npm run demo"]
-    RPC["Stellar testnet RPC"]
-    Contract["SaySix contract<br>Soroban, Rust"]
-    Token["Token contract<br>XLM or USDC"]
-    Wallet["Passkey wallet<br>optional, Soroban custom account"]
-    Pay --> Client
-    Till --> Client
-    Landing --> Client
-    Demo --> Client
-    Client --> RPC --> Contract --> Token
-    Contract -. "require_auth checks the passkey" .-> Wallet
-```
-
-There is no server, database, API key or login. The pages and the demo script use the same client, which builds,
-simulates, signs and sends each call over Stellar RPC.
-
-## Deployment
-
-Two contracts on Stellar testnet, with no admin and no upgrade function.
-
-<details>
-<summary>Open contract addresses, hashes and deploy transactions</summary>
-
-| Field               | Value                                                                                                                                                                                                                                                                                                                                |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Live app            | <https://saysix.vercel.app> · phone: [/pay](https://saysix.vercel.app/pay) · shop: [/till](https://saysix.vercel.app/till)                                                                                                                                                                                                           |
-| Demo video          | <https://youtu.be/xmfPmE90uLA> (2 min 49 s)                                                                                                                                                                                                                                                                                          |
-| USDC contract       | [`CBFGOJEVPCG6YINJTXZDQ4VFZI2PJYZODO2V2CLZ4UU5QAD7M62WSV7G`](https://stellar.expert/explorer/testnet/contract/CBFGOJEVPCG6YINJTXZDQ4VFZI2PJYZODO2V2CLZ4UU5QAD7M62WSV7G), paid in Circle's testnet USDC, [`CBIELTK6…DAMA`](https://stellar.expert/explorer/testnet/contract/CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA) |
-| Contract            | [`CAY5MKSBQYBTGBAV3QRUQANWJNG7JW3ZST5FTNIEI3HFJUWX4Y3PJJNV`](https://stellar.expert/explorer/testnet/contract/CAY5MKSBQYBTGBAV3QRUQANWJNG7JW3ZST5FTNIEI3HFJUWX4Y3PJJNV)                                                                                                                                                              |
-| Network             | Stellar testnet, protocol 30                                                                                                                                                                                                                                                                                                         |
-| Token               | Native XLM through its Stellar Asset Contract, [`CDLZFC3S…CYSC`](https://stellar.expert/explorer/testnet/contract/CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC)                                                                                                                                                          |
-| Wasm hash           | `eb892a32b3d3c5183170f6522757261ee268f21e28adf0f8e2b8e08f7fae1174`                                                                                                                                                                                                                                                                   |
-| Deploy tx           | [`2421a95c…d1e0`](https://stellar.expert/explorer/testnet/tx/2421a95caad083508678d08fb18fb55c6f12164b1fae5c4c6750f0192780d1e0), 24 December 2026, 15:52 UTC                                                                                                                                                                          |
-| Contract SDK        | Rust, soroban-sdk 30                                                                                                                                                                                                                                                                                                                 |
-| Admin               | None. No admin, no upgrade function, and the contract never holds money                                                                                                                                                                                                                                                              |
-| Passkey wallet code | Wasm hash `786a807bc1416a1138fb01682871952bc989152a81940f9de08be6d7119a0651`, uploaded in [`da9945b4…c87b`](https://stellar.expert/explorer/testnet/tx/da9945b499b8edc7e54e6035a5b14b836b7c8421a168bfaa83cd7cb983ccc87b). Each buyer's wallet is deployed from it with their own passkey's public key                                |
-| Record files        | [`deployments/testnet.json`](deployments/testnet.json) (XLM), [`deployments/testnet-usdc.json`](deployments/testnet-usdc.json) (USDC), [`deployments/testnet-passkey.json`](deployments/testnet-passkey.json) (passkey wallet)                                                                                                       |
-
-</details>
-
-## Contract interface
-
-The buyer signs `open`, `approve`, `reject` and `cancel`. The shop signs `charge`.
-
-<details>
-<summary>Open every contract function</summary>
-
-| Function                                                         | Who signs | What it does                                                                    |
-| ---------------------------------------------------------------- | --------- | ------------------------------------------------------------------------------- |
-| `open(payer, code) -> u64`                                       | Payer     | Reserves the code for 60 seconds and returns when it stops taking charges       |
-| `charge(merchant, code, amount, label, reference) -> BytesN<32>` | Merchant  | Attaches one charge to an open code and returns its `charge_id`                 |
-| `approve(payer, code, charge_id)`                                | Payer     | Within 60 seconds of the charge, moves the amount from payer to merchant        |
-| `reject(payer, code)`                                            | Payer     | Refuses the waiting charge and closes the code. It takes no other charge        |
-| `cancel(payer, code)`                                            | Payer     | Closes the code. Nothing can be charged or paid on it afterwards                |
-| `session(code)`                                                  | Nobody    | Reads a code's state (Open, Charged, Paid, Cancelled or Expired) at ledger time |
-| `token()`                                                        | Nobody    | The token contract set at deploy time (native XLM on testnet)                   |
-
-Every change emits an event under the `saysix` topic: `opened`, `charged`, `rejected`, `cancelled` and `paid`. Errors
-are typed, from `CodeOutOfRange` to `InsufficientBalance`, so the app can say exactly why a step was refused.
-
-</details>
 
 ## Repository structure
 
